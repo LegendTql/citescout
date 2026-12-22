@@ -55,7 +55,10 @@ Arguments:
 Options: `--estimate` (stop before the run and show the cost estimate; nothing is
 spent), `--check` (also check that every citation site can be placed, 2 s), `--gpu`
 (do the GPU step; off by default), `--continue` (do not rebuild: continue a run that was stopped; what it
-finished is kept and not paid for again), `--no-pdf` (skip step 5), `--pdf-only` (only
+finished is kept and not paid for again), `--replay` (reuse the model replies kept
+by earlier runs of the paper in `<Name>-replies.sqlite`: only prompts a code change
+altered are asked and paid; without it a run reuses nothing and keeps its replies
+there), `--no-pdf` (skip step 5), `--pdf-only` (only
 compile the test copy as it is now).
 
 ## When to ask first, and when not to
@@ -145,9 +148,16 @@ Groups: `certain` (verified named things, keys already in the `.bib`), `tool pag
 (official pages of tools and documentation), `likely` (papers the judge rated as
 supporting an open claim).
 
+**Recall** is counted over the authors' (sentence, work) pairs: how many were written
+at their sentence, in all and by how many works the sentence cites (1, 2-4, 5 or
+more). From the run's `spots.json` the score also tells where each lost pair ended:
+no spot at the sentence, found nowhere in the run, found only for another sentence,
+not rated supporting, supporting but not chosen, chosen but not written.
+
 The score counts all of the paper's citation sites. When some files were left out, say
 which, and how many of the sites are in the files that were run. Every citation's
-verdict is in `<Name>-test/.citescout/cite-score.json`.
+verdict, and every lost pair with its stage, is in
+`<Name>-test/.citescout/cite-score.json`.
 
 ## Report
 

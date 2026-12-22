@@ -30,6 +30,10 @@
 #   --no-gpu      the default; kept so older command lines still work
 #   --continue    do not rebuild: continue a run that was stopped (what it finished
 #                 is kept and not paid for again)
+#   --replay      reuse the model replies kept by earlier runs of this paper
+#                 (<Name>-replies.sqlite): only prompts that changed are asked and
+#                 paid for. Without it the run reuses nothing and keeps its replies
+#                 in that file (the cost and time stay those of a first run)
 #   --no-pdf      skip step 5
 #   --pdf-only    only compile the test copy as it is now (no rebuild, no run)
 #
@@ -44,11 +48,11 @@ ROOT=${WP_ROOT:-data/eval/whole_paper}
 NAME=${1:-}; CUTOFF=${2:-}
 [ -z "$NAME" ] || [ -z "$CUTOFF" ] && { sed -n 2,5p "$0"; exit 2; }
 shift 2
-ESTIMATE=0; CHECK=0; GPU=0; CONTINUE=0; PDF=1; PDF_ONLY=0; FILES=()
+ESTIMATE=0; CHECK=0; GPU=0; CONTINUE=0; PDF=1; PDF_ONLY=0; REPLAY=0; FILES=()
 for a in "$@"; do
   case "$a" in
     --estimate) ESTIMATE=1 ;; --check) CHECK=1 ;; --no-gpu) GPU=0 ;; --gpu) GPU=1 ;;
-    --continue) CONTINUE=1 ;; --no-pdf) PDF=0 ;; --pdf-only) PDF_ONLY=1 ;;
+    --continue) CONTINUE=1 ;; --no-pdf) PDF=0 ;; --pdf-only) PDF_ONLY=1 ;; --replay) REPLAY=1 ;;
     *) FILES+=("$a") ;;
   esac
 done
@@ -145,7 +149,16 @@ fi
 # (a continued run adds to the log of the part before it)
 [ "$CONTINUE" = 1 ] && [ -f "$LOG" ] && echo "--- continued ---" >> "$LOG" || : > "$LOG"
 { date '+started %m-%d %H:%M:%S'; git rev-parse --short HEAD; } >> "$LOG"
-uv run citescout cite "${PATHS[@]}" --yes --no-cache --before "$CUTOFF" >> "$LOG" 2>&1
+# the model replies: kept by a first run, reused by a replay (see --replay)
+REPLIES=$(realpath -m "$ROOT/$NAME-replies.sqlite")
+if [ "$REPLAY" = 1 ]; then
+  [ -f "$REPLIES" ] || { echo "no kept replies for $NAME ($REPLIES): run it once without --replay"; exit 2; }
+  RMODE=(--replay "$REPLIES"); echo "replay: reusing the model replies in $REPLIES" >> "$LOG"
+else
+  RMODE=(--record "$REPLIES"); echo "first run: nothing reused; replies kept in $REPLIES" >> "$LOG"
+fi
+[ -n "$(git status --porcelain -- src)" ] && echo "note: src/ has changes not committed" >> "$LOG"
+uv run citescout cite "${PATHS[@]}" --yes --no-cache --before "$CUTOFF" "${RMODE[@]}" >> "$LOG" 2>&1
 code=$?
 { echo "citescout exit $code"; date '+ended %H:%M:%S'; } >> "$LOG"
 grep -v "Warning\|faiss.loader" "$LOG" | tail -12 | cut -c1-200

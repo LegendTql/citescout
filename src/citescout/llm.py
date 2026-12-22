@@ -293,6 +293,8 @@ async def warm_prefix(llm: object) -> bool:
     cache. Only for a real API client; failures are ignored."""
     if not current_prefix() or not isinstance(llm, OpenAICompatLLM):
         return False
+    if llm.replies is not None and llm.replies.reuse:
+        return False  # experiments: a replay asks little, and this call never repeats
     try:
         await llm.complete_json(WARM_SYSTEM, f"warm-up {time.time_ns()}", _Ok)
     except Exception as e:  # noqa: BLE001 - only an optimisation
@@ -470,6 +472,39 @@ def _strip_fence(text: str) -> str:
     return m.group(1) if m else text.strip()
 
 
+class ReplyLog:
+    """Model replies saved by one test run of a paper and reused by later runs of it
+    (experiments: `cite --record` / `--replay`). A reused reply costs nothing; a
+    prompt that changed is asked and added, so a run after a code change pays only for
+    what the change altered.
+
+    The key is the call itself (model, paper context, instructions, task, schema or
+    tools) without the parts that depend on the order in which spots finish: the
+    session view (`with_task`) and the bibliography delta (`with_delta`). With them in
+    the key a rerun of unchanged code would find almost nothing again.
+
+    `reuse` False records only: the run's cost and time stay those of a first run."""
+
+    def __init__(self, path: Path, reuse: bool) -> None:
+        self.store = Cache(path)
+        self.reuse = reuse
+        self.reused = 0  # replies taken from the store
+        self.asked = 0  # replies the model gave (and the store kept)
+
+    def get(self, key: str) -> Any | None:
+        return self.store.get(key) if self.reuse else None
+
+    def put(self, key: str, value: Any) -> None:
+        self.asked += 1
+        self.store.set(key, value)
+
+    def summary(self) -> str:
+        return f"model replies: {self.reused:,} reused, {self.asked:,} asked"
+
+    def close(self) -> None:
+        self.store.close()
+
+
 class OpenAICompatLLM:
     def __init__(
         self,
@@ -480,6 +515,7 @@ class OpenAICompatLLM:
         self.cfg = cfg
         self.client = _make_client(cfg, client)
         self.cache = cache
+        self.replies: ReplyLog | None = None  # experiments only (`ReplyLog`)
         self.tokens_used = 0
         self._limit: tuple[object, asyncio.Semaphore] | None = None
 
@@ -523,9 +559,29 @@ class OpenAICompatLLM:
     async def complete_tools(
         self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]
     ) -> ToolTurn:
-        """One tool-calling turn (OpenAI chat format). Not cached. Errors propagate as
-        in `complete_json`, except an API error saying tools are unsupported. The paper
-        prefix (if any) goes first in the first system message."""
+        """One tool-calling turn (OpenAI chat format). Not cached (only kept in a
+        `ReplyLog` during experiments). Errors propagate as in `complete_json`, except
+        an API error saying tools are unsupported. The paper prefix (if any) goes first
+        in the first system message."""
+        rkey = self._reply_key("tools", messages, tools) if self.replies else None
+        if self.replies is not None and rkey is not None:
+            hit = self.replies.get(rkey)
+            if isinstance(hit, str):
+                try:
+                    turn = ToolTurn.model_validate_json(hit)
+                except ValidationError:
+                    pass
+                else:
+                    self.replies.reused += 1
+                    return turn
+        turn = await self._tool_turn(messages, tools)
+        if self.replies is not None and rkey is not None:
+            self.replies.put(rkey, turn.model_dump_json())
+        return turn
+
+    async def _tool_turn(
+        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]
+    ) -> ToolTurn:
         if current_prefix() and messages and messages[0].get("role") == "system":
             messages = [
                 {
@@ -601,7 +657,34 @@ class OpenAICompatLLM:
         )
         return "llm:" + hashlib.sha256(raw.encode()).hexdigest()
 
+    def _reply_key(self, kind: str, *parts: Any) -> str:
+        """`ReplyLog` key: the call without the session view and the bibliography
+        delta (see there); the paper context is in it."""
+        raw = json.dumps(
+            [kind, self.cfg.base_url, self.cfg.model, current_prefix(), *parts],
+            sort_keys=True,
+            default=str,
+        )
+        return "reply:" + hashlib.sha256(raw.encode()).hexdigest()
+
     async def complete_json(self, system: str, user: str, schema: type[T]) -> T:
+        rkey = (
+            self._reply_key(
+                "json", system, user, schema.__name__, schema.model_json_schema()
+            )
+            if self.replies
+            else None
+        )
+        if self.replies is not None and rkey is not None:
+            hit = self.replies.get(rkey)
+            if isinstance(hit, str):
+                try:
+                    got = schema.model_validate_json(hit)
+                except ValidationError:
+                    pass  # recorded under an older schema: ask the model again
+                else:
+                    self.replies.reused += 1
+                    return got
         key = self._cache_key(system, user, schema) if self.cache else None
         if self.cache is not None and key is not None:
             hit = self.cache.get(key)
@@ -613,6 +696,8 @@ class OpenAICompatLLM:
         result = await self._complete(system, user, schema)
         if self.cache is not None and key is not None:
             self.cache.set(key, result.model_dump_json())
+        if self.replies is not None and rkey is not None:
+            self.replies.put(rkey, result.model_dump_json())
         return result
 
     async def _complete(self, system: str, user: str, schema: type[T]) -> T:

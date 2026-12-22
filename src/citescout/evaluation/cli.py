@@ -1195,6 +1195,9 @@ def cite_score(
         COLUMNS,
         LABELS,
         OWN_CONTENT,
+        SIZES,
+        STAGE_LABELS,
+        STAGES,
         load_gold,
         read_project,
         score_written,
@@ -1206,8 +1209,15 @@ def cite_score(
     gold = load_gold(out)
     name = "result-dry-run.json" if dry_run else "result.json"
     result = json.loads((out / ".citescout" / name).read_text())
+    # the run's spots (written by runs since 2026-12-22): where each pair was lost
+    spots_file = (
+        out / ".citescout" / ("spots-dry-run.json" if dry_run else "spots.json")
+    )
+    spots = json.loads(spots_file.read_text()) if spots_file.exists() else None
     # the written copy: where each bracket stands, and the written .bib entries
-    s = score_written(gold, result, db, None if dry_run else read_project(out))
+    s = score_written(
+        gold, result, db, None if dry_run else read_project(out), spots=spots
+    )
     typer.echo(f"Citations written: {s['inserted']}   cost: {s['cost']}")
     typer.echo("| group | " + " | ".join(LABELS[c] for c in COLUMNS) + " |")
     typer.echo("|---|" + "---|" * len(COLUMNS))
@@ -1248,6 +1258,23 @@ def cite_score(
         + f"; {s['works_with_a_web_address']} web pages)\n"
         f"Left for the author: {s['left_for_the_author']}   not placed: {s['not_placed']}"
     )
+    bs = s["pairs_by_size"]
+    typer.echo(
+        "Recall, the authors' (sentence, work) pairs written at their sentence: "
+        f"{s['pairs_written_at_their_sentence']} of {s['pairs']}; by works the "
+        "sentence cites: "
+        + ", ".join(
+            f"{b}: {bs[b]['written']} of {bs[b]['pairs']} ({bs[b]['sentences']} "
+            "sentences)"
+            for b in SIZES
+        )
+    )
+    if s["stages"] is not None:
+        c = s["stages"]["counts"]
+        typer.echo(
+            "Where each pair ended: "
+            + "; ".join(f"{STAGE_LABELS[st]} {c[st]}" for st in STAGES)
+        )
     pg = s.get("pages") or {}
     if sum(pg.values()):
         typer.echo(

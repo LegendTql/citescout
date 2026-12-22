@@ -1127,6 +1127,57 @@ def find_project_root(paths: list[Path], max_up: int = 4) -> Path:
     return start
 
 
+def spots_json(report: ScanReport) -> str:
+    """Every citation spot the run searched (`.citescout/spots.json`): what the sentence
+    analysis asked for, what was found and how it was judged, and what was chosen. The
+    whole-paper evaluation reads it to tell where each of the authors' citations was
+    lost (`evaluation.whole_paper.lost_stages`). Abstracts and quotes are left out."""
+    out = []
+    for item in report.items:
+        if not item.slot_results:
+            continue
+        spots = []
+        for r in item.slot_results:
+            spots.append(
+                {
+                    "reason": r.slot.reason,
+                    "attaches_to": r.slot.attaches_to,
+                    "anchor": r.slot.anchor_text,
+                    "status": r.status,
+                    "route": list(r.route),
+                    "auto_keys": list(r.auto_keys),
+                    "candidates": [
+                        {
+                            "key": candidate_key(c),
+                            "index_id": c.rec.paper.index_id,
+                            "doi": c.rec.paper.doi or "",
+                            "arxiv": c.rec.paper.arxiv_id or "",
+                            "title": c.rec.paper.title,
+                            "authors": list(c.rec.paper.authors),
+                            "year": c.rec.paper.year,
+                            "verdict": c.rec.verdict,
+                            "origin": c.origin,
+                            "property_confirmed": c.property_confirmed,
+                        }
+                        for c in r.candidates
+                    ],
+                    "pages": [
+                        {"key": page_key(p), "url": p.url, "title": p.title}
+                        for p in r.pages
+                    ],
+                }
+            )
+        out.append(
+            {
+                "file": item.file,
+                "line": item.line,
+                "sentence": item.sentence,
+                "spots": spots,
+            }
+        )
+    return json.dumps(out, indent=1, ensure_ascii=False)
+
+
 def result_json(
     plan: CitePlan, written: list[str], cost: str = "", before: str = ""
 ) -> str:

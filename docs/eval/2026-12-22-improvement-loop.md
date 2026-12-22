@@ -71,7 +71,8 @@ Most rounds should cost little because model replies are recorded and replayed (
 
 1. **Recorded replies.**
    - A fresh test run records every model reply, the search agent's turns included,
-     into `data/eval/whole_paper/<Name>-review/replies.sqlite`. It reuses none of
+     into `data/eval/whole_paper/<Name>-replies.sqlite`
+     (built: `cite --record` / `--replay`, the test script's `--replay`). It reuses none of
      them, so its cost and time are still those of a first run.
    - A replay run reuses the recorded replies and asks the model only for prompts
      that changed. It reports how many replies it reused, how many it asked for, and
@@ -80,7 +81,10 @@ Most rounds should cost little because model replies are recorded and replayed (
      delta. Both depend on the order in which spots finish, so with them in the key
      every rerun would miss.
 2. **Scorecard** in `eval cite-score`: the measures above, the stage of each lost
-   pair, and recall by sentence size.
+   pair, and recall by sentence size (built: runs write `.citescout/spots.json`; the
+   re-score of the baseline runs gives the same counts as before: TensorDex 46 of 148
+   pairs, by size 25 of 38, 7 of 38, 14 of 72; LLM-42 13 of 73, by size 7 of 16, 5 of
+   43, 1 of 14).
 3. **Labels.** An independent reader, a Claude subagent that costs no DeepSeek money,
    labels each written citation as right, too much, or wrong. Labels are kept per
    (sentence, work) in `<Name>-review/labels.json` and reused; each round labels only

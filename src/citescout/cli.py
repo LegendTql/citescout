@@ -547,6 +547,22 @@ def cite(
             "time are those of a first run.",
         ),
     ] = False,
+    record: Annotated[
+        Path | None,
+        typer.Option(
+            "--record",
+            help="Experiments: keep every model reply of this run in this file, "
+            "reusing none (the cost and time stay those of a first run).",
+        ),
+    ] = None,
+    replay: Annotated[
+        Path | None,
+        typer.Option(
+            "--replay",
+            help="Experiments: reuse the model replies kept in this file by "
+            "--record; only prompts that changed are asked (and added to it).",
+        ),
+    ] = None,
     fresh: Annotated[
         bool,
         typer.Option(
@@ -650,12 +666,25 @@ def cite(
         m.wait_seconds = max(m.wait_seconds, 300.0)
     if no_cache:
         settings.llm_cache = False
+    if record is not None and replay is not None:
+        raise _fail("error: give --record or --replay, not both", 2)
     try:
         deps = build_deps(settings)
     except RuntimeError as e:
         raise _fail(f"error: {e}", 2) from None
     except Exception as e:  # noqa: BLE001
         raise _fail(f"error: {type(e).__name__}: {e}".splitlines()[0], 2) from None
+    replies = None
+    if record is not None or replay is not None:
+        from citescout.llm import ReplyLog
+
+        replies = ReplyLog(record or replay, reuse=replay is not None)
+        for llm in {
+            id(deps.fast_llm): deps.fast_llm,
+            id(deps.judge_llm): deps.judge_llm,
+        }.values():
+            if hasattr(llm, "replies"):
+                llm.replies = replies
     try:
         require_index(deps, settings)
     except NoIndexError as e:
@@ -826,7 +855,9 @@ def cite(
             cost = (
                 f"${estimate_usd(c.tokens, settings, c.cache_hit, c.cache_miss):.2f} "
                 f"({c.tokens:,} tokens, {(time.monotonic() - started) / 60:.0f} min"
-                f"{cached})"
+                f"{cached}"
+                + (f"; {replies.summary()}" if replies is not None else "")
+                + ")"
             )
             searches = getattr(deps.tools, "searches", 0)
             if searches:
@@ -841,6 +872,8 @@ def cite(
             return plan, report, cost
         finally:
             await deps.aclose()
+            if replies is not None:
+                replies.close()
 
     state: dict = {}
     try:  # a kill (SIGTERM) is an interruption like Ctrl-C
@@ -987,6 +1020,9 @@ def cite(
             cplan, written, cost, before=cutoff.isoformat() if cutoff else ""
         ),
         encoding="utf-8",
+    )
+    (state_dir / ("spots-dry-run.json" if dry_run else "spots.json")).write_text(
+        ap.spots_json(report), encoding="utf-8"
     )
     for line in text.splitlines()[2:12]:
         if line.startswith("- "):

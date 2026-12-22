@@ -1033,3 +1033,33 @@ def test_a_prior_work_phrase_lists_the_confirmed_works_it_did_not_write(tmp_path
     text = ap.report_md(plan, [], [], None, dry_run=True)
     assert '## More works for "prior works" phrases' in text
     assert "t6: Tiering study t6 (2020)" in text
+
+
+def test_the_runs_spots_are_kept_for_the_evaluation():
+    import json
+
+    s = "Prior work on tiering keeps hot rows in memory."
+    work = _open(s, "Prior work on tiering", ["t0"])
+    work.candidates = [cand("t0", "Tiering study"), cand("t1", "Other study")]
+    work.candidates[1].rec.verdict = "partial"
+    work.slot.reason = "prior_work"
+    empty = ScanItem(
+        file="sec/intro.tex", line=2, section="intro", sentence="Nothing here.",
+        needs_citation=False,
+    )  # fmt: skip
+    out = json.loads(ap.spots_json(ScanReport(items=[_item(s, [work]), empty])))
+    assert len(out) == 1  # sentences without a searched spot are left out
+    [sp] = out[0]["spots"]
+    assert (out[0]["file"], out[0]["line"], out[0]["sentence"]) == (
+        "sec/intro.tex",
+        1,
+        s,
+    )
+    assert (sp["reason"], sp["anchor"], sp["auto_keys"]) == (
+        "prior_work", "Prior work on tiering", ["t0"]
+    )  # fmt: skip
+    assert [(c["key"], c["title"], c["verdict"]) for c in sp["candidates"]] == [
+        ("t0", "Tiering study", "supports"),
+        ("t1", "Other study", "partial"),
+    ]
+    assert "abstract" not in json.dumps(out)

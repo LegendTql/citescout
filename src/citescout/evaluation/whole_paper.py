@@ -475,6 +475,16 @@ def gold_sites(files: dict[str, str]) -> tuple[list[GoldSite], str]:
     return sites, main
 
 
+def _arxiv_node(db: sqlite3.Connection | None, aid: str) -> str | None:
+    """The index paper with this arXiv id. The ground truth's title lookup misses a
+    work whose .bib entry carries another version's title (a renamed conference
+    version, a dropped subtitle) although its arXiv id is in the index."""
+    if db is None or not aid:
+        return None
+    r = db.execute("SELECT id FROM papers WHERE arxiv_id = ?", (aid,)).fetchone()
+    return f"p:{r[0]}" if r else None
+
+
 def prepare(src: Path, out: Path, db: sqlite3.Connection | None = None) -> Gold:
     """Write the test folder `out`: a copy of the paper `src` with every citation
     removed, every .bib emptied and no .bbl (cold start), plus `ground_truth.json`.
@@ -505,20 +515,18 @@ def prepare(src: Path, out: Path, db: sqlite3.Connection | None = None) -> Gold:
     for k in keys:
         ref = resolve(k) if resolve is not None else None
         e = entries.get(k) or {}
-        d = _db_work(db, ref.node if ref else None, memo)
+        aid = arxiv_id(
+            e.get("eprint", ""), e.get("url", ""), e.get("venue", ""), e.get("doi", "")
+        )
+        node = ref.node if ref else _arxiv_node(db, aid)
+        d = _db_work(db, node, memo)
         works[k] = GoldWork(
             key=k,
             title=e.get("title", ""),
-            node=ref.node if ref else None,
+            node=node,
             url=entry_url(e, raw.get(k, "")),
             doi=norm_doi(e.get("doi", "")) or d.doi,
-            arxiv=arxiv_id(
-                e.get("eprint", ""),
-                e.get("url", ""),
-                e.get("venue", ""),
-                e.get("doi", ""),
-            )
-            or d.arxiv,
+            arxiv=aid or d.arxiv,
             authors=surnames(e.get("author", "")) or d.authors,
             year=_year(e.get("year")) or d.year,
         )
@@ -1087,11 +1095,165 @@ def _written_at(
     return _map_at(ats[min(n, len(ats) - 1)], best.sentence, i["sentence"]), best
 
 
+def site_pairs(gold: Gold) -> list[tuple[int, str]]:
+    """The authors' (sentence, work) pairs: each cited sentence with each work it cites
+    (once), the unit of recall."""
+    return [
+        (n, k)
+        for n, site in enumerate(gold.sites)
+        for k in dict.fromkeys(site.keys)
+        if k in gold.works
+    ]
+
+
+SIZES = ("1", "2-4", "5+")
+
+
+def _size(n: int) -> str:
+    return "1" if n == 1 else ("2-4" if n <= 4 else "5+")
+
+
+def pair_recall(gold: Gold, pair_hits: set[tuple[int, str]]) -> dict:
+    """Recall over the authors' pairs: how many were written at their sentence, in
+    all and by how many works the sentence cites (1, 2-4, 5 or more)."""
+    pairs = site_pairs(gold)
+    per_site: dict[int, list[str]] = {}
+    for n, k in pairs:
+        per_site.setdefault(n, []).append(k)
+    by_size = {b: {"sentences": 0, "pairs": 0, "written": 0} for b in SIZES}
+    for n, ks in per_site.items():
+        row = by_size[_size(len(ks))]
+        row["sentences"] += 1
+        row["pairs"] += len(ks)
+        row["written"] += sum((n, k) in pair_hits for k in ks)
+    return {
+        "pairs": len(pairs),
+        "pairs_written_at_their_sentence": sum(p in pair_hits for p in pairs),
+        "pairs_by_size": by_size,
+    }
+
+
+STAGES = (
+    "no_spot",
+    "not_found",
+    "found_elsewhere",
+    "not_supporting",
+    "supporting_not_chosen",
+    "chosen_not_written",
+    "written",
+)
+STAGE_LABELS = {
+    "no_spot": "no citation spot at the sentence",
+    "not_found": "spot searched, work not found anywhere in the run",
+    "found_elsewhere": "found only for another sentence",
+    "not_supporting": "found there, not rated supporting",
+    "supporting_not_chosen": "rated supporting (or its page found), not chosen",
+    "chosen_not_written": "chosen, not written there",
+    "written": "written at the sentence",
+}
+
+
+def _spot_work(c: dict) -> _Work:
+    return _Work(
+        node=f"p:{c['index_id']}" if c.get("index_id") is not None else None,
+        titles=[c.get("title") or ""],
+        doi=norm_doi(c.get("doi") or ""),
+        arxiv=c.get("arxiv") or "",
+        authors=surnames(c.get("authors") or []),
+        year=c.get("year"),
+    )
+
+
+def _page_work(p: dict) -> _Work:
+    return _Work(url=p.get("url") or "", titles=[p.get("title") or ""])
+
+
+def lost_stages(
+    gold: Gold,
+    spots: list[dict],
+    pair_hits: set[tuple[int, str]],
+    gw: dict[str, _Work],
+) -> dict:
+    """Where each of the authors' pairs ended (`STAGES`), from the run's spots
+    (`.citescout/spots.json`, `apply.spots_json`): no spot at the sentence; a spot,
+    but the work was found nowhere in the run, or only for another sentence; found
+    there but not rated supporting; supporting (or its page found) but not chosen;
+    chosen but not written; written. Also the lost pairs one by one."""
+    items = [
+        {"file": x["file"], "line": x["line"], "sentence": x["sentence"]} for x in spots
+    ]
+    match = align(gold.sites, items)
+    every = [
+        w
+        for x in spots
+        for sp in x["spots"]
+        for w in [_spot_work(c) for c in sp["candidates"]]
+        + [_page_work(p) for p in sp["pages"]]
+    ]
+    counts = {st: 0 for st in STAGES}
+    lost: list[dict] = []
+    for n, k in site_pairs(gold):
+        site, g = gold.sites[n], gw[k]
+        m = match[n]
+        sp = spots[m]["spots"] if m is not None else []
+        if (n, k) in pair_hits:
+            st = "written"
+        elif not sp:
+            st = "no_spot"
+        else:
+            here = [
+                (s, c)
+                for s in sp
+                for c in s["candidates"]
+                if same_work(_spot_work(c), g)
+            ]
+            pages = [
+                (s, p) for s in sp for p in s["pages"] if same_work(_page_work(p), g)
+            ]
+            if not here and not pages:
+                found = any(same_work(w, g) for w in every)
+                st = "found_elsewhere" if found else "not_found"
+            elif any(c["key"] in s["auto_keys"] for s, c in here) or any(
+                p.get("key") and p["key"] in s["auto_keys"] for s, p in pages
+            ):
+                st = "chosen_not_written"
+            elif pages or any(
+                c.get("verdict") == "supports" or c.get("origin") is True
+                for _s, c in here
+            ):
+                st = "supporting_not_chosen"
+            else:
+                st = "not_supporting"
+        counts[st] += 1
+        if st != "written":
+            w = gold.works[k]
+            lost.append(
+                {
+                    "file": site.file,
+                    "line": site.line,
+                    "key": k,
+                    "title": w.title,
+                    "page": bool(w.url and not w.node),
+                    "stage": st,
+                    "spots": [
+                        {
+                            "reason": s["reason"],
+                            "anchor": s["anchor"],
+                            "status": s["status"],
+                        }
+                        for s in sp
+                    ],
+                }
+            )
+    return {"counts": counts, "lost": lost}
+
+
 def score_written(
     gold: Gold,
     result: dict,
     db: sqlite3.Connection | None,
     written: dict[str, str] | None = None,
+    spots: list[dict] | None = None,
 ) -> dict:
     """Judge every citation `citescout cite` inserted (`.citescout/result.json`)
     against the authors' citations of the same sentence. `written`: the test copy's
@@ -1110,7 +1272,10 @@ def score_written(
     their works (cited elsewhere in the paper), and a sentence of the paper's own
     content (`own_content`). An extra is not link-tested: against the whole
     reference list nearly every paper of the field is "linked".
-    Also: the authors' works written at their sentence, and at their bracket."""
+    Also: the authors' works written at their sentence, and at their bracket; the
+    authors' (sentence, work) pairs written at their sentence, in all and by how many
+    works the sentence cites (`pair_recall`); with the run's `spots`
+    (`.citescout/spots.json`), where each lost pair was lost (`lost_stages`)."""
     from citescout.evaluation.alternatives import classify
 
     inserted = result.get("inserted") or []
@@ -1156,6 +1321,7 @@ def score_written(
     split = {"authors_work": 0, "own_content": 0, **{k: 0 for k in OWN_CONTENT}}
     at_sentence: set[str] = set()
     at_bracket: set[str] = set()
+    pair_hits: set[tuple[int, str]] = set()  # (site, key) written at that sentence
     place_unknown = 0
     examples: list[str] = []
     citations: list[dict] = []
@@ -1185,6 +1351,7 @@ def score_written(
         }
         if site is not None:
             hits = {k: m for k in site.keys if (m := same_work(work, gw[k]))}
+            pair_hits |= {(n, k) for k in hits}
             if hits:
                 rec["match"] = next(iter(hits.values()))
                 rec["theirs"] = [b.at for b in site.brackets if set(b.keys) & set(hits)]
@@ -1274,6 +1441,10 @@ def score_written(
             1 for w in gold.works.values() if not w.node and w.url
         ),
         "works_written_at_their_sentence": len(at_sentence),
+        **pair_recall(gold, pair_hits),
+        "stages": lost_stages(gold, spots, pair_hits, gw)
+        if spots is not None
+        else None,
         "works_written_at_their_bracket": len(at_bracket),
         "author_place_unknown": place_unknown,
         "left_for_the_author": len(result.get("skipped") or []),

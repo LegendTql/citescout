@@ -140,7 +140,10 @@ sentence does not end the sentence.
    Web page addresses lose tracking and view parameters (no query at all on GitHub
    or Hugging Face); titles taken from reference lists lose the author part and any
    address; Wikipedia is never offered as a page.
-   `result.json` next to it holds the same as data.
+   `result.json` next to it holds the same as data. `spots.json` lists every searched
+   spot (what the analysis asked for, the candidates with their verdicts, the chosen
+   keys); `eval cite-score` reads it to tell where each of the authors' citations was
+   lost.
 
 **If a run is interrupted**
 
@@ -235,6 +238,8 @@ is used for that run but never kept: the next run does that spot again.
 | `--undo` / `--force` | Restore the latest run / also files changed since |
 | `--before DATE` | Experiments: suggest only papers published before this date |
 | `--no-cache` | Experiments: do not reuse saved model replies, so cost and time are those of a first run |
+| `--record FILE` | Experiments: keep every model reply of the run in FILE, reusing none (cost and time stay those of a first run) |
+| `--replay FILE` | Experiments: reuse the replies kept in FILE by `--record`; only prompts that changed are asked, paid for and added. The key leaves out the session view and the bibliography delta, which depend on the order spots finish |
 | `--fresh` | Search every citation spot again: do not reuse what earlier runs of this paper kept |
 
 ### Web pages: tools, datasets and documentation

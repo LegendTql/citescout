@@ -449,3 +449,82 @@ def test_extras_at_the_papers_own_content_are_counted_apart(tmp_path):
         "results": 0,
     }
     assert [c["own"] for c in s["citations"]] == ["roadmap", ""]
+
+
+def test_recall_counts_each_sentence_work_pair_and_by_sentence_size(tmp_path):
+    gold = _paper(tmp_path)  # S1: zipllm; S2: zstd, brotli; S3: zipllm
+    inserted = [
+        _ins(4, S1, "zipllm", "prior works", node="p:1"),
+        _ins(5, S2, "brotli", "Brotli", node="p:3"),
+    ]
+    s = score_written(gold, {"inserted": inserted}, None)
+    assert s["pairs"] == 4 and s["pairs_written_at_their_sentence"] == 2
+    # zipllm counts once as a work, but its second sentence is a pair not written
+    assert s["works_written_at_their_sentence"] == 2
+    assert s["pairs_by_size"] == {
+        "1": {"sentences": 2, "pairs": 2, "written": 1},
+        "2-4": {"sentences": 1, "pairs": 2, "written": 1},
+        "5+": {"sentences": 0, "pairs": 0, "written": 0},
+    }
+    assert s["stages"] is None  # no spots given (runs before spots.json)
+
+
+def _cand(index_id, key, verdict="supports", title="T"):
+    return {
+        "key": key, "index_id": index_id, "doi": "", "arxiv": "", "title": title,
+        "authors": [], "year": None, "verdict": verdict, "origin": None,
+        "property_confirmed": None,
+    }  # fmt: skip
+
+
+def _spot(cands, auto=(), reason="claim"):
+    return {
+        "reason": reason, "attaches_to": "claim", "anchor": "a", "status": "found",
+        "route": ["search"], "auto_keys": list(auto), "candidates": cands, "pages": [],
+    }  # fmt: skip
+
+
+def test_the_stage_where_each_pair_was_lost_comes_from_the_runs_spots(tmp_path):
+    gold = _paper(tmp_path)
+    spots = [
+        # S1: zipllm found, supporting and chosen, but not written
+        {"file": "main.tex", "line": 4, "sentence": S1,
+         "spots": [_spot([_cand(1, "zip")], auto=["zip"])]},
+        # S2: brotli found but not rated supporting; zstd found nowhere
+        {"file": "main.tex", "line": 5, "sentence": S2,
+         "spots": [_spot([_cand(3, "bro", verdict="no"), _cand(9, "x")])]},
+        # S3: a spot, zipllm only found for S1
+        {"file": "main.tex", "line": 6, "sentence": S3,
+         "spots": [_spot([_cand(8, "y")])]},
+    ]  # fmt: skip
+    s = score_written(gold, {"inserted": []}, None, spots=spots)
+    c = s["stages"]["counts"]
+    assert (c["chosen_not_written"], c["not_supporting"], c["not_found"]) == (1, 1, 1)
+    assert c["found_elsewhere"] == 1 and c["written"] == 0 and sum(c.values()) == 4
+    assert {(x["key"], x["stage"]) for x in s["stages"]["lost"]} == {
+        ("zipllm", "chosen_not_written"),
+        ("brotli", "not_supporting"),
+        ("zstd", "not_found"),
+        ("zipllm", "found_elsewhere"),
+    }
+    # supporting but not chosen; written; no spot at the sentence
+    spots[0]["spots"][0]["auto_keys"] = []
+    del spots[2]
+    inserted = [_ins(5, S2, "brotli", "Brotli", node="p:3")]
+    c = score_written(gold, {"inserted": inserted}, None, spots=spots)["stages"][
+        "counts"
+    ]
+    assert (c["supporting_not_chosen"], c["written"], c["no_spot"]) == (1, 1, 1)
+
+
+def test_the_ground_truth_finds_an_index_paper_by_its_arxiv_id(tmp_path):
+    # the authors' entry carries another version's title; its arXiv id is indexed
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE papers (id INTEGER, arxiv_id TEXT)")
+    db.execute("INSERT INTO papers VALUES (7, '1801.01234')")
+    from citescout.evaluation.whole_paper import _arxiv_node
+
+    assert _arxiv_node(db, "1801.01234") == "p:7"
+    assert _arxiv_node(db, "2001.00001") is None
+    assert _arxiv_node(None, "1801.01234") is None
+    assert _arxiv_node(db, "") is None
