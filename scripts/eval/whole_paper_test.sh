@@ -158,7 +158,9 @@ else
   RMODE=(--record "$REPLIES"); echo "first run: nothing reused; replies kept in $REPLIES" >> "$LOG"
 fi
 [ -n "$(git status --porcelain -- src)" ] && echo "note: src/ has changes not committed" >> "$LOG"
-uv run citescout cite "${PATHS[@]}" --yes --no-cache --before "$CUTOFF" "${RMODE[@]}" >> "$LOG" 2>&1
+# a fixed hash seed: the order of Python sets (ties between equal scores) is then the
+# same in every run, so a replay of a recorded run finds the same candidates
+PYTHONHASHSEED=0 uv run citescout cite "${PATHS[@]}" --yes --no-cache --before "$CUTOFF" "${RMODE[@]}" >> "$LOG" 2>&1
 code=$?
 { echo "citescout exit $code"; date '+ended %H:%M:%S'; } >> "$LOG"
 grep -v "Warning\|faiss.loader" "$LOG" | tail -12 | cut -c1-200

@@ -92,7 +92,16 @@ Most rounds should cost little because model replies are recorded and replayed (
      runs confirm.
    - Reranker scores are recorded too (`RecordedReranker`): a replay that asked the
      model nothing still took about 25 minutes a paper and 12 cores of a shared
-     machine, mostly the CPU reranker.
+     machine, mostly the CPU reranker. A replay now takes about 11 minutes.
+   - The test script and the replays run with a fixed hash seed (`PYTHONHASHSEED=0`):
+     with a random one, the order of Python sets broke ties between equal scores
+     differently in each process, and one paper at the edge of a spot's candidates
+     changed between two replays of the same code (9 of 10 in common at several
+     LLM-42 spots).
+   - Two replays side by side compete for the CPU; a spot that needs 95-105 s on a
+     quiet machine then passes its 150 s limit and ends with no search (3 TensorDex
+     spots in the reference replay, round 4). Replays are compared only when neither
+     has such a spot.
 2. **Scorecard** in `eval cite-score`: the measures above, the stage of each lost
    pair, and recall by sentence size (built: runs write `.citescout/spots.json`; the
    re-score of the baseline runs gives the same counts as before: TensorDex 46 of 148
@@ -296,3 +305,18 @@ chose other delta-compression papers.
   of TensorDex; "He et al." at 1 of LLM-42. Expected: +2 to +4 in all; risk: a work
   that only mentions a name (a system paper mentioning "Hugging Face") chosen as its
   origin, which would be a wrong "certain" citation; every new one is labelled.
+
+### Round 5: hypothesis (written before the replay)
+
+The wrong citations of the reference replay gather at "prior works" phrases: on
+TensorDex 4 of 7 at "While prior works demonstrate that delta compression can be
+highly effective in reducing storage footprint, real-world model hubs exhibit ..."
+(backup-storage delta papers; the sentence means prior work on model storage), and 1
+at "all baselines"; on LLM-42 3 of 9 ("common practice in prior work": long-context
+benchmarks; "existing LLM serving systems"). The search and the judge of such a spot
+run on its property alone ("delta compression can be highly effective in reducing
+storage footprint"), which drops the subject the sentence sets. Change: a "prior
+works" phrase runs on the sentence and its property (the "both" form the other spots
+can be set to). Tier 1: every such spot is searched and judged again, about $0.05-0.15
+a paper. Expected: wrong citations at these phrases fewer (TensorDex -2 to -4), the
+named prior systems found more often (TensorDex +0 to +3), extras the same or fewer.
