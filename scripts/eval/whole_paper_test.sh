@@ -11,11 +11,10 @@
 #   1. deletes data/eval/whole_paper/<Name>-test and makes it again from the original,
 #      with every citation and the .bib removed and ground_truth.json written;
 #      forgets what earlier runs kept for this paper                      (about 5 s)
-#   2. makes sure the GPU server is loaded and nobody else is on our GPU  (about 1 s;
-#      about 2 min more when the model has to be loaded first). When someone else is
-#      using the GPU, it is left alone and the run goes on without it: queries are
-#      embedded by the fallback API and the reranker runs on the CPU (slower, same
-#      results)
+#   2. only with --gpu: makes sure the GPU server is loaded and nobody else is on our
+#      GPU. By default (the owner's choice since 2026-12-22) no GPU is used: queries
+#      are embedded by the provider API set in env/config.toml (the model that built
+#      the index) and the reranker runs on the CPU
 #   3. runs `citescout cite` on the files (this spends money; the run prints its
 #      estimate and stops by itself above its limit)
 #   4. scores what was written against the authors' citations
@@ -24,10 +23,11 @@
 #      a paper that does not compile here only loses this step)
 #
 # Options:
-#   --estimate    stop after step 2 and show the run's estimate (nothing is spent)
+#   --estimate    stop before the run and show its estimate (nothing is spent)
 #   --check       also check that every citation site can be placed (2 s; use it
 #                 after changes to the placement code or for a new paper)
-#   --no-gpu      skip step 2 (the embedding fallback and the CPU reranker are used)
+#   --gpu         do step 2 (only when env/config.toml points at the GPU server)
+#   --no-gpu      the default; kept so older command lines still work
 #   --continue    do not rebuild: continue a run that was stopped (what it finished
 #                 is kept and not paid for again)
 #   --no-pdf      skip step 5
@@ -36,16 +36,18 @@
 # The GPU machine is described in ~/.config/citescout/gpu.env (not in the repository):
 #   GPU_SSH="ssh -p <port> <user>@<host>"   GPU_DIR=<our folder there>   GPU_INDEX=<n>
 # Without that file step 2 only checks that the local endpoint answers.
+# Step 2 is off by default: the owner switched embedding and reranking away from the
+# GPU on 2026-12-22.
 set -u
 cd "$(dirname "$0")/../.." || exit 2
 ROOT=${WP_ROOT:-data/eval/whole_paper}
 NAME=${1:-}; CUTOFF=${2:-}
 [ -z "$NAME" ] || [ -z "$CUTOFF" ] && { sed -n 2,5p "$0"; exit 2; }
 shift 2
-ESTIMATE=0; CHECK=0; GPU=1; CONTINUE=0; PDF=1; PDF_ONLY=0; FILES=()
+ESTIMATE=0; CHECK=0; GPU=0; CONTINUE=0; PDF=1; PDF_ONLY=0; FILES=()
 for a in "$@"; do
   case "$a" in
-    --estimate) ESTIMATE=1 ;; --check) CHECK=1 ;; --no-gpu) GPU=0 ;;
+    --estimate) ESTIMATE=1 ;; --check) CHECK=1 ;; --no-gpu) GPU=0 ;; --gpu) GPU=1 ;;
     --continue) CONTINUE=1 ;; --no-pdf) PDF=0 ;; --pdf-only) PDF_ONLY=1 ;;
     *) FILES+=("$a") ;;
   esac
@@ -96,7 +98,8 @@ fi
 [ ${#FILES[@]} -eq 0 ] && { echo "no files to run on: name them"; exit 2; }
 PATHS=(); for f in "${FILES[@]}"; do PATHS+=("$T/$f"); done
 
-# 2. the GPU server: loaded, and nobody else on our GPU
+# 2. the GPU server (only with --gpu): loaded, and nobody else on our GPU
+[ "$GPU" = 1 ] || echo "no GPU: queries embedded by the provider API in env/config.toml, reranker on the CPU"
 if [ "$GPU" = 1 ]; then
   CFG=${XDG_CONFIG_HOME:-$HOME/.config}/citescout/gpu.env
   up() { curl -s -m 3 -o /dev/null http://127.0.0.1:8090/v1/models; }
@@ -154,5 +157,6 @@ if grep -q "sentences were not read" "$T/.citescout/report.md" 2>/dev/null; then
   grep "sentences were not read" "$T/.citescout/report.md" | cut -c1-200
   echo "The score below covers only the part that was read."
 fi
-cs eval cite-score "$T"
+# every citation's verdict is kept next to the run (.citescout/ is not part of the paper)
+cs eval cite-score "$T" --json "$T/.citescout/cite-score.json"
 [ "$PDF" = 1 ] && build_pdf

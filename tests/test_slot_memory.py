@@ -66,9 +66,13 @@ def test_key_only_for_lookup_type_slots_and_is_compact():
     m = SlotMemory()
     assert m.key(cslot("Rocks DB")) == m.key(cslot("RocksDB"))
     assert m.key(cslot("Rocks DB")) == m.key(cslot("rocks-db"))
-    assert m.key(cslot("Raft", "term")) != m.key(cslot("Raft", "name"))
+    # one thing, one entry: its name and term spots share it
+    assert m.key(cslot("Raft", "term")) == m.key(cslot("Raft", "name"))
     assert m.key(cslot("Lamport et al.", "authors")) is None
     assert m.key(cslot("stores", "class", role="example")) is None
+    # a class sent to the name lookup by its role is still an open spot
+    assert m.key(cslot("Primal-Dual", "class", role="baseline")) is None
+    assert m.key(cslot("Zorp study", "described_work")) is None
     assert m.key(cslot("x", "claim", role="support")) is None
     assert m.key(cslot("Zorp", needs_citation=False)) is None
     assert m.key(cslot("!!!")) is None
@@ -431,3 +435,54 @@ async def test_a_first_occurrence_that_raises_releases_the_lock(
     out = await asyncio.wait_for(_run(idx, SLOTS), 5)
     statuses = [r.slots[0].status for r in out]
     assert "found" in statuses and len(n) == 2
+
+
+# --- one thing, one entry (run 2: CountSketch, HNSW, LSH, RandProj 2048d) -------------
+
+
+def test_a_name_and_a_term_of_one_thing_share_one_entry():
+    m = SlotMemory()
+    name, term = cslot("CountSketch"), cslot("Count-Sketch", "term")
+    m.put(term, done(term, route=["lookup"]))
+    hit = m.get(name)
+    assert hit is not None and hit.slot is name and hit.route == ["memory"]
+    assert len(m) == 1
+
+
+async def test_a_term_after_its_name_is_answered_from_memory(idx, fake_open, lookups):
+    out = await _run(idx, _two(slot_json("Zorp"), slot_json("Zorp", "term")))
+    assert len(lookups) == 1
+    assert [r.slots[0].route for r in out] == [["lookup"], ["memory"]]
+    assert out[1].slots[0].slot.attaches_to == "term"
+
+
+def test_a_terms_open_search_answer_never_answers_a_name():
+    # a term the lookup found nothing for was searched by its sentence: that answer
+    # is about the sentence, not the name
+    m = SlotMemory()
+    term, name = cslot("Quux", "term"), cslot("Quux")
+    m.put(term, done(term, route=["lookup", "search"]))
+    assert m.get(name) is None
+    assert m.get(cslot("Quux", "term")).route == ["memory"]  # as before, for terms
+    # the name's own lookup answer is then the thing's answer, for both kinds
+    m.put(name, done(name, "needs_non_paper_source", route=["lookup"]))
+    assert m.get(name).status == "needs_non_paper_source"
+    assert m.get(cslot("Quux", "term")).status == "needs_non_paper_source"
+
+
+def test_an_open_doubt_after_the_agent_is_not_stored():
+    # run 2: "BitX" gave up at implementation.tex:67; at evaluation.tex:128 its
+    # sentence led the agent to ZipLLM, the authors' citation. Not stored.
+    from citescout.pipeline.content_check import MISMATCH_NOTE
+    from citescout.pipeline.escalate import NOTHING_NOTE
+
+    m = SlotMemory()
+    s = cslot("BitX")
+    gave_up = done(
+        s,
+        "check_needed",
+        route=["lookup", "agent"],
+        notes=[MISMATCH_NOTE, NOTHING_NOTE],
+    )
+    m.put(s, gave_up)
+    assert m.get(s) is None and len(m) == 0

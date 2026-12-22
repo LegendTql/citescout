@@ -1,17 +1,37 @@
-"""Cite keys and BibTeX, built only from verified metadata (never LLM output)."""
+"""Cite keys and BibTeX, built only from verified metadata (never LLM output).
+
+The metadata is the work's own record: its DBLP or arXiv row in the index, or the
+record the existence gate verified (OpenAlex, Crossref, arXiv). Where that record is
+known to be incomplete, the work's own Crossref record (looked up by its DOI) fills
+it in: an RFC's second author (Crossref lists an RFC's "Ed." as its editor, and
+OpenAlex leaves editors out), a journal's volume and pages, and the published
+version of an arXiv preprint whose record carries the publisher's DOI. Nothing is
+ever taken from a model's output.
+"""
 
 from __future__ import annotations
 
+import logging
+import math
 import re
 import string
 from urllib.parse import urlsplit
 
 from unidecode import unidecode
 
+from citescout.bib_names import GROUP_AUTHOR, clean_authors
 from citescout.ccf import ccf_lookup
+from citescout.http import HttpClient
+from citescout.index.authors import surname_key
+from citescout.index.match import is_preprint
 from citescout.models import Paper
+from citescout.names import compact
 from citescout.sources.base import SourceError
+from citescout.sources.crossref import Crossref
 from citescout.sources.dblp import Dblp
+from citescout.text import normalize_title, title_similarity
+
+log = logging.getLogger(__name__)
 
 _STOPWORDS = frozenset(
     [
@@ -44,8 +64,9 @@ def _escape(text: str) -> str:
 
 def make_cite_key(paper: Paper, taken: set[str]) -> str:
     last = ""
-    if paper.authors:
-        tokens = paper.authors[0].split()
+    authors = clean_authors(paper.authors)
+    if authors:
+        tokens = authors[0].split()
         if tokens:
             last = re.sub(r"[^a-z]", "", unidecode(tokens[-1]).lower())
     year = str(paper.year) if paper.year is not None else ""
@@ -72,20 +93,17 @@ def _pages(pages: str) -> str:
     return _escape(re.sub(r"\s*[-\u2010-\u2015]+\s*", "--", pages.strip()))
 
 
-_GROUP_AUTHOR = re.compile(
-    r"\b(?:Team|Collaboration|Consortium|Group|Inc\.?|LLC|Ltd\.?)$"
-)
-
-
 def _author(name: str) -> str:
     """One author for BibTeX: a team or company is braced, so BibTeX does not split
     it into a first and a last name ("{Gemma Team}")."""
     name = _escape(name.strip())
-    return f"{{{name}}}" if _GROUP_AUTHOR.search(name) else name
+    return f"{{{name}}}" if GROUP_AUTHOR.search(name) else name
 
 
 def _authors_field(paper: Paper) -> list[tuple[str, str]]:
-    names = [_author(a) for a in paper.authors if a.strip()]
+    """Every author of the record, in its order (never "et al."); entries that are
+    no one (a ":" or the label of a "Qwen: An Yang, ..." list) are left out."""
+    names = [_author(a) for a in clean_authors(paper.authors)]
     return [("author", " and ".join(names))] if names else []
 
 
@@ -153,7 +171,38 @@ def _arxiv_fields(arxiv_id: str) -> list[tuple[str, str]]:
     ]
 
 
+_RFC_DOI = re.compile(r"^10\.17487/rfc0*(\d+)$", re.IGNORECASE)
+_ARXIV_DOI = "10.48550/arxiv."
+
+
+def rfc_number(doi: str | None) -> str | None:
+    """'8478' for an RFC's DOI (10.17487/rfc8478); None for any other DOI."""
+    m = _RFC_DOI.match((doi or "").strip())
+    return m.group(1) if m else None
+
+
+def _rfc_entry(paper: Paper, cite_key: str, number: str) -> str:
+    """An RFC as the RFC Editor's own BibTeX writes it: @misc in the series "Request
+    for Comments" with its number, publisher and address (all known from the DOI)."""
+    fields = _authors_field(paper)
+    fields.append(("title", "{" + _escape(paper.title) + "}"))
+    if paper.year is not None:
+        fields.append(("year", str(paper.year)))
+    fields += [
+        ("series", "Request for Comments"),
+        ("number", number),
+        ("howpublished", f"RFC {number}"),
+        ("publisher", "RFC Editor"),
+        ("doi", paper.doi or ""),
+        ("url", f"https://www.rfc-editor.org/info/rfc{number}"),
+    ]
+    return _render("misc", cite_key, fields)
+
+
 def _from_metadata(paper: Paper, cite_key: str) -> str:
+    number = rfc_number(paper.doi)
+    if number:
+        return _rfc_entry(paper, cite_key, number)
     kind = paper.venue_kind
     if paper.source == "external" and (not paper.venue or paper.year is None):
         kind = None  # an external work without venue or year is cited as @misc
@@ -184,19 +233,37 @@ def _from_metadata(paper: Paper, cite_key: str) -> str:
     return _render(entry, cite_key, fields)
 
 
+# DBLP files the proceedings of some conferences under a journal's key: AISTATS,
+# COLT, UAI... of 2007-2016 under journals/jmlr, as papers of "JMLR Workshop and
+# Conference Proceedings". Such a record is a proceedings paper (DBLP's own BibTeX
+# says @inproceedings) and has no volume in the index, where every article has one.
+PROCEEDINGS_UNDER_JOURNAL = {
+    "journals/jmlr": "JMLR Workshop and Conference Proceedings",
+}
+
+
 def bibtex_from_index(
     paper: Paper, cite_key: str, venue_name: str | None, abbr: str | None = None
 ) -> str:
     """Offline entry for an index paper (its DBLP or arXiv record is authoritative).
 
     What the work IS decides the entry: a DBLP `journals/...` record is an article
-    (also for a venue such as PVLDB or SIGMOD whose papers appear in a journal), a
-    Findings DOI is Findings, a conference name carries its edition ("(OSDI '24)"),
-    a journal article its volume, number and article number, and a preprint prints
-    its arXiv number. Workshop rows are @inproceedings."""
+    (also for a venue such as PVLDB or SIGMOD whose papers appear in a journal),
+    except a proceedings paper DBLP files under a journal key (JMLR W&CP: AISTATS
+    2010 is not a JMLR article), a Findings DOI is Findings, a conference name
+    carries its edition ("(OSDI '24)"), a journal article its volume, number and
+    article number, and a preprint prints its arXiv number. Workshop rows are
+    @inproceedings."""
     kind = paper.venue_kind
     prefix = "/".join((paper.dblp_key or "").split("/")[:2])
-    if prefix.startswith("journals/"):
+    series = (
+        PROCEEDINGS_UNDER_JOURNAL.get(prefix)
+        if not (paper.volume or "").strip()
+        else None
+    )
+    if series:
+        kind = "conference"
+    elif prefix.startswith("journals/"):
         kind = "journal"
     elif kind is None and paper.dblp_key:
         kind = {"conf": "conference", "journals": "journal"}.get(
@@ -206,6 +273,8 @@ def bibtex_from_index(
     findings = findings_venue(paper.doi)
     if findings:
         kind, venue = "conference", findings
+    elif series:
+        venue = series  # the series, not the journal; the edition is not known
     elif prefix in JOURNAL_FIRST:
         venue = JOURNAL_FIRST[prefix]
     elif kind in ("conference", "workshop"):
@@ -231,8 +300,197 @@ def bibtex_from_index(
     return _render(entry, cite_key, fields)
 
 
-async def bibtex_for(paper: Paper, cite_key: str, dblp: Dblp) -> str:
+# --- versions of one work ---------------------------------------------------------
+
+VERSION_YEARS = 4  # a journal version may follow its conference paper by this much
+VERSION_SHARE = 0.5  # words of the shorter title / words of the longer, at least
+VERSION_MIN_WORDS = 4  # a title contained in a longer one: at least this many words
+_TITLE_TOKEN = re.compile(r"[a-z0-9]+(?:\.[0-9]+)*")
+_TITLE_STOP = frozenset(
+    ["a", "an", "the", "of", "on", "in", "for", "and", "to", "with", "via", "from",
+     "by", "at", "is", "are", "using", "towards", "toward", "its", "their", "our"]
+)  # fmt: skip
+
+
+def _title_words(title: str) -> set[str]:
+    """Content words of a title, case and punctuation aside, a plural "s" dropped
+    ("Networks" = "Network", "Heuristics" = "Heuristic")."""
+    out = set()
+    for w in _TITLE_TOKEN.findall(unidecode(title).lower()):
+        if w in _TITLE_STOP:
+            continue
+        if len(w) > 3 and w.isalpha() and w.endswith("s") and not w.endswith("ss"):
+            w = w[:-1]
+        out.add(w)
+    return out
+
+
+def _person_surnames(paper: Paper) -> list[str]:
+    names = [n for n in clean_authors(paper.authors) if not GROUP_AUTHOR.search(n)]
+    return [k for k in map(surname_key, names) if k]
+
+
+def _authors_agree(a: Paper, b: Paper) -> bool | None:
+    """The same first author, or at least half of the shorter list in common (by
+    surname, so "Han" and "Song Han" agree); None when a side lists no one."""
+    sa, sb = _person_surnames(a), _person_surnames(b)
+    if not sa or not sb:
+        return None
+    if sa[0] == sb[0]:
+        return True
+    shorter = min(len(set(sa)), len(set(sb)))
+    return len(set(sa) & set(sb)) >= max(1, math.ceil(shorter / 2))
+
+
+def versions_of_one_work(a: Paper, b: Paper) -> bool:
+    """Are `a` and `b` two versions of one work: a preprint and its published
+    version, or a conference paper and its journal version?
+
+    - one DOI or one arXiv id on both: yes;
+    - years known and more than VERSION_YEARS apart: no;
+    - author lists known on both sides that do not agree (`_authors_agree`): no;
+    - the titles must carry the same numbers and versions ("Qwen2" is not
+      "Qwen2.5", "Llama 2" is not "LLaMA"), and then either the same words (case,
+      punctuation and a plural "s" aside: "Neural Network" and "Neural Networks"),
+      or, with agreeing authors, every word of a title of at least
+      VERSION_MIN_WORDS words within a longer one that is at most twice as long (a
+      journal version's longer title).
+    Without authors on one side, only the same words within one year count (as
+    `pipeline.local.same_work`)."""
+    if a.doi and b.doi and a.doi.lower() == b.doi.lower():
+        return True
+    if a.arxiv_id and b.arxiv_id and a.arxiv_id.lower() == b.arxiv_id.lower():
+        return True
+    if (
+        a.year is not None
+        and b.year is not None
+        and abs(a.year - b.year) > VERSION_YEARS
+    ):
+        return False
+    agree = _authors_agree(a, b)
+    if agree is False:
+        return False
+    wa, wb = _title_words(a.title), _title_words(b.title)
+    if not wa or not wb:
+        return False
+    if {w for w in wa if any(c.isdigit() for c in w)} != {
+        w for w in wb if any(c.isdigit() for c in w)
+    }:
+        return False
+    if agree is None:
+        return (
+            wa == wb
+            and a.year is not None
+            and b.year is not None
+            and abs(a.year - b.year) <= 1
+        )
+    if wa == wb:
+        return True
+    short, long = sorted((wa, wb), key=len)
+    return (
+        len(short) >= VERSION_MIN_WORDS
+        and short <= long
+        and len(short) >= VERSION_SHARE * len(long)
+    )
+
+
+# --- completing a record from its Crossref record ----------------------------------
+
+
+def _publisher_doi(paper: Paper) -> str | None:
+    """The paper's DOI when it is a publisher's (not arXiv's)."""
+    doi = (paper.doi or "").strip()
+    return doi if doi and not doi.lower().startswith(_ARXIV_DOI) else None
+
+
+def _titles_agree(a: str, b: str) -> bool:
+    if not a.strip() or not b.strip():
+        return False
+    main = (a.split(": ", 1)[0], b.split(": ", 1)[0])
+    return (
+        title_similarity(a, b) >= 90
+        or normalize_title(main[0]) == normalize_title(b)
+        or normalize_title(a) == normalize_title(main[1])
+    )
+
+
+def complete_from_crossref(paper: Paper, record: Paper | None) -> Paper:
+    """`paper` with what the Crossref record of its own DOI adds (`record`, the same
+    title): the authors when the record names more people and every one of
+    `paper`'s (an RFC's "Ed.", whom OpenAlex leaves out); the volume, number and
+    pages, the venue and the year when `paper` has none. Nothing is invented: each
+    value is the record's."""
+    if record is None or not _titles_agree(paper.title, record.title):
+        return paper
+    upd: dict = {}
+    mine, theirs = clean_authors(paper.authors), clean_authors(record.authors)
+    if len(theirs) > len(mine):
+        have = [surname_key(n) for n in theirs]
+        if all(surname_key(n) in have for n in mine):
+            upd["authors"] = theirs
+    for name in ("volume", "number", "pages", "venue", "year"):
+        if getattr(paper, name) in (None, "") and getattr(record, name) not in (
+            None,
+            "",
+        ):
+            upd[name] = getattr(record, name)
+    if "venue" in upd and paper.venue_kind in (None, "other") and record.venue_kind:
+        upd["venue_kind"] = record.venue_kind
+    return paper.model_copy(update=upd) if upd else paper
+
+
+def published_version(preprint: Paper, record: Paper | None) -> Paper | None:
+    """The published version of an arXiv preprint, from the Crossref record of the
+    publisher's DOI its arXiv record carries (`record`): a conference or journal
+    paper with the same title and first author. None otherwise."""
+    if record is None or record.venue_kind not in ("conference", "journal"):
+        return None
+    if not record.venue or not _titles_agree(preprint.title, record.title):
+        return None
+    if _authors_agree(preprint, record) is False:
+        return None
+    return record.model_copy(
+        update={
+            "source": "web",
+            "arxiv_id": preprint.arxiv_id,
+            "authors": clean_authors(record.authors) or clean_authors(preprint.authors),
+        }
+    )
+
+
+def _crossref_of(dblp: object) -> Crossref | None:
+    """A Crossref client on the run's shared HTTP client (the one `dblp` uses)."""
+    http = getattr(dblp, "http", None)
+    return Crossref(http) if isinstance(http, HttpClient) else None
+
+
+async def _crossref_record(crossref: Crossref, doi: str) -> Paper | None:
+    try:
+        return await crossref.by_doi(doi)
+    except Exception as e:  # noqa: BLE001 - the record as verified is still written
+        log.info("crossref lookup of %s failed: %r", doi, e)
+        return None
+
+
+async def bibtex_for(
+    paper: Paper, cite_key: str, dblp: Dblp, crossref: Crossref | None = None
+) -> str:
+    """The entry of a verified paper.
+
+    An index paper is written offline from its row, except an arXiv preprint whose
+    record carries a publisher's DOI: the Crossref record of that DOI is its
+    published version, and that is written (Model Cards, FAT* '19). A paper with a
+    DBLP key takes DBLP's BibTeX. Any other paper with a publisher's DOI is first
+    completed from its Crossref record (`complete_from_crossref`). `crossref`
+    defaults to a client on `dblp`'s HTTP client; without one, no lookup is made."""
+    if crossref is None:
+        crossref = _crossref_of(dblp)
     if paper.source == "index":
+        doi = _publisher_doi(paper)
+        if crossref is not None and doi and is_preprint(paper):
+            published = published_version(paper, await _crossref_record(crossref, doi))
+            if published is not None:
+                return _from_metadata(published, cite_key)
         info = ccf_lookup(paper)
         return bibtex_from_index(
             paper,
@@ -248,6 +506,9 @@ async def bibtex_for(paper: Paper, cite_key: str, dblp: Dblp) -> str:
         return re.sub(
             r"^(\s*@\w+\{)[^,]*,", lambda m: f"{m.group(1)}{cite_key},", raw, count=1
         )
+    doi = _publisher_doi(paper)
+    if crossref is not None and doi:
+        paper = complete_from_crossref(paper, await _crossref_record(crossref, doi))
     return _from_metadata(paper, cite_key)
 
 
@@ -283,14 +544,55 @@ def valid_page_url(url: object) -> bool:
     return parts.scheme in ("http", "https") and bool(parts.hostname)
 
 
+# where the address begins in a reference string; PDF extraction spaces it out
+# ("https: //www.netapp.com", "http : / / aws . amazon . com")
 _REF_MARK = re.compile(
-    r"https?://|\bURL\b:?|\b(?:Ac-?\s?cessed|Online|Retrieved|Available at)\b",
+    r"https?\s*:\s*/\s*/|(?-i:\bwww\.\s?[a-z0-9])|\bURL\b:?"
+    r"|\b(?:Ac-?\s?cessed|Online|Retrieved|Available at)\b",
     re.IGNORECASE,
 )
 _URL_DEBRIS = re.compile(
     r"(?:\.?(?:Ac-?cessed|Online|Retrieved)\b.*|[.,;:)\]])$", re.IGNORECASE
 )
-_TRACKING = re.compile(r"^(?:utm_\w+|ref|fbclid|gclid|local-app)$", re.IGNORECASE)
+# parameters that only say who sent the visitor (or which inference provider a
+# model page should show): never part of the page
+_TRACKING = re.compile(
+    r"^(?:utm_\w+|ref|ref_src|ref_url|fbclid|gclid|gbraid|wbraid|dclid|msclkid"
+    r"|mc_cid|mc_eid|igshid|yclid|_ga|_gl|_hsenc|_hsmi|trk|spm|local-app"
+    r"|inference_provider)$",
+    re.IGNORECASE,
+)
+# sites whose pages are named by their path alone: a query there only changes the
+# view ("huggingface.co/models?sort=downloads"); on the repository hosts a fragment
+# only scrolls (elsewhere it may be a route: "x.github.io/#/guide")
+_PATH_SITES = frozenset(
+    ["github.com", "gitlab.com", "huggingface.co", "pypi.org", "crates.io"]
+)
+_PATH_SITE_SUFFIXES = (".github.io", ".readthedocs.io")
+# encyclopedias and dictionaries: they describe a thing, they are not its origin,
+# so they are never offered as the page to cite
+_NOT_ORIGINS = ("wikipedia.org", "wikiwand.com", "wiktionary.org", "wikimedia.org")
+_MONTH = (
+    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?"
+    r"|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+)
+_TRAILING_DATE = re.compile(
+    rf"[\s,.;:(\[]*(?:\b{_MONTH}\.?\s*)?(?:\b\d{{1,2}},?\s*)?\b(?:19|20)\d{{2}}\b"
+    r"[\s,.;:)\]]*$",
+    re.IGNORECASE,
+)
+# "Author. Title": a full stop after a word (not after an initial or "vs.")
+_SEGMENT_END = re.compile(
+    r"(?<=[^\W\d_]{2})(?<!\bvs)(?<!\bcf)(?<!\bno)(?<!\bvol)(?<!\bpp)\.\s+(?=\S)",
+    re.IGNORECASE,
+)
+_AUTHOR_WORDS = re.compile(
+    r"\b(?:and|et al|contributors|developers|authors|team|community)\b|&",
+    re.IGNORECASE,
+)
+_ORG_END = re.compile(
+    r"\b(?:Inc|LLC|Ltd|Corp|Corporation|Foundation|GmbH|Co|Project)\.?$"
+)
 # words of a name that say nothing about which site is its own
 _GENERIC = frozenset(
     [
@@ -331,18 +633,52 @@ _GENERIC = frozenset(
 PAGE_TITLE_MAX = 120
 
 
+def _author_like(segment: str) -> bool:
+    """Does the first sentence of a reference read as its author ("NetApp", "Yann
+    Collet and contributors", "Gurobi Optimization, LLC") rather than as a title?"""
+    if _AUTHOR_WORDS.search(segment) or _ORG_END.search(segment):
+        return True
+    words = segment.split()
+    return len(words) <= 3 and all(
+        w[:1].isupper() and not any(c.isdigit() for c in w) for w in words
+    )
+
+
+def _mentions(text: str, thing: str) -> bool:
+    """`text` names `thing` (all of it, or one of its distinctive words)."""
+    hay, whole = compact(text), compact(thing)
+    if whole and whole in hay:
+        return True
+    words = re.findall(r"[a-z0-9]+", unidecode(thing).lower())
+    return any(len(w) >= 4 and w not in _GENERIC and w in hay for w in words)
+
+
 def page_title(raw: str, thing: str = "") -> str:
     """A printable title for a web page from what an earlier paper's reference list
-    says about it. Such a string is often a whole reference ("Postgresql.
-    https://www.postgresql.org/. Ac- cessed: 2025-02-03."): the part before the
-    address, without a trailing year and with line-break hyphens joined; the thing's
-    own name when nothing usable is left."""
+    says about it. Such a string is often a whole reference ("NetApp. Ontap data
+    management software. https: //www.netapp.com/..., 2024."): the part before the
+    address (also when PDF extraction spaced the address out), with line-break
+    hyphens joined and without a trailing date. When that part reads "Author.
+    Title", the author ("NetApp", "Yann Collet and contributors") is left out, unless
+    only it names the thing ("PostgreSQL. Transaction isolation" becomes
+    "PostgreSQL: Transaction isolation"). The thing's own name when nothing usable is
+    left."""
     text = " ".join(raw.split())
     m = _REF_MARK.search(text)
     if m is None:
         return text or thing
     head = re.sub(r"(?<=[a-z])- (?=[a-z])", "", text[: m.start()])
-    head = re.sub(r"[\s,.;:(\[]*(?:\b(?:19|20)\d{2}\b[\s,.;:]*)?$", "", head)
+    head = _TRAILING_DATE.sub("", head)
+    head = re.sub(r"[\s,.;:(\[]+$", "", head)
+    parts = [p.strip() for p in _SEGMENT_END.split(head) if p.strip()]
+    if len(parts) >= 2 and _author_like(parts[0]):
+        who, rest = parts[0].rstrip(",.;: "), parts[1].rstrip(",.;: ")
+        if thing and _mentions(who, thing) and not _mentions(rest, thing):
+            head = f"{who}: {rest}"
+        else:
+            head = rest
+    elif len(parts) >= 2:
+        head = parts[0].rstrip(",.;: ")  # "Title. Publisher": the title
     if not head or len(head) > PAGE_TITLE_MAX:
         return thing or head[:PAGE_TITLE_MAX] or text
     if thing and head.lower() == thing.lower():
@@ -350,9 +686,18 @@ def page_title(raw: str, thing: str = "") -> str:
     return head
 
 
+def not_an_origin(url: str) -> bool:
+    """An encyclopedia or dictionary page (Wikipedia): it describes a technique or a
+    tool, it did not introduce it, so it is never the page to cite."""
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in _NOT_ORIGINS)
+
+
 def clean_page_url(url: str) -> str:
     """`url` without what a reference string left stuck to it (".Ac-cessed", a
-    closing bracket, a final full stop) and without tracking parameters."""
+    closing bracket, a final full stop), without tracking parameters, and on a site
+    whose pages are named by their path (GitHub, Hugging Face) without any query or
+    fragment."""
     url = url.strip()
     while True:
         cut = _URL_DEBRIS.sub("", url)
@@ -362,6 +707,11 @@ def clean_page_url(url: str) -> str:
             break  # ".../Brotli_(software)": the bracket is part of the address
         url = cut
     parts = urlsplit(url)
+    host = (parts.hostname or "").lower().removeprefix("www.")
+    if host in _PATH_SITES:
+        return parts._replace(query="", fragment="").geturl()
+    if host.endswith(_PATH_SITE_SUFFIXES):
+        return parts._replace(query="").geturl()
     if parts.query:
         keep = [
             kv

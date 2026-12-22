@@ -717,6 +717,10 @@ async def _find_local(
     analysis = await analyze_claim(claim, deps.fast_llm, settings.budget.max_queries)
     trace.kind_confidence = analysis.confidence
     queries = strategy_queries(claim, analysis, settings.ablation.use_claim_types)
+    if claim.fixed_kind:
+        # the spot's reason decides the judge's question, not an unsure guess (an
+        # unsure guess would be judged as "topic": anything on the subject passes)
+        analysis = analysis.model_copy(update={"kind": claim.kind, "confidence": 1.0})
     timer.stage("analyze", 1, len(queries))
 
     filters = (

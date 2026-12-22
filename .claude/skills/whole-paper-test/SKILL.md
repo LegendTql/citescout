@@ -28,11 +28,10 @@ It does five things, in this order:
    every citation command removed, every `.bib` emptied, and `ground_truth.json`
    written (each sentence that had citations, and the works the authors cite there).
    What earlier runs kept for this paper is forgotten, so nothing is answered for free.
-2. **Checks the GPU** (about 1 s). If our server is loaded and nobody else is on our
-   GPU, it goes on. If the GPU is free but our server is not loaded, it loads it
-   (about 2 minutes, the only slow case). If someone else is using the GPU, it leaves
-   the GPU alone and goes on without it: queries are embedded by the fallback API and
-   the reranker runs on the CPU. That is slower and gives the same results.
+2. **Uses no GPU** (the owner's choice since 2026-12-22). Queries are embedded by the
+   provider API set in `env/config.toml` (the model that built the index) and the
+   reranker runs on the CPU. Only with `--gpu` does it check and load the GPU server,
+   for a config that points at it.
 3. **Runs** `citescout cite` on the files with `--yes --no-cache --before <cutoff>`,
    logging to `data/eval/whole_paper/<Name>-test.log` (a progress line every 30 s).
    The run prints its estimate and stops by itself above its limit.
@@ -53,9 +52,9 @@ Arguments:
   every `sections/*.tex` except the abstract, the conclusion and the acknowledgments,
   which CiteScout never cites. Name the files when the paper is laid out differently.
 
-Options: `--estimate` (stop after step 2 and show the cost estimate; nothing is spent),
-`--check` (also check that every citation site can be placed, 2 s), `--no-gpu` (skip
-step 2), `--continue` (do not rebuild: continue a run that was stopped; what it
+Options: `--estimate` (stop before the run and show the cost estimate; nothing is
+spent), `--check` (also check that every citation site can be placed, 2 s), `--gpu`
+(do the GPU step; off by default), `--continue` (do not rebuild: continue a run that was stopped; what it
 finished is kept and not paid for again), `--no-pdf` (skip step 5), `--pdf-only` (only
 compile the test copy as it is now).
 
@@ -67,8 +66,8 @@ compile the test copy as it is now).
   stops itself above its limit.
 - **A paper or a set of files the user has not seen a cost for**: run it once with
   `--estimate` (seconds, free), tell them the figure, and start when they agree.
-- **The GPU**: never start anything on a GPU someone else is using. The script
-  already follows that; do not work around it.
+- **The GPU**: not used (the owner's choice). Should `--gpu` ever be used again, never
+  start anything on a GPU someone else is using; the script already follows that.
 
 ## A new paper
 
@@ -118,19 +117,37 @@ sentence:
 
 | Word | Meaning |
 |---|---|
-| author | one of the works the authors cite in that sentence |
+| author | one of the works the authors cite in that sentence, at their bracket |
+| author, other place | one of those works, but on another clause or another name of the sentence |
 | linked | cites one of them, or is cited by one |
 | co cited | at least 3 papers cite both it and one of them |
 | other | no citation evidence |
 | extra | written at a sentence the authors did not cite |
-| unknown | no paper id to judge (for example a key already in the .bib) |
+| unknown | nothing to judge by (no paper id, no page, no match) |
+
+- **The same work** is recognised by the index id, the DOI, the arXiv id, the title,
+  another version (the same authors and the same title words or name: an arXiv and a
+  conference version, a conference paper and its extended article), or for pages the
+  same address (the same host and path; another page of the same host does not count).
+- **At their bracket**: the ground truth records where each of the authors' brackets
+  stands. A bracket covers the words before it, back to their previous bracket or a
+  colon or semicolon; a written one may also stand up to 3 words after theirs.
+- **Extra** is split: one of the authors' works (cited elsewhere in the paper), and a
+  sentence of the paper's own content (roadmap, list introduction, contribution,
+  results prose), told by rules from the sentence and its section. The line also says
+  how many of the authors' own cited sentences the rule would call own content; it
+  should be 0, otherwise the split is not reliable on that paper. Own claims and
+  verdicts on prior work worded as ordinary prose are not told by the rules.
+- "linked" and "co cited" are citation evidence, not correctness: at a sentence with
+  many works most papers of the field are linked. Extras are not link-tested.
 
 Groups: `certain` (verified named things, keys already in the `.bib`), `tool page`
 (official pages of tools and documentation), `likely` (papers the judge rated as
 supporting an open claim).
 
 The score counts all of the paper's citation sites. When some files were left out, say
-which, and how many of the sites are in the files that were run.
+which, and how many of the sites are in the files that were run. Every citation's
+verdict is in `<Name>-test/.citescout/cite-score.json`.
 
 ## Report
 
@@ -140,12 +157,13 @@ Give the user plain counts first, in this shape, then anything notable:
 Paper: <title> (<venue year>), <sentences> sentences, <sites> sentences with citations,
        <works> cited works (<in index> in the index)
 Written: <n> citations (<certain> certain, <tool page> tool pages, <likely> likely)
-  the authors' choice:        <n>
+  the authors' choice, at their bracket: <n>
+  the authors' choice, another place:   <n>
   linked to one:              <n>
   often cited together:       <n>
   no evidence:                <n>
-  at sentences they left uncited: <n>
-Authors' works written at their sentence: <n> of <works> (<n> of the <in index> in the index)
+  at sentences they left uncited: <n> (<n> the authors' works, <n> at the paper's own content)
+Authors' works written at their sentence: <n> of <works> (at their bracket <n>; <n> of the <in index> in the index)
 Authors' sentences that got a citation:   <n> of <sites>
 Left for the author (uncertain): <n>     Not placed: <n>
 Cost: $<x>   Time: <m> min
@@ -154,8 +172,8 @@ PDF with the inserted citations: <Name>-test/paper.pdf
 
 Then read `<Name>-test/.citescout/report.md` and name two or three concrete wrong
 inserts (sentence, paper written, what the authors cited), because a count does not
-show what kind of mistake it was. Say which setup the run had: the GPU or the fallback
-API and CPU reranker, and whether it was continued.
+show what kind of mistake it was. Say which setup the run had (the embedding API and the
+CPU reranker, unless `--gpu` was used), and whether it was continued.
 
 Append one row to `docs/eval/whole-paper.md` (date, the commit in the log's second
 line, paper, the counts above), so runs on different papers and after engine changes

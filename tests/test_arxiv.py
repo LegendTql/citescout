@@ -151,3 +151,17 @@ async def test_arxiv_malformed_xml_is_source_error(http):
         await ArxivSource(http).search("log structured", 5)
     with pytest.raises(SourceError):
         await ArxivSource(http).by_id("2301.00001")
+
+
+def test_a_bare_mark_is_not_an_author():
+    from citescout.sources.arxiv import _parse
+
+    xml = (
+        '<feed xmlns="http://www.w3.org/2005/Atom"><entry>'
+        "<id>http://arxiv.org/abs/2412.15115v2</id><title>Qwen2.5 Technical Report</title>"
+        "<published>2024-12-19T00:00:00Z</published>"
+        "<author><name>Qwen</name></author><author><name>:</name></author>"
+        "<author><name>An Yang</name></author></entry></feed>"
+    )
+    [p] = _parse(xml)
+    assert p.authors == ["Qwen", "An Yang"]  # the label goes when it is written

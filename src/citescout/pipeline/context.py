@@ -297,7 +297,27 @@ def _own_names(tex: str) -> list[str]:
     for m, body in macros.items():
         if heads and _name_like(body) and _lead(body) in heads:
             out += [n for n in (body, "\\" + m) if n not in out]
+    # (d) a component listed with one of them, in parentheses that hold nothing but
+    # name macros ("a compression planner ({\\tensorpred} and {\\flexsplit})"): the
+    # paper names its own parts together; another system is not listed among them
+    own_macros = {n[1:] for n in out if n.startswith("\\")}
+    for group in _MACRO_GROUP.findall(tex):
+        names = re.findall(r"\\([A-Za-z]+)", group)
+        if not own_macros.intersection(names):
+            continue
+        for m in names:
+            body = macros.get(m, "")
+            if m not in own_macros and _name_like(body):
+                out += [n for n in (body, "\\" + m) if n not in out]
     return out
+
+
+# parentheses holding 2-4 macros joined by "," / "and" / "&" (braces and \\xspace
+# allowed), e.g. "({\\tensorx and \\fmplus})"
+_M = r"\{?\s*\\[A-Za-z]+(?:\\xspace)?\s*\}?"
+_MACRO_GROUP = re.compile(
+    r"\(\s*\{?\s*(" + _M + r"(?:\s*(?:,|and|&|,\s*and)\s*" + _M + r"){1,3})\s*\}?\s*\)"
+)
 
 
 _LEAD = re.compile(r"[A-Z][a-z]{3,}|[a-z]{4,}")

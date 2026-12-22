@@ -8,196 +8,248 @@ from typing import Any, NamedTuple, get_args
 from pydantic import BaseModel, ValidationError, field_validator
 
 from citescout.llm import LLM, TRANSIENT_LLM_ERRORS
-from citescout.slot_models import AttachesTo, CiteSlot, Form, Role, ThingKind
+from citescout.slot_models import (
+    REASON_SHAPE,
+    AttachesTo,
+    CiteSlot,
+    Form,
+    Reason,
+    Role,
+    ThingKind,
+)
 
 SLOTS_SYSTEM = """\
-You split one sentence from a systems paper into citation slots: the places where a \
-reader expects a reference. Each slot is filled by its own rule, so be precise.
+You find the citation slots of one sentence from a systems paper. A citation tells \
+the reader that what the sentence says there comes from the cited work: credit for a \
+thing, evidence for a claim, or where to read more. So ask one question: what in this \
+sentence comes from outside this paper? Each such thing is one slot; the rest of the \
+sentence gets none.
+
+Step 1: the paper's own content gets no citation. Its own content is: its results and \
+measurements, also about another system ("X saturates at 40 Gb/s", "\\sysname \
+outperforms X", "X serves 2M requests per second on our cluster"); its design, \
+implementation and plans (the subject is "we", "our <noun>", one of the paper's own \
+names, its own system or a \\macro used as a noun, as in "\\sysname employs ..."); its \
+insights, observations and challenges; a claim the abstract presents as the paper's \
+finding; a claim to be first ("no earlier system, to our knowledge, does ..."); its \
+verdicts on prior work it has just described or cited ("prior schedulers do not fit \
+our setting", "such schemes cannot handle ...", "applying X as is would be too slow"); \
+its own definitions; a conclusion from its own results (a sentence opening with \
+"Consequently", "Therefore", "Thus", "As a result" or "This shows / means / implies / \
+suggests" after the authors' own finding); a roadmap ("The rest of this section \
+surveys prior work on congestion control", "We first describe ...", "Section 4 \
+evaluates ..."); and the introduction of a list that the next sentences or items give \
+one by one ("two shortcomings of current schedulers:", "the baselines are:"), whose \
+items carry the citations. Inside such a sentence only an outside name, technique or \
+category gets a slot. A sentence with nothing from outside returns {"slots": []}.
+
+Step 2: each thing that comes from outside is one slot with one "reason":
+- "name": a named outside system, tool, library, service, model, dataset, platform, \
+standard or document. One work: the one that introduced it, or its official page. \
+This includes names in a list, a label ("RocksDB: an LSM store ..."), and model \
+families, datasets or platforms named where the paper's own setup is described.
+- "authors": "Surname et al." or authors named as the source. One work.
+- "study": a specific study described but not named ("a recent study showed ..."). \
+One work.
+- "technique": a named technique or concept with an origin ("copy-on-write \
+snapshots", "leveled compaction"). One work: its origin.
+- "category": a family of techniques, systems, designs or problems with its own \
+literature ("log-structured file systems", "work stealing", "lock contention"). Two \
+to five representative works.
+- "claim": a statement about the field, or about what other work did or showed, that \
+the paper takes from others ("most cloud VMs are idle at night"). One to three works \
+whose finding states it. It goes on the sentence that gives the evidence, not on a \
+general sentence that the next sentence backs.
+- "fact": a number or a reported fact about the world. Its source is often a report \
+or a web page.
+- "prior_work": a phrase standing for a body of earlier work: "Prior work has studied \
+X", "many systems ...", "recent work on X", "existing approaches to X" ("all/most \
+prior work" too). Its works are searched for; "refers_to" lists the named works it \
+stands for when the sentence or its paragraph names them. A phrase that only points \
+back to works the previous sentence cited ("these methods", "such systems") gets no \
+slot.
+A contrast is not a reason of its own: "unlike WiscKey, ..." is a name, "unlike \
+log-structured designs, ..." a category.
+
 Fields of each slot:
-- "anchor_text": the exact words of the sentence the reference attaches to (copy verbatim).
-- "attaches_to": what the anchor is: "name" (a named system/tool/dataset), "term" (a \
-named technique or concept), "authors" ("Surname et al." or author names), \
-"described_work" (a specific study described but not named), "class" (a category of \
-systems or techniques), "claim" (a statement), "fact" (a number or measurement).
-- "role": why it is cited: "use" (the paper uses it), "baseline" (compared against), \
-"compare" (contrasted with), "credit" (credits the origin), "example" (one instance of \
-a class), "support" (evidence for a claim), "background" (general context).
-- "thing": for name/term/authors/described_work, the thing itself (e.g. "Memcached"); \
-otherwise "".
-- "property": what the cited work must be or state for this citation to fit, including \
-what the rest of the sentence says about it. Write it from the WHOLE sentence, not just \
-the anchor; "" only if the sentence says nothing more.
-- "form": how many references fit: "single" (exactly one), "examples" (a few \
-instances), "exhaustive" (all well-known ones), "support" (one to three evidence papers).
-- "needs_citation": false for a slot that needs no reference.
-- "fixed_key": only when existing cite keys are listed in the input: the key this slot \
-describes; use each listed key exactly once.
-- "own_artifact": true when the thing is the authors' own or an unnamed tool, setup or \
-dataset that only the authors can identify ("We evaluate on an in-house simulator"); \
-false (the default) for a name, or a class of public things such as "...comparable to \
-the lengths found in current long-context datasets [CITE]" (a class of public datasets).
+- "anchor_text": the exact words of the sentence the citation follows (copy \
+verbatim): the name or term itself; for a claim or a fact, its words, so that the \
+citation ends the clause.
+- "reason": one of the reasons above.
+- "thing": for name, authors, study and technique, the thing itself (e.g. \
+"Memcached"); otherwise "".
+- "property": what the cited work must be or state for this citation to fit, \
+including what the rest of the sentence says about it. Write it from the WHOLE \
+sentence, not just the anchor, and leave out the paper's own critique of it.
+- "describes": for name, authors, study and technique: true (the default) when the \
+sentence states something that comes from that work: what it is, does, proposes, \
+reports or provides (its design, its finding, a number it reports, a dataset or \
+technique taken from it, its definition as a baseline). false when the sentence only \
+names it while saying something of the paper's own: the authors' results or \
+measurements about it ("\\sysname is 3x faster than RocksDB", "RocksDB saturates at \
+300K operations per second"), or their own use of it after it was introduced. A \
+false slot is cited only where the reader first meets the name.
+- "refers_to": for prior_work, the named works it stands for ([] when none is named).
+- "role": for a name, how the paper relates to it: "use" (the paper uses or builds \
+on it), "baseline" (compared against), "compare" (contrasted with), "credit" (credits \
+the origin), "example" (one instance of a class; the default), "background".
+- "own_artifact": true when the thing is the authors' own, or an unnamed tool, setup \
+or dataset that only the authors can identify ("We evaluate on an in-house \
+simulator"); false (the default) for a name, or a class of public things such as \
+"...comparable to the lengths found in current long-context datasets [CITE]" (a class \
+of public datasets).
 - "thing_kind": what the named thing is: "work" (a paper or a study), "software" (a \
-system, tool, library or service), "dataset", "documentation" (a manual, specification \
-text or language reference), "standard" (a standard or RFC), or "unknown" (the \
-default). "We build on RocksDB" -> "software"; "the Kconfig language documentation" -> \
-"documentation".
-- "at_cite": only when the sentence carries the marker [CITE]: true for the slot of the \
-citation at [CITE] (exactly one slot); that slot always has needs_citation true.
-Rules:
-- In a list such as "A [1], B [2] and C [3]" (or "A, B and C" that need citations), emit \
-one slot per name. A class phrase followed by one group of citations is one slot.
-- A list of approaches, layers, designs, techniques or problems (numbered "(1) ... \
-(2) ...", or "X, Y, and Z" after "such as", "e.g.", "including") whose items each have \
-their own literature gets one slot per item, attaches_to "class" with form "examples", \
-even without names: "two designs: (1) log-structured stores and (2) update-in-place \
-stores" is two slots. Only a list of the authors' own components needs none.
+system, tool, library or service), "dataset", "documentation" (a manual, \
+specification text or language reference), "standard" (a standard or RFC), or \
+"unknown" (the default). "We build on RocksDB" -> "software"; "the Kconfig language \
+documentation" -> "documentation".
+- "at_cite": only when the sentence carries the marker [CITE]: true for the slot of \
+the citation at [CITE] (exactly one slot); that slot is always returned.
+- "fixed_key": only when existing cite keys are listed in the input: the key this \
+slot describes; use each listed key exactly once.
+- "needs_citation": false only for a slot that must be returned although nothing in \
+it comes from outside (a listed cite key on the paper's own content); else leave it \
+out.
+
+Lists:
+- In a list such as "A [1], B [2] and C [3]" (or "A, B and C" that need citations), \
+emit one slot per name. A list of approaches, layers, designs, techniques or problems \
+(numbered "(1) ... (2) ...", or "X, Y, and Z" after "such as", "e.g.", "including") \
+whose items each have their own literature gets one slot per item, reason \
+"category", even without names: "two designs: (1) log-structured stores and (2) \
+update-in-place stores" is two slots. Only a list of the authors' own components \
+needs none. Do not add a slot for the general phrase that introduces such a list \
+("scheduling techniques such as ...") when the items get their own.
 - A general statement illustrated by concrete technical problems or phenomena \
-("failures such as disk stalls or NIC flaps", "lock contention", "tail-latency \
-spikes") still needs citations: one slot per item (attaches_to "class", role \
-"example", form "examples"). "This workflow" or "this setting" is not the authors' own \
-design: only what the authors themselves propose, build or measure needs no citation.
-- A sentence describing the authors' own design or plan needs no citation: return one \
-slot with needs_citation false.
-- A reference to a body of work rather than one study is "class" with form "examples" \
-(or "exhaustive" for "all/most prior work"): "Prior work has studied X extensively", \
-"many systems ...", "recent work on X", "several studies". A specific study stays \
-designated with form "single": "a recent study showed ..." is "described_work", \
-"X et al. found ..." is "authors".
-- A sentence saying what the authors' own system or this paper does, proposes or \
-achieves needs no citation for that: the subject is "we", "our <noun>", one of the \
-paper's own names, or a \\macro used as a noun (\\sysname employs ...). Only an \
-external work named in it gets a slot.
-- Technique names in a list are citable without a proper name: "via dictionary-based \
-and entropy coding" or "lossy scientific codecs and inference-time quantization" is one \
-slot per technique (attaches_to "class", form "examples"). Do not add a slot for the \
-general phrase that introduces such a list ("compression techniques such as ...") \
-when the items get their own.
-- When the items of a list are only the subject of a claim that follows them ("models \
-fine-tuned for reasoning, safety or coding exhibit different parameter shifts"), the \
-claim is ONE slot whose anchor_text is the claim's words after the list; the items \
-get no slots of their own. But when the items are techniques, methods or systems \
-that each have their own literature ("Lossy scientific codecs and inference-time \
-quantization cannot guarantee exact recovery"), each item gets its own slot, as \
-above, and the claim none.
-- A sentence that draws the paper's own conclusion from its own results needs no \
-citation: it opens with "Consequently", "Therefore", "Thus", "As a result" or "This \
-shows / means / implies / suggests", and the previous sentence reports what the \
-authors themselves found, measured or observed ("we find", "our analysis shows", a \
-reference to their own figure or table). Only an external work named in it gets a slot.
-Return {"slots": [...]}. Return {"slots": []} if the sentence needs no citation.
+("failures such as disk stalls or NIC flaps", "tail-latency spikes") gets one slot per \
+item, reason "category". "This workflow" or "this setting" is not the authors' own \
+design: only what the authors themselves propose, build or measure is their own.
+- When the items of a list are only the subject of a claim that follows them \
+("workloads such as analytics, transaction processing or model training show \
+different I/O patterns"), the claim is ONE slot whose anchor_text is the claim's \
+words after the list; the items get no slots of their own. But when the items are \
+techniques, methods or systems that each have their own literature ("Work stealing \
+and request hedging cannot bound worst-case latency"), each item gets its own slot \
+and the claim none.
+Return {"slots": [...]}.
 
 Examples:
 1. "Key-value caches such as Memcached and CacheLib serve most reads in web services."
-{"slots": [{"anchor_text": "Memcached", "attaches_to": "name", "role": "example", \
-"thing": "Memcached", "property": "an in-memory key-value cache used to serve reads in \
-web services", "form": "single", "needs_citation": true}, {"anchor_text": "CacheLib", \
-"attaches_to": "name", "role": "example", "thing": "CacheLib", "property": "an \
-in-memory key-value cache used to serve reads in web services", "form": "single", \
-"needs_citation": true}]}
+{"slots": [{"anchor_text": "Memcached", "reason": "name", "thing": "Memcached", \
+"property": "an in-memory key-value cache used to serve reads in web services"}, \
+{"anchor_text": "CacheLib", "reason": "name", "thing": "CacheLib", "property": "an \
+in-memory key-value cache used to serve reads in web services"}]}
 2. "We adopt copy-on-write snapshots to keep recovery cheap."
-{"slots": [{"anchor_text": "copy-on-write snapshots", "attaches_to": "term", \
+{"slots": [{"anchor_text": "copy-on-write snapshots", "reason": "technique", \
 "role": "use", "thing": "copy-on-write snapshots", "property": "snapshot technique \
-that keeps crash recovery cheap", "form": "single", "needs_citation": true}]}
+that keeps crash recovery cheap"}]}
 3. "Following Chen et al., we replay traces at fixed arrival rates."
-{"slots": [{"anchor_text": "Chen et al.", "attaches_to": "authors", "role": "use", \
+{"slots": [{"anchor_text": "Chen et al.", "reason": "authors", "role": "use", \
 "thing": "Chen et al.", "property": "work whose methodology replays traces at fixed \
-arrival rates", "form": "single", "needs_citation": true}]}
+arrival rates"}]}
 4. "A recent study of production clusters found that most jobs are short."
-{"slots": [{"anchor_text": "A recent study of production clusters", "attaches_to": \
-"described_work", "role": "support", "thing": "study of production clusters", \
-"property": "study of production clusters finding that most jobs are short", "form": \
-"single", "needs_citation": true}]}
+{"slots": [{"anchor_text": "A recent study of production clusters", "reason": \
+"study", "thing": "study of production clusters", "property": "study of production \
+clusters finding that most jobs are short"}]}
 5. "Log-structured file systems reduce write amplification on flash."
-{"slots": [{"anchor_text": "Log-structured file systems", "attaches_to": "class", \
-"role": "example", "thing": "", "property": "log-structured file system that reduces \
-write amplification on flash", "form": "examples", "needs_citation": true}]}
+{"slots": [{"anchor_text": "Log-structured file systems", "reason": "category", \
+"thing": "", "property": "log-structured file system that reduces write \
+amplification on flash"}]}
 6. "Tail latency grows by 3x once utilization passes 80%."
 {"slots": [{"anchor_text": "Tail latency grows by 3x once utilization passes 80%", \
-"attaches_to": "fact", "role": "support", "thing": "", "property": "measurement showing \
-tail latency growing 3x above 80% utilization", "form": "support", "needs_citation": \
-true}]}
+"reason": "fact", "thing": "", "property": "measurement showing tail latency growing \
+3x above 80% utilization"}]}
 7. "We compare against RocksDB, which pioneered leveled compaction, and contrast with \
 the design of WiscKey."
-{"slots": [{"anchor_text": "RocksDB", "attaches_to": "name", "role": "baseline", \
-"thing": "RocksDB", "property": "LSM key-value store with leveled compaction", \
-"form": "single", "needs_citation": true}, {"anchor_text": "leveled compaction", \
-"attaches_to": "term", "role": "credit", "thing": "leveled compaction", "property": \
-"original source of leveled compaction, as used by RocksDB", "form": "single", \
-"needs_citation": true}, {"anchor_text": "WiscKey", "attaches_to": "name", "role": \
-"compare", "thing": "WiscKey", "property": "key-value separation design contrasted \
-with ours", "form": "single", "needs_citation": true}]}
+{"slots": [{"anchor_text": "RocksDB", "reason": "name", "role": "baseline", "thing": \
+"RocksDB", "property": "LSM key-value store with leveled compaction"}, \
+{"anchor_text": "leveled compaction", "reason": "technique", "role": "credit", \
+"thing": "leveled compaction", "property": "original source of leveled compaction, as \
+used by RocksDB"}, {"anchor_text": "WiscKey", "reason": "name", "role": "compare", \
+"thing": "WiscKey", "property": "key-value store that separates keys from values"}]}
 8. "Our scheduler places each task on the node holding its input."
-{"slots": [{"anchor_text": "Our scheduler places each task on the node holding its \
-input", "attaches_to": "claim", "role": "support", "thing": "", "property": "", \
-"form": "support", "needs_citation": false}]}
+{"slots": []}
 9. "Prior work has studied cache eviction extensively."
-{"slots": [{"anchor_text": "Prior work has studied cache eviction", "attaches_to": \
-"class", "role": "background", "thing": "", "property": "work studying cache \
-eviction", "form": "examples", "needs_citation": true}]}
+{"slots": [{"anchor_text": "Prior work has studied cache eviction", "reason": \
+"prior_work", "thing": "", "property": "work studying cache eviction"}]}
 10. "Many systems batch small writes to amortize the cost of flushing to disk."
-{"slots": [{"anchor_text": "Many systems batch small writes", "attaches_to": "class", \
-"role": "example", "thing": "", "property": "system that batches small writes to \
-amortize the cost of flushing to disk", "form": "examples", "needs_citation": true}]}
+{"slots": [{"anchor_text": "Many systems batch small writes", "reason": \
+"prior_work", "thing": "", "property": "system that batches small writes to amortize \
+the cost of flushing to disk"}]}
 11. "Zhang et al. found that most cloud VMs are idle at night."
-{"slots": [{"anchor_text": "Zhang et al.", "attaches_to": "authors", "role": \
-"support", "thing": "Zhang et al.", "property": "study finding that most cloud VMs are \
-idle at night", "form": "single", "needs_citation": true}]}
+{"slots": [{"anchor_text": "Zhang et al.", "reason": "authors", "thing": "Zhang et \
+al.", "property": "study finding that most cloud VMs are idle at night"}]}
 12. "We evaluate on an in-house simulator."
-{"slots": [{"anchor_text": "an in-house simulator", "attaches_to": "class", "role": \
-"use", "thing": "", "property": "", "form": "single", "needs_citation": true, \
-"own_artifact": true}]}
+{"slots": [{"anchor_text": "an in-house simulator", "reason": "category", "role": \
+"use", "thing": "", "property": "", "own_artifact": true}]}
 13. "Our contexts are comparable to the lengths found in current long-context datasets."
-{"slots": [{"anchor_text": "current long-context datasets", "attaches_to": "class", \
+{"slots": [{"anchor_text": "current long-context datasets", "reason": "category", \
 "role": "compare", "thing": "", "property": "public long-context datasets with \
-comparable input lengths", "form": "examples", "needs_citation": true, \
-"own_artifact": false}]}
+comparable input lengths", "own_artifact": false}]}
 14. "\\sysname employs LLMs to prune the Kconfig space."
 {"slots": []}
 15. "\\sysname outperforms RocksDB on every benchmark."
-{"slots": [{"anchor_text": "RocksDB", "attaches_to": "name", "role": "baseline", \
-"thing": "RocksDB", "property": "key-value store compared against", "form": \
-"single", "needs_citation": true}]}
+{"slots": [{"anchor_text": "RocksDB", "reason": "name", "role": "baseline", "thing": \
+"RocksDB", "property": "key-value store compared against", "describes": false}]}
 16. "We build on RocksDB."
-{"slots": [{"anchor_text": "RocksDB", "attaches_to": "name", "role": "use", "thing": \
-"RocksDB", "property": "key-value store the system is built on", "form": "single", \
-"needs_citation": true, "thing_kind": "software"}]}
+{"slots": [{"anchor_text": "RocksDB", "reason": "name", "role": "use", "thing": \
+"RocksDB", "property": "key-value store the system is built on", "thing_kind": \
+"software"}]}
 17. "Options follow the Kconfig language documentation."
-{"slots": [{"anchor_text": "the Kconfig language documentation", "attaches_to": \
-"name", "role": "use", "thing": "Kconfig language documentation", "property": \
-"documentation of the Kconfig language", "form": "single", "needs_citation": true, \
-"thing_kind": "documentation"}]}
+{"slots": [{"anchor_text": "the Kconfig language documentation", "reason": "name", \
+"role": "use", "thing": "Kconfig language documentation", "property": \
+"documentation of the Kconfig language", "thing_kind": "documentation"}]}
 18. "We consider two designs: (1) log-structured stores and (2) update-in-place stores."
-{"slots": [{"anchor_text": "log-structured stores", "attaches_to": "class", "role": \
-"example", "thing": "", "property": "log-structured storage design", "form": \
-"examples", "needs_citation": true}, {"anchor_text": "update-in-place stores", \
-"attaches_to": "class", "role": "example", "thing": "", "property": "storage design \
-that updates data in place", "form": "examples", "needs_citation": true}]}
+{"slots": [{"anchor_text": "log-structured stores", "reason": "category", "thing": \
+"", "property": "log-structured storage design"}, {"anchor_text": "update-in-place \
+stores", "reason": "category", "thing": "", "property": "storage design that updates \
+data in place"}]}
 19. "Failures such as disk stalls, NIC flaps, or memory leaks can lengthen recovery."
-{"slots": [{"anchor_text": "disk stalls", "attaches_to": "class", "role": "example", \
-"thing": "", "property": "work studying disk stalls and their effect on recovery", \
-"form": "examples", "needs_citation": true}, {"anchor_text": "NIC flaps", \
-"attaches_to": "class", "role": "example", "thing": "", "property": "work studying \
-NIC flaps or network link failures", "form": "examples", "needs_citation": true}, \
-{"anchor_text": "memory leaks", "attaches_to": "class", "role": "example", "thing": "", \
-"property": "work studying memory leaks in long-running systems", "form": "examples", \
-"needs_citation": true}]}
-20. "General-purpose compressors exploit redundancy via dictionary-based and entropy \
-coding."
-{"slots": [{"anchor_text": "dictionary-based", "attaches_to": "class", "role": \
-"example", "thing": "", "property": "dictionary-based compression technique", "form": \
-"examples", "needs_citation": true}, {"anchor_text": "entropy coding", "attaches_to": \
-"class", "role": "example", "thing": "", "property": "entropy coding technique", \
-"form": "examples", "needs_citation": true}]}
-21. "Models fine-tuned for reasoning, safety or coding exhibit different parameter \
-shifts."
-{"slots": [{"anchor_text": "exhibit different parameter shifts", "attaches_to": \
-"claim", "role": "support", "thing": "", "property": "study showing that models \
-fine-tuned for different tasks shift their parameters differently", "form": \
-"support", "needs_citation": true}]}
+{"slots": [{"anchor_text": "disk stalls", "reason": "category", "thing": "", \
+"property": "work studying disk stalls as a failure in storage systems"}, \
+{"anchor_text": "NIC flaps", "reason": "category", "thing": "", "property": "work \
+studying NIC flaps or network link failures"}, {"anchor_text": "memory leaks", \
+"reason": "category", "thing": "", "property": "work studying memory leaks in \
+long-running systems"}]}
+20. "Schedulers cut tail latency via work stealing and request hedging."
+{"slots": [{"anchor_text": "work stealing", "reason": "category", "thing": "", \
+"property": "work-stealing scheduling technique"}, {"anchor_text": "request \
+hedging", "reason": "category", "thing": "", "property": "request hedging technique \
+that cuts tail latency"}]}
+21. "Workloads such as analytics, transaction processing or model training show \
+different I/O patterns."
+{"slots": [{"anchor_text": "show different I/O patterns", "reason": "claim", \
+"thing": "", "property": "study showing that different kinds of workloads have \
+different I/O patterns"}]}
 22. (previous sentence: "In our trace, we find that 92% of requests touch 3% of the \
 keys (Fig. 2).") "Consequently, a small cache in front of the store absorbs most of \
 the load."
-{"slots": []}"""
+{"slots": []}
+23. "The rest of this section surveys prior work on congestion control."
+{"slots": []}
+24. "No earlier system, to our knowledge, schedules GPU kernels across tenants without \
+preemption."
+{"slots": []}
+25. (section: evaluation) "RocksDB saturates at 300K operations per second while \
+\\sysname keeps scaling."
+{"slots": [{"anchor_text": "RocksDB", "reason": "name", "role": "baseline", "thing": \
+"RocksDB", "property": "key-value store compared against", "describes": false}]}
+26. "RocksDB bounds read amplification by compacting files level by level."
+{"slots": [{"anchor_text": "RocksDB", "reason": "name", "thing": "RocksDB", \
+"property": "LSM key-value store that bounds read amplification by compacting files \
+level by level"}]}
+27. (section: evaluation > setup) "Our corpus holds 900 models derived from Falcon, \
+150 from Phi-3 and 60 from OLMo."
+{"slots": [{"anchor_text": "Falcon", "reason": "name", "role": "use", "thing": \
+"Falcon", "property": "open language model family"}, {"anchor_text": "Phi-3", \
+"reason": "name", "role": "use", "thing": "Phi-3", "property": "open language model \
+family"}, {"anchor_text": "OLMo", "reason": "name", "role": "use", "thing": "OLMo", \
+"property": "open language model family"}]}
+28. (paragraph: "... Pegasus and Hermes move rows between tiers by access frequency \
+...") "Prior work on tiering keeps hot rows in memory."
+{"slots": [{"anchor_text": "Prior work on tiering", "reason": "prior_work", "thing": \
+"", "property": "work on storage tiering that keeps hot rows in memory", \
+"refers_to": ["Pegasus", "Hermes"]}]}"""
 
 
 CITE_MARK = "[CITE]"
@@ -215,22 +267,51 @@ class FixedCite(NamedTuple):
 
 
 class _SlotItem(BaseModel):
+    """One slot as the model returns it: a `reason` (today's prompt), from which
+    attaches_to, form and the default role follow (`REASON_SHAPE`), or the older
+    attaches_to / role / form triple."""
+
     anchor_text: str
-    attaches_to: AttachesTo
-    role: Role
+    reason: Reason | None = None
+    attaches_to: AttachesTo | None = None
+    role: Role | None = None
     thing: str = ""
     property: str = ""
-    form: Form
+    form: Form | None = None
     needs_citation: bool = True
     fixed_key: str | None = None
     at_cite: bool = False
     own_artifact: bool = False
     thing_kind: ThingKind = "unknown"
+    describes: bool | None = None
+    attributes: bool | None = None  # the older name of `describes`
+    refers_to: list[str] = []
 
     @field_validator("thing_kind", mode="before")
     @classmethod
     def _kind_or_unknown(cls, v: Any) -> Any:
         return v if v in get_args(ThingKind) else "unknown"
+
+    @field_validator("role", mode="before")
+    @classmethod
+    def _role_or_default(cls, v: Any) -> Any:
+        return v if v in get_args(Role) else None
+
+    @field_validator("refers_to", mode="before")
+    @classmethod
+    def _names(cls, v: Any) -> Any:
+        if not isinstance(v, list):
+            return []
+        return [n.strip() for n in v if isinstance(n, str) and n.strip()]
+
+    def shape(self) -> tuple[AttachesTo, Form, Role]:
+        """attaches_to, form and role: fixed by the reason when there is one."""
+        if self.reason is not None:
+            attaches, form, role = REASON_SHAPE[self.reason]
+            return attaches, form, self.role or role  # type: ignore[return-value]
+        if self.attaches_to is None or self.form is None:
+            raise ValueError("a slot needs a reason (or attaches_to and form)")
+        return self.attaches_to, self.form, self.role or "support"
 
 
 class _SlotsResponse(BaseModel):
@@ -241,9 +322,11 @@ def _valid_items(resp: _SlotsResponse) -> list[_SlotItem]:
     items = []
     for raw in resp.slots:
         try:
-            items.append(_SlotItem.model_validate(raw))
-        except ValidationError:
+            item = _SlotItem.model_validate(raw)
+            item.shape()
+        except (ValidationError, ValueError):
             continue
+        items.append(item)
     return items
 
 
@@ -329,6 +412,8 @@ def _user_message(
     fixed: list[FixedCite],
     cite_at: int | None = None,
     own_names: list[str] | None = None,
+    section: str = "",
+    paragraph: str = "",
 ) -> str:
     parts = []
     if own_names:
@@ -336,10 +421,17 @@ def _user_message(
             "The paper's own names (its own system, no citation needed for it): "
             + ", ".join(own_names)
         )
-    if previous:
-        parts.append(f"Previous sentence (context only): {previous}")
-    if following:
-        parts.append(f"Following sentence (context only): {following}")
+    if section:
+        parts.append(f"Section (context only): {section}")
+    if paragraph:
+        # the paragraph holds the sentences around it: what a "these" points back
+        # to, which sentence gives the evidence, the names a "prior works" stands for
+        parts.append(f"Paragraph (context only): {paragraph}")
+    else:
+        if previous:
+            parts.append(f"Previous sentence (context only): {previous}")
+        if following:
+            parts.append(f"Following sentence (context only): {following}")
     if fixed:
         parts.append(
             "Existing cite keys in this sentence (one slot each, set fixed_key):\n"
@@ -379,8 +471,9 @@ def _build(item: _SlotItem, sentence: str, used: dict[str, int]) -> CiteSlot:
         if span is not None
         else " ".join(_anchor_words(item.anchor_text))
     )
+    attaches_to, form, role = item.shape()
     thing = item.thing.strip()
-    if not thing and item.attaches_to in _THING_FROM_ANCHOR:
+    if not thing and attaches_to in _THING_FROM_ANCHOR:
         thing = " ".join(_anchor_words(anchor))  # "Open~vSwitch" -> "Open vSwitch"
     if span is None:
         span, anchor = (0, len(sentence)), sentence
@@ -388,16 +481,21 @@ def _build(item: _SlotItem, sentence: str, used: dict[str, int]) -> CiteSlot:
         id="",
         anchor_text=anchor,
         span=span,
-        attaches_to=item.attaches_to,
-        role=item.role,
+        attaches_to=attaches_to,
+        role=role,
         thing=thing,
         property=item.property.strip(),
-        form=item.form,
+        form=form,
         needs_citation=item.needs_citation,
         fixed_key=item.fixed_key,
         at_cite=item.at_cite,
         own_artifact=item.own_artifact,
         thing_kind=item.thing_kind,
+        attributes=next(
+            (v for v in (item.describes, item.attributes) if v is not None), True
+        ),
+        reason=item.reason,
+        refers_to=item.refers_to if item.reason == "prior_work" else [],
     )
 
 
@@ -410,19 +508,32 @@ async def analyze_slots(
     fixed: list[FixedCite] | None = None,
     cite_at: int | None = None,
     own_names: list[str] | None = None,
+    section: str = "",
+    paragraph: str = "",
 ) -> list[CiteSlot]:
     """The citation slots of `sentence`. `cite_at` (an offset into the sentence):
     the position of the required citation, sent to the model as a `[CITE]`
     placeholder; the slot of that spot has `at_cite` and `needs_citation` set (the
     model's `at_cite` slot, else the slot nearest to the offset). Spans always refer
     to the original sentence. `own_names`: the paper's own system names, listed in the
-    prompt when known."""
+    prompt when known. `section`: the section the sentence is in ("evaluation >
+    setup"), as context (a sentence of an evaluation reports results). `paragraph`:
+    the sentence's paragraph, as context; it replaces `previous` and `following`."""
     fixed = fixed or []
     keys = {f.key for f in fixed}
     try:
         resp = await llm.complete_json(
             SLOTS_SYSTEM,
-            _user_message(sentence, previous, following, fixed, cite_at, own_names),
+            _user_message(
+                sentence,
+                previous,
+                following,
+                fixed,
+                cite_at,
+                own_names,
+                section,
+                paragraph,
+            ),
             _SlotsResponse,
         )
     except TRANSIENT_LLM_ERRORS:

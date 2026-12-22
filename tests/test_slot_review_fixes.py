@@ -42,7 +42,7 @@ from citescout.pipeline.things import (
     resolve_thing,
     title_acronym_matches,
 )
-from citescout.slot_models import CiteSlot, SlotCandidate, SlotResult
+from citescout.slot_models import REASON_SHAPE, CiteSlot, SlotCandidate, SlotResult
 
 pytestmark = pytest.mark.usefixtures("json_agent")
 
@@ -697,18 +697,22 @@ def test_m1_prompt_has_class_and_designated_examples():
         r'"Prior work has studied[^"]*"\n(\{.*?\]\})', SLOTS_SYSTEM, re.DOTALL
     )
     assert m, "example for 'Prior work has studied ... extensively'"
+    # the examples give a reason; the reason fixes what the spot attaches to and
+    # how many works it takes (REASON_SHAPE)
     ex = json.loads(m.group(1).replace("\\\n", ""))
-    assert ex["slots"][0]["attaches_to"] == "class"
-    assert ex["slots"][0]["form"] in ("examples", "exhaustive")
+    attaches, form, _ = REASON_SHAPE[ex["slots"][0]["reason"]]
+    assert attaches == "class" and form in ("examples", "exhaustive")
     m = re.search(r'"Many [^"]*"\n(\{.*?\]\})', SLOTS_SYSTEM, re.DOTALL)
-    assert m and json.loads(m.group(1))["slots"][0]["attaches_to"] == "class"
+    assert (
+        m and REASON_SHAPE[json.loads(m.group(1))["slots"][0]["reason"]][0] == "class"
+    )
     m = re.search(
         r'"[A-Z][a-z]+ et al\. found[^"]*"\n(\{.*?\]\})', SLOTS_SYSTEM, re.DOTALL
     )
     assert m, "example for 'X et al. found ...'"
     first = json.loads(m.group(1))["slots"][0]
-    assert first["attaches_to"] in ("authors", "described_work")
-    assert first["form"] == "single"
+    attaches, form, _ = REASON_SHAPE[first["reason"]]
+    assert attaches in ("authors", "described_work") and form == "single"
     assert "recent work on" in SLOTS_SYSTEM.lower()
     assert "a recent study showed" in SLOTS_SYSTEM.lower()
 

@@ -282,14 +282,9 @@ def test_score_written_judges_each_insert_against_its_sentence():
         s["works"],
     ) == (1, 2, 3)
     assert s["total"]["author"] == 2 and s["left_for_the_author"] == 1
-    assert s["pages"] == {
-        "same_page": 1,
-        "same_site": 0,
-        "other_site": 0,
-        "no_page_cited_there": 0,
-    }
-    # web pages are also counted apart, so an official page at another address of
-    # the same site (or on another site) is visible without loosening "same page"
+    assert s["pages"] == {"same_page": 1, "other_page": 0, "no_page_cited_there": 0}
+    # web pages are also counted apart; another address of the same host is not the
+    # authors' page (aws.amazon.com/publicdatasets is not aws.amazon.com/s3)
     S1 = "We use Raft and Git LFS for it."
     more = {
         "inserted": [
@@ -306,8 +301,7 @@ def test_score_written_judges_each_insert_against_its_sentence():
     s2 = score_written(gold, more, None)
     assert s2["pages"] == {
         "same_page": 1,  # under the authors' address
-        "same_site": 1,  # github.com, another address
-        "other_site": 1,  # git-lfs.com: the same tool on its own site
+        "other_page": 2,  # github.com/someone/..., and git-lfs.com
         "no_page_cited_there": 1,
     }
     assert s2["groups"]["tool page"]["author"] == 1  # the strict count is unchanged

@@ -475,18 +475,18 @@ def test_a_page_title_is_never_a_raw_reference_string():
             "Gurobi Optimization, LLC. Gurobi Optimizer Refer- ence Manual, 2026. URL: https://www.gurobi.com.",
             "Gurobi",
         )
-        == "Gurobi Optimization, LLC. Gurobi Optimizer Reference Manual"
+        == "Gurobi Optimizer Reference Manual"  # the author "Org, LLC." left out
     )
     assert (
         t(
             "Hugging Face. Hugging Face Models. https:// huggingface.co/models.",
             "Hugging Face",
         )
-        == "Hugging Face. Hugging Face Models"
+        == "Hugging Face Models"
     )
     assert (
         t("Tongyi Qianwen, Nov. 2024, https://tongyi.aliyun.com/qianwen/.", "Qwen2.5")
-        == "Tongyi Qianwen, Nov"
+        == "Tongyi Qianwen"  # the whole trailing date goes
     )
     assert t("https://example.org/x", "Thing") == "Thing"  # nothing before the address
     assert t("Git Large File Storage", "Git LFS") == "Git Large File Storage"  # a title
@@ -552,7 +552,7 @@ def test_a_page_from_reference_lists_is_unconfirmed_when_its_address_names_somet
     )
     p = _page(row, "Zstandard")
     assert p is not None and p.verified is False  # listed for the author, never written
-    assert p.title == "Yann Collet. Smaller and faster data compression with zstandard"
+    assert p.title == "Smaller and faster data compression with zstandard"
     ok = _page(
         row._replace(
             url="https://facebook.github.io/zstd/.",
@@ -1189,3 +1189,142 @@ def test_aspect_no_swap_for_a_background_mention():
     )
     assert d.papers[0].title == WAFL
     assert "later paper" not in d.note
+
+
+def test_page_titles_from_garbled_reference_strings():
+    from citescout.pipeline.bibtex import page_title as t
+
+    # the address spaced out by PDF extraction, the organization first
+    assert (
+        t(
+            "NetApp. Ontap data management software. https: //www.netapp.com/"
+            "data-management/ontap- data-management-software/, 2024.",
+            "NetApp ONTAP",
+        )
+        == "Ontap data management software"
+    )
+    assert (
+        t(
+            "Public Data Sets on AWS. http : / / aws . amazon . com / publicdatasets/. "
+            "Accessed: 03/05/2012.",
+            "Amazon S3",
+        )
+        == "Public Data Sets on AWS"
+    )
+    assert (
+        t(
+            "Yann Collet and contributors. Zstandard (zstd) real-time compression "
+            "library. https://github.com/faceboo k/zstd, 2015.",
+            "zstd",
+        )
+        == "Zstandard (zstd) real-time compression library"
+    )
+    assert (
+        t("XetHub. From Files to Chunks: Improving HF Storage Efficiency. "
+          "https://xethub.com/blog/x, 2024.", "Git LFS")
+        == "From Files to Chunks: Improving HF Storage Efficiency"
+    )  # fmt: skip
+    # only the author names the thing: it stays, as a prefix of the title
+    assert (
+        t("PostgreSQL. Transaction isolation. https://www.postgresql.org/docs/x, 2024.",
+          "PostgreSQL")
+        == "PostgreSQL: Transaction isolation"
+    )  # fmt: skip
+    # a trailing date with its month goes; then the name in the author's spelling
+    assert t("Postgresql, Oct. 2014. https://www.postgresql.org.", "PostgreSQL") == (
+        "PostgreSQL"
+    )
+    # initials do not end the author part
+    assert t("J. Smith and A. Jones. Some Tool. https://x.org", "Some Tool") == (
+        "Some Tool"
+    )
+
+
+def test_page_addresses_lose_tracking_and_view_parameters():
+    from citescout.pipeline.bibtex import clean_page_url
+
+    assert (
+        clean_page_url(
+            "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct?inference_provider=featherless-ai"
+        )
+        == "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct"
+    )
+    assert (
+        clean_page_url("https://huggingface.co/models?sort=downloads")
+        == "https://huggingface.co/models"
+    )
+    assert clean_page_url("https://github.com/a/b#readme") == "https://github.com/a/b"
+    assert clean_page_url("https://x.github.io/d/?s=1#/guide") == (
+        "https://x.github.io/d/#/guide"  # a fragment may be a route there
+    )
+    # elsewhere a query may name the page: only trackers go
+    assert (
+        clean_page_url(
+            "https://x.org/show_bug.cgi?id=938&inference_provider=a&fbclid=b"
+        )
+        == "https://x.org/show_bug.cgi?id=938"
+    )
+
+
+def test_an_encyclopedia_from_reference_lists_is_not_a_page():
+    from citescout.pipeline.bibtex import not_an_origin
+    from citescout.pipeline.things import CitedFor, _page
+
+    row = CitedFor(
+        node=None,
+        raw_reference="Rolling Hash. https://en.wikipedia.org/wiki/ Rolling_hash.",
+        url="https://en.wikipedia.org/wiki/Rolling_hash",
+        is_page=True,
+        count=1,
+    )
+    assert _page(row, "rolling hash") is None
+    assert not_an_origin("https://de.wikipedia.org/wiki/X")
+    assert not not_an_origin("https://www.netapp.com/wikipedia.org")
+
+
+def test_choose_document_puts_the_published_version_before_the_preprint():
+    pre = _p(
+        "Learning both Weights", 2015, "preprint", "arXiv", "Pruning saves storage."
+    )
+    pub = _p("Learning both Weights", 2015, "conference", "NeurIPS", "We prune.")
+    g = _g([pre, pub], counts={0: 9, 1: 1})  # the preprint is cited more for it
+    for role in ("use", "baseline", "credit"):
+        assert choose_document(g, slot("W", role=role)).papers[0].venue == "NeurIPS"
+    # nor does a better-reading preprint abstract move it first
+    d = choose_document(g, slot("W", role="compare", prop="storage savings"))
+    assert [p.venue for p in d.papers] == ["NeurIPS", "arXiv"]
+    # preprints only: the most cited one first, as before
+    g2 = _g([pre, pre.model_copy(update={"year": 2016})], counts={0: 1, 1: 5})
+    assert choose_document(g2, slot("W", role="use")).papers[0].year == 2016
+
+
+def test_a_preprint_and_its_published_version_are_one_group():
+    from citescout.pipeline.things import _cluster, _Entry
+
+    nips = Paper(
+        title="Learning both Weights and Connections for Efficient Neural Network",
+        authors=["Song Han", "Jeff Pool"],
+        year=2015,
+        venue="NeurIPS",
+        venue_kind="conference",
+    )
+    arxiv = Paper(
+        title="Learning both Weights and Connections for Efficient Neural Networks",
+        authors=["Han", "Pool"],
+        year=2015,
+        venue="arXiv",
+        venue_kind="preprint",
+        arxiv_id="1506.02626",
+    )
+    other = Paper(title="Deep Compression", authors=["Han"], year=2015)
+    clusters = _cluster(
+        [
+            _Entry("p:2", arxiv, "name"),
+            _Entry("p:1", nips, "name"),
+            _Entry("p:3", other, "name"),
+        ]
+    )
+    assert [[p.venue for p in c.papers] for c in clusters] == [
+        ["NeurIPS", "arXiv"],
+        [None],
+    ]

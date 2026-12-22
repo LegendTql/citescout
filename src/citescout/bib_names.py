@@ -2,10 +2,18 @@
 
 The arXiv metadata in the index holds surnames only ("Touvron and Lavril and ..."),
 which prints as a list of bare surnames. Before writing, every new preprint entry
-whose authors are all single words is looked up once in the arXiv API (a free,
-public API; spaced 3 s apart as arXiv asks) and its author field is replaced by the
-full names. Anything that fails leaves the entry as it was, and the report says how
-many were completed. Only the arXiv identifier of the entry is sent.
+whose people are all named by one word (a team such as "{Gemma Team}" does not
+count) is looked up once in the arXiv API (a free, public API; spaced 3 s apart as
+arXiv asks) and its author field is replaced by the full names. The lookups run one
+after the other: the HTTP client gives each request a fixed time budget that
+includes waiting for its turn, so lookups sent all at once made the last ones in the
+queue time out (two of thirteen in one run). Anything that fails leaves the entry as
+it was, and the report says how many were completed. Only the arXiv identifier of
+the entry is sent.
+
+`clean_authors` removes what is not a person or a team from an author list: arXiv
+lists the Qwen2.5 report as "Qwen", ":", "An Yang", ... (a label for the list, then
+its colon).
 """
 
 from __future__ import annotations
@@ -26,9 +34,42 @@ TOTAL_SECONDS = 300.0
 ById = Callable[[str], Awaitable[Paper | None]]
 
 
+# a name that stands for a group, not a person: printed as one braced author
+GROUP_AUTHOR = re.compile(
+    r"\b(?:Team|Collaboration|Consortium|Group|Inc\.?|LLC|Ltd\.?)$"
+)
+_LETTER = re.compile(r"[^\W\d_]")
+
+
+def clean_authors(names: list[str]) -> list[str]:
+    """`names` without entries that are no one: blanks and marks without a letter
+    (":"), and the label of a list written "Label: First Person, ..." ("Qwen", ":"
+    or "Qwen:") when people follow it. Nothing is added, merged or reordered; two
+    people with one surname both stay."""
+    out: list[str] = []
+    items = [" ".join(n.split()) for n in names]
+    for i, name in enumerate(items):
+        if not _LETTER.search(name):
+            continue
+        nxt = next((n for n in items[i + 1 :] if n), "")
+        label = name.endswith(":") or (nxt and not _LETTER.search(nxt) and ":" in nxt)
+        if label and any(_LETTER.search(n) for n in items[i + 1 :]):
+            continue
+        out.append(name.rstrip(":").strip())
+    return out
+
+
+def _persons(author: str) -> list[str]:
+    """The people of a BibTeX author field: teams and marks left out."""
+    names = [a.strip().strip("{}").strip() for a in re.split(r"\s+and\s+", author)]
+    return [n for n in clean_authors(names) if not GROUP_AUTHOR.search(n)]
+
+
 def surnames_only(author: str) -> bool:
-    names = [a.strip() for a in re.split(r"\s+and\s+", author) if a.strip()]
-    return bool(names) and all(len(n.strip("{}").split()) == 1 for n in names)
+    """Every person in the field is named by one word ("Touvron and Lavril"); a
+    team ("{Gemma Team} and Mesnard and ...") or a stray mark does not count."""
+    names = _persons(author)
+    return bool(names) and all(len(n.split()) == 1 for n in names)
 
 
 def _field(entry_text: str, name: str) -> re.Match | None:
@@ -60,13 +101,18 @@ async def complete_preprint_authors(
         except Exception as e:  # noqa: BLE001 - one entry never stops the others
             log.info("arXiv lookup of %s failed: %r", eprint, e)
             return
-        if p is not None and p.authors and not surnames_only(" and ".join(p.authors)):
-            full[key] = p.authors
+        names = clean_authors(p.authors) if p is not None else []
+        if names and not surnames_only(" and ".join(names)):
+            full[key] = names
+
+    async def all_of_them() -> None:
+        # one at a time: sent together, they queue for the host and the last ones
+        # use up their time budget waiting (see the module docstring)
+        for k, e in todo:
+            await one(k, e)
 
     try:
-        await asyncio.wait_for(
-            asyncio.gather(*(one(k, e) for k, e in todo)), TOTAL_SECONDS
-        )
+        await asyncio.wait_for(all_of_them(), TOTAL_SECONDS)
     except TimeoutError:
         log.info("arXiv lookups stopped after %.0f s", TOTAL_SECONDS)
     out, done = bib_text, 0

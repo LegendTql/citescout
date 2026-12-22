@@ -9,7 +9,7 @@ from citescout.pipeline.slots import (
     is_designated,
     whole_sentence_slot,
 )
-from citescout.slot_models import FORM_COUNTS, CiteSlot
+from citescout.slot_models import FORM_COUNTS, REASON_SHAPE, CiteSlot
 
 SENT = "In-memory caches such as Memcached and CacheLib serve most reads."
 SENT2 = "Eviction policies such as LRU-K and ARC adapt to scan-heavy workloads."
@@ -319,6 +319,89 @@ def test_prompt_explains_thing_kind_with_both_examples():
     assert "We build on RocksDB" in SLOTS_SYSTEM
     assert "the Kconfig language documentation" in SLOTS_SYSTEM
     assert "own_artifact" in SLOTS_SYSTEM and "\\sysname employs LLMs" in SLOTS_SYSTEM
+
+
+async def test_attributes_is_read_from_the_response_and_defaults_true():
+    out = await analyze_slots(
+        "Ours beats RocksDB, which bounds read amplification with leveled compaction.",
+        llm_with(item("RocksDB", attributes=False), item("leveled compaction")),
+    )
+    assert [s.attributes for s in out] == [False, True]
+
+
+async def test_the_section_is_sent_as_context():
+    seen = []
+
+    def handler(s, u, sch):
+        seen.append(u)
+        return _SlotsResponse(slots=[])
+
+    await analyze_slots(SENT, FakeLLM(handler), section="evaluation")
+    await analyze_slots(SENT, FakeLLM(handler))
+    assert "Section (context only): evaluation" in seen[0]
+    assert "Section" not in seen[1]
+
+
+def test_prompt_says_what_a_citation_is_for():
+    from citescout.pipeline.slots import SLOTS_SYSTEM
+
+    # one question, a gate for the paper's own content, and one reason per slot
+    assert "what in this sentence comes from outside this paper?" in SLOTS_SYSTEM
+    assert "comes from the cited work" in SLOTS_SYSTEM
+    assert (
+        '"The rest of this section surveys prior work on congestion control."\n'
+        '{"slots": []}' in SLOTS_SYSTEM
+    )
+    assert "two shortcomings of current schedulers:" in SLOTS_SYSTEM
+    assert "no earlier system, to our knowledge, does" in SLOTS_SYSTEM
+    assert "X saturates at 40 Gb/s" in SLOTS_SYSTEM
+    for reason in REASON_SHAPE:
+        assert f'"{reason}"' in SLOTS_SYSTEM
+    # a mention in the paper's own result keeps its slot, marked as describing nothing
+    assert '"describes": false}]}' in SLOTS_SYSTEM
+    # a model family named in the paper's own setup is a name
+    assert "Our corpus holds 900 models derived from Falcon" in SLOTS_SYSTEM
+
+
+async def test_the_reason_fixes_the_shape_of_a_slot():
+    sent = "Prior work on tiering keeps hot rows in memory, unlike WiscKey."
+    out = await analyze_slots(
+        sent,
+        llm_with(
+            {"anchor_text": "Prior work on tiering", "reason": "prior_work",
+             "property": "work on tiering", "refers_to": ["Pegasus", " ", 3]},
+            {"anchor_text": "WiscKey", "reason": "name", "role": "compare",
+             "describes": False, "refers_to": ["ignored"]},
+            {"anchor_text": "hot rows", "reason": "gizmo"},  # an unknown reason
+            {"anchor_text": "memory"},  # neither a reason nor attaches_to/form
+        ),
+    )  # fmt: skip
+    work, name = out
+    assert (work.attaches_to, work.form, work.role) == (
+        "class",
+        "examples",
+        "background",
+    )
+    assert (work.reason, work.refers_to) == ("prior_work", ["Pegasus"])
+    assert (name.attaches_to, name.form, name.role) == ("name", "single", "compare")
+    assert name.attributes is False and name.refers_to == [] and name.thing == "WiscKey"
+
+
+async def test_the_paragraph_replaces_the_neighbouring_sentences():
+    seen = []
+
+    def handler(s, u, sch):
+        seen.append(u)
+        return _SlotsResponse(slots=[])
+
+    await analyze_slots(
+        SENT, FakeLLM(handler), previous="Before.", following="After.",
+        paragraph="Before. " + SENT + " After.",
+    )  # fmt: skip
+    await analyze_slots(SENT, FakeLLM(handler), previous="Before.")
+    assert "Paragraph (context only): Before." in seen[0]
+    assert "Previous sentence" not in seen[0]
+    assert "Previous sentence (context only): Before." in seen[1]
 
 
 def test_prompt_splits_enumerated_classes_and_examples_of_problems():

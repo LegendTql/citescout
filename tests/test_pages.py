@@ -312,3 +312,29 @@ async def test_general_search_returns_cleaned_results_and_never_raises():
     assert await f.search("git lfs") == []
     assert finder(None, None).web_on is False and f.web_on is True
     assert await finder(None, None).search("x") == []
+
+
+async def test_an_encyclopedia_is_never_offered_and_addresses_lose_view_parameters():
+    wiki = WebResult(
+        title="Rolling hash - Wikipedia",
+        url="https://en.wikipedia.org/wiki/Rolling_hash",
+    )
+    model = WebResult(
+        title="Qwen/Qwen2.5-3B-Instruct · Hugging Face",
+        url="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct?inference_provider=featherless-ai",
+        text="Qwen2.5-3B-Instruct",
+    )
+    web = Web([wiki, model])
+    llm = picker('{"pick": 1, "exact": true, "why": "the model page"}')
+    [p] = await finder(web, llm, Lookup()).find("Qwen2.5-3B-Instruct", "software")
+    _, user, _ = llm.calls[0]
+    assert "wikipedia" not in user.lower()
+    assert p.url == "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct"
+    assert "inference_provider" not in p.bibtex
+    # only an encyclopedia found: nothing to choose from, no model call
+    llm2 = picker('{"pick": 1, "exact": true}')
+    assert await finder(Web([wiki]), llm2).find("rolling hash") == []
+    assert llm2.calls == []
+    # the general search drops it too
+    got = await finder(Web([wiki, model]), None).search("rolling hash")
+    assert [r.url for r in got] == ["https://huggingface.co/Qwen/Qwen2.5-3B-Instruct"]

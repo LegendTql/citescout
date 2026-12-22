@@ -1061,3 +1061,28 @@ async def test_work_made_while_a_model_call_failed_is_used_but_not_kept(
     rep = await scan(j3)
     assert j3.reused_analyses == 1 and j3.kept == (1, spots + 1)
     assert "llm" not in rep.items[0].slot_results[0].degraded
+
+
+def test_paragraphs_come_from_blank_lines_and_sections():
+    from citescout.evaluation.latex import CiteSentence
+    from citescout.scan import ScanPlan
+    from citescout.scan_slots import paragraph_ids, paragraph_of, section_path
+
+    src = "A one.\nA two.\n\nB one.\n\\subsection{Next}\nC one.\n"
+    sents = [
+        CiteSentence("A one.", [], "intro", top="intro"),
+        CiteSentence("A two.", [], "intro", top="intro"),
+        CiteSentence("B one.", [], "intro", top="intro"),
+        CiteSentence("C one.", [], "next", top="intro"),
+    ]
+    plan = ScanPlan(
+        sentences=sents, entries={}, chunks=[], occurrences=[],
+        positions=[("x.tex", 1), ("x.tex", 2), ("x.tex", 4), ("x.tex", 6)],
+        files={"x.tex": src},
+    )  # fmt: skip
+    ids = paragraph_ids(plan)
+    assert ids == [0, 0, 1, 2]
+    assert paragraph_of(plan, ids, 1) == "A one. A two."
+    assert paragraph_of(plan, ids, 2) == ""  # alone in its paragraph
+    assert section_path(sents[3]) == "intro > next"
+    assert section_path(sents[0]) == "intro"

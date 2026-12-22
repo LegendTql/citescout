@@ -9,10 +9,13 @@ One rule over the verdicts the workflow already made (no further model call):
              that one paper;
 - tool page: a named tool / dataset / documentation with no paper: its official page;
 - likely:    an open claim: the candidates the judge rated as supporting it (for
-             a claim or a fact, only when the judge's quote shares the claim's key
-             words: `quote_states_claim`), in rank order, at most as many as the spot itself asks for (3 for a claim that
-             needs support, 5 for examples of a class) and never more than
-             MAX_LIKELY (7);
+             a claim, a fact or a body of earlier work, only when the judge's
+             quote shares its key words beyond the paper's own subject:
+             `quote_states_claim`; for a category, when the quote or title names
+             the category: `quote_shows_member`), in rank order (a body of earlier
+             work alternates recent and high-impact work: `_ordered_picks`), at
+             most as many as the spot itself asks for (3 for a claim that needs
+             support, 5 for examples of a class) and never more than MAX_LIKELY (7);
 - (nothing): everything else (check needed, needs full text, only partial support,
              nothing found, an early `refining` result). Never written; the report
              lists it with its suggestions for the author to review.
@@ -109,15 +112,75 @@ def key_words(text: str | None) -> set[str]:
     }
 
 
+def _topic_words() -> set[str]:
+    """Key words of the paper's own title: its subject, which a quote on the same
+    subject shares without stating anything ("large language models")."""
+    from citescout.pipeline.paper_memory import current_memory
+
+    mem = current_memory()
+    return key_words(mem.title) if mem is not None else set()
+
+
 def quote_states_claim(evidence: str | None, slot) -> bool:
     """Does the judge's quote say what the claim says? It must share CLAIM_QUOTE_MIN
     of the key words of what the spot asks for (`property`), not counting the
-    thing's own name. A quote about another subject ("we propose DeepSketch, a
-    reference search technique" for "choosing bases is NP-hard") does not."""
-    want = key_words(slot.property) - key_words(slot.thing)
+    thing's own name nor the paper's own subject (its title's words). A quote about
+    another subject ("we propose DeepSketch, a reference search technique" for
+    "choosing bases is NP-hard"), or one sharing only the paper's subject, does not."""
+    if not slot.property.strip():
+        return True
+    want = key_words(slot.property) - key_words(slot.thing) - _topic_words()
+    if not want:
+        return False  # the claim says nothing beyond the paper's subject
+    return len(want & key_words(evidence)) >= min(CLAIM_QUOTE_MIN, len(want))
+
+
+def quote_shows_member(evidence: str | None, title: str, slot) -> bool:
+    """A category's member: its quote or title names the category (one key word of
+    the anchor, "entropy coding" -> "entropy"); a paper on a neighbouring subject
+    that the judge let through does not."""
+    want = key_words(slot.anchor_text) - _topic_words()
     if not want:
         return True
-    return len(want & key_words(evidence)) >= min(CLAIM_QUOTE_MIN, len(want))
+    return bool(want & (key_words(evidence) | key_words(title)))
+
+
+RECENT_YEARS = 3  # "recent": at most this many years before the newest candidate
+
+
+def _ordered_picks(res: SlotResult, picks: list[SlotCandidate]) -> list[SlotCandidate]:
+    """The order of an open spot's supporting papers. A body of earlier work
+    ("prior works on X"): recent and high-impact work alternate, so the spot shows
+    both (the ranking put top venues and much-cited work first). A category: the
+    ranking's order (much-cited work and classics first) with at least one recent
+    work among the first `need_max` when there is one. Recent: published at most
+    RECENT_YEARS before the newest candidate of the spot (the run's cutoff, or this
+    year)."""
+    years = [c.rec.paper.year for c in res.candidates if c.rec.paper.year]
+    if not years or res.slot.reason not in ("prior_work", "category"):
+        return picks
+    newest = max(years)
+
+    def recent(c: SlotCandidate) -> bool:
+        return (c.rec.paper.year or 0) >= newest - RECENT_YEARS
+
+    if res.slot.reason == "prior_work":
+        new = [c for c in picks if recent(c)]
+        old = [c for c in picks if not recent(c)]
+        out: list[SlotCandidate] = []
+        while new or old:
+            for side in (old, new):  # high impact first, then a recent one
+                if side:
+                    out.append(side.pop(0))
+        return out
+    room = max(1, res.slot.need_max)
+    head = picks[:room]
+    if any(recent(c) for c in head):
+        return picks
+    later = next((c for c in picks[room:] if recent(c)), None)
+    if later is None:
+        return picks
+    return [*head[:-1], later, head[-1], *[c for c in picks[room:] if c is not later]]
 
 
 MAX_LIKELY = 7  # papers written for one open claim, at most
@@ -165,18 +228,15 @@ def auto_pick(
                 return [candidate_key(top)], "certain"
             return [], ""
         # an open claim: the papers the judge rated as supporting it, best first
-        keys = list(
-            dict.fromkeys(
-                candidate_key(c)
-                for c in res.candidates
-                if c.rec.verdict == "supports"
-                and c.property_confirmed is not False
-                and (
-                    res.slot.attaches_to not in ("claim", "fact")
-                    or quote_states_claim(c.rec.evidence, res.slot)
-                )
-            )
-        )[: min(MAX_LIKELY, max(1, res.slot.need_max))]
+        picks = [
+            c
+            for c in res.candidates
+            if c.rec.verdict == "supports"
+            and c.property_confirmed is not False
+            and quote_fits(c, res.slot)
+        ]
+        keys = list(dict.fromkeys(candidate_key(c) for c in _ordered_picks(res, picks)))
+        keys = keys[: min(MAX_LIKELY, max(1, res.slot.need_max))]
         return (keys, "likely") if keys else ([], "")
     if res.status == "needs_non_paper_source" and res.pages:
         if not res.pages[0].verified:
@@ -184,6 +244,17 @@ def auto_pick(
         key = page_key(res.pages[0])
         return ([key], "tool page") if key else ([], "")
     return [], ""
+
+
+def quote_fits(c: SlotCandidate, slot) -> bool:
+    """The judge's quote for an open spot says what the spot asks: a claim, a fact
+    or a body of earlier work shares its key words (`quote_states_claim`); a
+    category's member names the category (`quote_shows_member`)."""
+    if slot.reason == "category":
+        return quote_shows_member(c.rec.evidence, c.rec.paper.title, slot)
+    if slot.attaches_to in ("claim", "fact") or slot.reason == "prior_work":
+        return quote_states_claim(c.rec.evidence, slot)
+    return True
 
 
 def mark_auto(res: SlotResult, on: bool, origin: bool = True) -> SlotResult:

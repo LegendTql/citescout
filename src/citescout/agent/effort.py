@@ -12,11 +12,15 @@ Effort = Literal["low", "medium", "high"]
 EFFORT_TURNS: dict[str, int] = {"low": 2, "medium": 4, "high": 6}
 
 
-def pick_effort(slot: CiteSlot, prior: SlotResult, sentence: str = "") -> Effort:
-    """low: a named thing whose pages the first route found, or authors it already
-    lists candidates for (one more look is enough). high: nothing found at all (an
-    open-type slot with no candidate, a name with no candidate and no page). medium:
-    the rest. `sentence` is what `_lookup_type` needs to tell name from open slots."""
+def pick_effort(
+    slot: CiteSlot, prior: SlotResult, sentence: str = "", cited: bool | None = None
+) -> Effort:
+    """low: a named thing whose pages the first route found, authors it already
+    lists candidates for (one more look is enough), or a term no earlier paper cites
+    a work or page for (`cited` False, see `escalate.agent_plan`: one short look for a
+    paper it may be named after). high: nothing found at all (an open-type slot with
+    no candidate, a name with no candidate and no page). medium: the rest. `sentence`
+    is what `_lookup_type` needs to tell name from open slots."""
     from citescout.pipeline.escalate import _lookup_type  # escalate imports the agent
 
     has_c, has_p = bool(prior.candidates), bool(prior.pages)
@@ -24,6 +28,8 @@ def pick_effort(slot: CiteSlot, prior: SlotResult, sentence: str = "") -> Effort
     if lookup and has_p:
         return "low"
     if slot.attaches_to == "authors" and has_c:
+        return "low"
+    if slot.attaches_to == "term" and cited is False:
         return "low"
     if not has_c:
         return "high"  # an open-type slot, or a name, with nothing to start from

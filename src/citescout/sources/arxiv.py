@@ -11,6 +11,7 @@ from citescout.sources.base import SourceError, parse_errors_as_source_error
 BASE = "https://export.arxiv.org/api/query"
 NS = {"atom": "http://www.w3.org/2005/Atom", "arxiv": "http://arxiv.org/schemas/atom"}
 _VERSION = re.compile(r"v\d+$")
+_LETTER = re.compile(r"[^\W\d_]")
 _BOOLEAN = {"and", "or", "andnot"}
 _FIELD_PREFIX = re.compile(r"^(?:ti|au|abs|co|jr|cat|rn|id|all):", re.IGNORECASE)
 _ID_PREFIX = re.compile(
@@ -51,8 +52,12 @@ def _to_paper(entry: ET.Element) -> Paper | None:
         pub_date = None
     return Paper(
         title=title,
+        # every author as listed, but not a bare mark: the Qwen2.5 report's listing
+        # "Qwen: An Yang, ..." comes back as "Qwen", ":", "An Yang", ...
         authors=[
-            n for a in entry.findall("atom:author", NS) if (n := _text(a, "atom:name"))
+            n
+            for a in entry.findall("atom:author", NS)
+            if _LETTER.search(n := _text(a, "atom:name"))
         ],
         year=pub_date.year if pub_date else None,
         publication_date=pub_date,

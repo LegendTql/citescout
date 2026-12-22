@@ -43,6 +43,32 @@ def _author(a: dict[str, Any]) -> str | None:
     return name or a.get("name") or None
 
 
+# works that stand alone (no proceedings or journal whose editors these could be):
+# the people Crossref lists as their editors wrote them. An RFC lists its "Ed."
+# author so (RFC 8478: Y. Collet, author; M. Kucherawy, editor)
+_OWN_EDITOR_TYPES = frozenset(["report", "report-component", "standard"])
+_RFC_DOI = re.compile(r"^10\.17487/rfc\d+$", re.IGNORECASE)
+
+
+def _authors(work: dict[str, Any]) -> list[str]:
+    """Every author, in Crossref's order; for a work that stands alone (a report, a
+    standard, an RFC) also its editors, after the authors: they are its writers."""
+    people = list(work.get("author") or [])
+    if (work.get("type") or "") in _OWN_EDITOR_TYPES or _RFC_DOI.match(
+        work.get("DOI") or ""
+    ):
+        people += work.get("editor") or []
+    names = [n for n in map(_author, people) if n]
+    return list(dict.fromkeys(names))  # one person listed in both roles: once
+
+
+def _field(work: dict[str, Any], key: str) -> str | None:
+    """A short text field ("volume", "issue", "page"), whitespace collapsed."""
+    value = work.get(key)
+    text = " ".join(str(value).split()) if value is not None else ""
+    return text or None
+
+
 def _clean_title(raw: str) -> str:
     return _SPACES.sub(" ", _TAGS.sub("", html.unescape(raw))).strip()
 
@@ -74,10 +100,13 @@ def _to_paper(work: dict[str, Any]) -> Paper | None:
     containers = work.get("container-title") or []
     return Paper(
         title=title,
-        authors=[n for n in map(_author, work.get("author") or []) if n],
+        authors=_authors(work),
         year=_year(work),
         venue=containers[0] if containers else None,
         venue_kind=_venue_kind(work.get("type") or "", containers),
+        volume=_field(work, "volume"),
+        number=_field(work, "issue"),
+        pages=_field(work, "page"),
         abstract=_clean_abstract(work.get("abstract")),
         doi=work.get("DOI"),
         citation_count=work.get("is-referenced-by-count"),

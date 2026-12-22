@@ -48,10 +48,38 @@ sentence does not end the sentence.
 
 1. **Plan (free).** It reads the paper, shows how many sentences it will analyse and
    the estimated cost, and asks before spending. `--yes` skips the question.
-2. **The workflow.** For each sentence it finds the spots that need a citation,
-   searches, checks the candidates against the sentence, and sends hard spots to the
-   search agent. It uses the paper's memory and session, so each paper it chooses
-   counts as part of your bibliography for the spots after it.
+2. **The workflow.** For each sentence it asks what in it comes from outside the
+   paper. A citation tells the reader that what the sentence says comes from the
+   cited work, so the paper's own content gets none: its results and measurements
+   (also those of another system), design, insights, claims to be first, verdicts on
+   prior work, a roadmap ("This section reviews ..."), or the sentence that
+   introduces a list whose items come next. Each thing that comes from outside is a
+   spot with one reason, which fixes where the citation goes and how many works it
+   takes:
+
+   | Reason | Citation goes | Works |
+   |---|---|---|
+   | a name (system, tool, model, dataset, platform, standard), "Smith et al.", a study described, a named technique | right after it | 1: the work that introduced it, or its official page |
+   | a category ("entropy coding", "work stealing") | right after it | 2-5 members, classics first and at least one recent work |
+   | a claim taken from others | end of its clause | 1-3 papers that state it |
+   | a fact (a number, a reported event) | end of its clause | 1, only when a paper's quote states that very number; otherwise listed for you with what was found |
+   | a "prior works" phrase ("existing approaches to X") | after it | the named works it stands for, then related works found for it, high-impact and recent ones alternating; up to 5, the rest listed |
+
+   The analysis sees the sentence's paragraph, its section and subsection, and the
+   paper's title, abstract and own names (a component listed with one of them, as in
+   "a planner (`\tensorpred` and `\flexsplit`)", is the paper's own too). Each open spot is
+   searched and judged on its own words, with the question its reason asks (is the
+   paper a member of the category, does it state the claim, is it work on that
+   subject). The workflow then searches, checks the candidates and sends hard spots to
+   the search agent. It uses the paper's memory and session, so each paper it chooses
+   counts as part of your bibliography for the spots after it. The origin check shows
+   the judge each candidate's whole abstract (up to 3,000 characters). The name memory
+   keeps one entry per thing: a name and a term of the same thing share it, except a
+   term answered by searching its sentence. An answer still in doubt is not kept,
+   because a later sentence may settle it. A term that is a plain phrase, for which no
+   earlier paper in the index cites a work or page, is not sent to the search agent
+   (the report says so); a term carrying a name or acronym with no citing paper gets
+   one short agent look.
 3. **The choice.** One rule over the checks the workflow already made:
    - a key already in your `.bib`: that key is written;
    - a named system, tool or term: the judge is shown the top three papers found
@@ -63,13 +91,19 @@ sentence does not end the sentence.
      (see "Web pages" below);
    - an open claim: the papers the judge rated as supporting it, best first, as
      many as the spot asks for (3 for a claim that needs support, 5 for examples
-     of a class, 7 for "all well-known ones"), **at most 7**. For a claim or a
-     fact, a paper counts only when the judge's quote shares the claim's key words;
+     of a class or a "prior works" phrase), **at most 7**. For a claim, a fact or a
+     "prior works" phrase, a paper counts only when the judge's quote shares its key
+     words beyond the paper's own subject (the words of its title); for a category,
+     when the quote or the title names the category;
    - a list is cited item by item: the general phrase that introduces the list
      ("ANN algorithms, including hashing-based, graph-based ...") gets no citation
      of its own when its items have one;
-   - a general term ("delta compression") is cited once in the paper, and no
-     reference is repeated within two cited sentences;
+   - a general term ("delta compression") or a category is cited once in the paper;
+   - a work already cited is cited again only where the sentence takes something
+     from it (what it is, does or reports, a dataset or technique taken from it),
+     also in the next sentence. A mention that takes nothing ("both outperform
+     ZipLLM", "ZipLLM plateaus at 53%": the paper's own result) is cited only where
+     the reader meets the name (below);
    - a named system that was cited is cited again at its first mention in each
      further section and where it is defined ("ZipNN: groups ..."), with its key;
    - one sentence carries **at most 15** citations, counting those it already has.
@@ -86,17 +120,26 @@ sentence does not end the sentence.
    and is not put inside a run-in heading (`\textbf{Data Deduplication.}`): the same
    words later in the sentence take it. New BibTeX entries are appended to your
    `.bib`; keys already in it are reused, and one work gets one key even when it
-   was found as two records.
+   was found as two records (a preprint and its published version, or a conference
+   paper and its journal version, are one work).
 5. **Report.** `paper/.citescout/report.md` lists every citation inserted (file, line,
-   sentence, paper, why), every spot left for you with its suggestions, and "for you
-   to supply": numbers and reported facts whose source only you know (a blog post, a
+   sentence, paper, why), every spot left for you with its suggestions, for a "prior
+   works" phrase the other works confirmed for it (up to 10), and "for you to
+   supply": numbers and reported facts whose source only you know (a blog post, a
    report) and your own artefacts. A last check of the planned files adds notes
    (a key without an entry, a placeholder, a citation in a heading).
 6. **The .bib.** Entries follow what the work is: a journal paper (also PVLDB or
    SIGMOD papers, which appear in a journal) as an article with volume, number and
    article number; a Findings paper as Findings; a conference name with its edition
    ("(OSDI '24)"); a preprint with its arXiv number and, looked up in the arXiv API
-   before writing, its authors' full names. Every author is listed.
+   before writing, its authors' full names. Every author is listed, an RFC's editor
+   included. A paper outside the index that has a publisher's DOI, and an arXiv
+   preprint whose record names one, are completed from that DOI's Crossref record
+   (one free request each); such a preprint is written as its published version.
+   RFCs are `@misc` entries in the series Request for Comments, with their number.
+   Web page addresses lose tracking and view parameters (no query at all on GitHub
+   or Hugging Face); titles taken from reference lists lose the author part and any
+   address; Wikipedia is never offered as a page.
    `result.json` next to it holds the same as data.
 
 **If a run is interrupted**
@@ -343,7 +386,7 @@ Most users never need these.
 |---|---|
 | `eval whole-prep SRC TEST` | Whole-paper test: `TEST` becomes a copy of the paper `SRC` with every citation removed and the `.bib` emptied, plus `ground_truth.json` (each sentence that had citations, where it is, what the authors cite there). Free. |
 | `eval place-check TEST` | Places the authors' own key at every citation site of the test copy and checks it (free) |
-| `eval cite-score TEST` | After `citescout cite TEST`: judges every citation written against the ground truth |
+| `eval cite-score TEST [--json FILE]` | After `citescout cite TEST`: judges every written citation against the ground truth: `author` (the authors' work, at their bracket), `author, other place` (their work on another clause or name), `linked`, `co cited`, `other`, `unknown`; citations at sentences the authors left uncited are `extra`, with the authors' works and sentences of the paper's own content (roadmap, list introduction, contribution, results; found by rules, with a check line) counted apart. The same work is recognised by index id, DOI, arXiv id, title, another version, or page address (same host and path). `--json` writes each citation's verdict. Places need a ground truth prepared on or after 2026-12-22 |
 | `eval whole-run TEST --cond A\|B\|C\|D`, `eval whole-score TEST` | Engine comparisons without writing: A no memory, B paper memory, C session, D session + the engine's own choice |
 | `eval slots-run`, `slots-report`, `slots-compare`, `alt-report` | Sentence-level tests |
 | `eval build-*`, `run`, `judge`, `label-sheet`, `kappa`, `report` | The earlier benchmark tools |

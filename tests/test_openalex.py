@@ -166,3 +166,28 @@ async def test_openalex_malformed_record_is_source_error(src):
     )
     with pytest.raises(SourceError):
         await src.search("x", 5)
+
+
+def test_unmatched_authorships_and_the_biblio_are_kept():
+    from citescout.sources.openalex import _to_paper
+
+    work = {
+        "id": "https://openalex.org/W1",
+        "title": "A Method for the Construction of Minimum-Redundancy Codes",
+        "authorships": [
+            {"author": {"display_name": "David A. Huffman"}},
+            {"author": {}, "raw_author_name": "  M.  Kucherawy "},
+            {"author": {"display_name": None}, "raw_author_name": None},
+        ],
+        "biblio": {
+            "volume": "40",
+            "issue": "9",
+            "first_page": "1098",
+            "last_page": "1101",
+        },
+    }
+    p = _to_paper(work)
+    assert p.authors == ["David A. Huffman", "M. Kucherawy"]
+    assert (p.volume, p.number, p.pages) == ("40", "9", "1098-1101")
+    one = _to_paper({**work, "biblio": {"first_page": "7", "last_page": "7"}})
+    assert (one.volume, one.number, one.pages) == (None, None, "7")

@@ -26,7 +26,7 @@ from citescout.config import Settings
 from citescout.journal import Journal, index_stamp, journal_path
 from citescout.scan import ScanPlan, ScanReport, estimate_dollars
 
-SCOPE_FORMAT = "journal-7"
+SCOPE_FORMAT = "journal-9"
 SPEND_CHECK_EVERY = 30.0  # seconds between looks at what a run has spent
 
 

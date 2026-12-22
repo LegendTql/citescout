@@ -160,6 +160,18 @@ async def test_low_confidence_adds_claim_text_query(tiny_index):
     assert analyze.name == "analyze" and analyze.count_out == 2  # query + claim text
 
 
+async def test_a_kind_the_spot_fixed_is_kept_when_the_analysis_is_unsure(tiny_index):
+    # the spot's reason decides the judge's question: an unsure analysis would turn
+    # it into "topic" (anything on the subject passes); it still adds the claim text
+    deps = make_deps(
+        tiny_index, records=[BELADY], fast=analysis_llm(confidence=0.3, kind="topic")
+    )
+    fixed = CLAIM.model_copy(update={"kind": "method", "fixed_kind": True})
+    res = await find_for_claim_local(fixed, deps, Settings(), this_year=2026)
+    assert res.kind == "method"
+    assert res.trace.stages[0].count_out == 2  # query + claim text
+
+
 async def test_shared_tail_without_reranker_orders_by_hybrid(tiny_index):
     deps = make_deps(tiny_index, records=[BELADY], reranker=False)
     board = CandidateBoard(10)

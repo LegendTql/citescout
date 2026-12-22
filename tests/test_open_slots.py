@@ -186,12 +186,28 @@ def test_list_item_query_is_its_own_anchor_and_property():
 
 
 async def test_find_open_uses_configured_query_text(monkeypatch):
+    # by default an open spot is searched and judged on its property (what the
+    # cited work must state), not the whole sentence
     f = patch(monkeypatch, [])
     await find_open(mk_slot(), SENT, None, Settings())
-    assert f.calls[-1][0].text == SENT
-    s = Settings(slots={"open_query": "property"})
-    await find_open(mk_slot(), SENT, None, s)
     assert f.calls[-1][0].text == "LRU is widely used"
+    s = Settings(slots={"open_query": "sentence"})
+    await find_open(mk_slot(), SENT, None, s)
+    assert f.calls[-1][0].text == SENT
+
+
+async def test_the_reason_fixes_the_judges_question(monkeypatch):
+    # a category's member must describe the technique, a body of earlier work takes
+    # any work on it; the claim analysis cannot turn either into another question
+    f = patch(monkeypatch, [])
+    await find_open(mk_slot(reason="category"), SENT, None, Settings())
+    claim = f.calls[-1][0]
+    assert (claim.kind, claim.fixed_kind) == ("method", True)
+    await find_open(mk_slot(reason="prior_work"), SENT, None, Settings())
+    claim = f.calls[-1][0]
+    assert (claim.kind, claim.fixed_kind) == ("topic", True)
+    await find_open(mk_slot(), SENT, None, Settings())  # an analysis without reasons
+    assert f.calls[-1][0].fixed_kind is False
 
 
 async def test_open_k_asked_and_kept_for_a_single_slot(monkeypatch):

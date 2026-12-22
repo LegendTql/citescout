@@ -5,23 +5,41 @@ check and possibly agent run.
 A result is stored only when it is settled (`found`, `reuse_existing`,
 `needs_non_paper_source`, or a judged "none of these is its reference" from the
 origin check) and is the slot's FINAL result (after escalation, the content check and
-the origin check). The key holds the kind of spot (name or term), the compact form of
-the thing, the settings that shape a result, the call's cutoff and a hash of its
-exclusions, so an entry made under one cutoff / exclusion set never answers a call
-with another.
+the origin check). The key holds the compact form of the thing, the settings that
+shape a result, the call's cutoff and a hash of its exclusions, so an entry made under
+one cutoff / exclusion set never answers a call with another.
+
+One thing, one entry: a name spot and a term spot of the same thing share it. Both go
+through the same name lookup, content check, agent and origin check, and one-click
+citing treats them alike, so splitting them only searched twice (run 2 of the
+whole-paper test: CountSketch, HNSW, LSH and "RandProj 2048d", each analysed once as a
+name and once as a term, about 61k tokens). The one path the two do not share is a
+term the lookup cannot resolve at all: it falls back to the open search of its
+sentence (route "search"). That answer is about the sentence, not the name, so it is
+kept under the term's own entry and never answers a name spot.
+
+Not stored: an open doubt (`check_needed` without the origin check's "none", and
+`none_found`). The lookup would give a later spot the same candidates, but the steps
+after it read that spot's sentence: the content check, the search agent and the origin
+check. In run 2, "BitX" ended `check_needed` at implementation.tex:67 (the agent gave
+up), and at evaluation.tex:128, whose sentence says "XOR-based delta compression", the
+agent found ZipLLM, the authors' citation there. Storing the first answer would have
+lost it.
 
 Not in the key, by design: the spot's role and what the sentence says about the
 thing. One name means one thing in a paper, and keying on them made every mention
 different (run 1 of the whole-paper test: 13 names searched 2 to 7 times each, 0
 reuses). Nor the draft's bibliography: it grows while a run writes, and a reused
-result gets its `existing_bib_key` recomputed against the current one.
+result gets its `existing_bib_key` recomputed against the current one. Class, claim
+and fact spots never use the memory, even when their role sends them to the name
+lookup: one-click citing writes every supporting candidate of an open spot, so a
+name's list (its reference first, the refused ones after it) must not answer one.
 """
 
 from __future__ import annotations
 
 import asyncio
 import hashlib
-import re
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from datetime import date
@@ -37,6 +55,9 @@ if TYPE_CHECKING:
 
 MAX_ENTRIES = 500
 STORED = frozenset({"found", "reuse_existing", "needs_non_paper_source"})
+# the spots that use the memory: a named thing with one reference ("Chen et al." is
+# chosen by the whole sentence and never uses it)
+KINDS = frozenset({"name", "term"})
 
 
 def _storable(result: SlotResult) -> bool:
@@ -51,39 +72,6 @@ def _storable(result: SlotResult) -> bool:
 
 def _hash(parts: list[str]) -> str:
     return hashlib.sha1("\x00".join(parts).encode()).hexdigest()[:16]
-
-
-_STOP = frozenset(
-    [
-        "a",
-        "an",
-        "the",
-        "of",
-        "in",
-        "on",
-        "for",
-        "to",
-        "and",
-        "or",
-        "with",
-        "by",
-        "at",
-        "as",
-        "is",
-        "are",
-        "be",
-        "its",
-        "it",
-        "this",
-        "that",
-        "from",
-    ]
-)
-
-
-def _property_hash(prop: str) -> str:
-    words = [w for w in re.findall(r"[a-z0-9]+", prop.lower()) if w not in _STOP]
-    return _hash([" ".join(words)]) if words else ""
 
 
 def _settings_hash(settings: Settings | None) -> str:
@@ -108,6 +96,13 @@ def _thing(slot: CiteSlot) -> str:
     return (slot.thing or slot.anchor_text).strip()
 
 
+def _searched(key: str, slot: CiteSlot) -> str:
+    """The entry of an answer that came from the open search of the spot's sentence
+    (a term the name lookup found nothing for): kept apart from the thing's own entry
+    and per kind of spot, so a name spot never receives it."""
+    return f"{key}|search:{slot.attaches_to}"
+
+
 class SlotMemory:
     """At most `MAX_ENTRIES` results, the oldest dropped. Not thread-safe (one event
     loop)."""
@@ -129,16 +124,9 @@ class SlotMemory:
         ctx: ProjectContext | None = None,
         settings: Settings | None = None,
     ) -> str | None:
-        """None for a slot that is not a name or term slot (`authors` slots choose
-        by the whole sentence and never use memory). See the module text for what
-        is in the key and what is not."""
-        from citescout.pipeline.escalate import _LOOKUP_ATTACHES  # one definition
-
-        if (
-            not slot.needs_citation
-            or slot.attaches_to not in _LOOKUP_ATTACHES
-            or slot.attaches_to == "authors"
-        ):
+        """The thing's entry, shared by its name and term spots; None for any other
+        slot. See the module text for what is in the key and what is not."""
+        if not slot.needs_citation or slot.attaches_to not in KINDS:
             return None
         thing = compact(_thing(slot))
         if not thing:
@@ -148,7 +136,6 @@ class SlotMemory:
         paper = _hash([ctx.title, *ctx.own_names]) if ctx is not None else ""
         return "|".join(
             [
-                slot.attaches_to,
                 thing,
                 _settings_hash(settings),
                 before.isoformat() if before else "",
@@ -157,12 +144,18 @@ class SlotMemory:
             ]
         )
 
+    def _stored(self, k: str, slot: CiteSlot) -> SlotResult | None:
+        """The lookup's answer for the thing, else the answer this kind of spot got
+        from the open search of its sentence (a term the lookup could not resolve)."""
+        own = self._items.get(k)
+        return own if own is not None else self._items.get(_searched(k, slot))
+
     def get(self, slot: CiteSlot, **scope) -> SlotResult | None:
         """A copy of the stored result for `slot`: its own slot, no tokens, route
         `["memory"]`, candidates as stored but with `existing_bib_key` recomputed
         against the current project context (`ctx` in `scope`) when there is one."""
         k = self.key(slot, **scope)
-        stored = self._items.get(k) if k is not None else None
+        stored = self._stored(k, slot) if k is not None else None
         if stored is None:
             return None
         ctx = scope.get("ctx")
@@ -186,6 +179,8 @@ class SlotMemory:
         # name's answer: the next sentence naming it looks it up again
         if k is None or not _storable(result) or not is_final(result):
             return
+        if "search" in result.route:
+            k = _searched(k, slot)  # about the sentence, not the name: this kind only
         self._items[k] = result.model_copy(deep=True)
         self._items.move_to_end(k)
         while len(self._items) > MAX_ENTRIES:

@@ -30,17 +30,32 @@ These were decided by the owner. Do not change them without asking.
 - Do not merge or push without asking.
 - Respect `robots.txt` when fetching pages.
 
-**The shared GPU machine** (it serves the embedding model and the reranker)
-- Use only the GPU assigned to this project, and check that it is idle before starting
-  anything on it. If someone else is using it, do not start: wait.
-- If our server there was stopped by someone else's maintenance and the GPU is idle,
-  start it again and continue.
-- Keep within the storage allowance on that machine.
-- Embedding and reranking run on that GPU whenever it is free. A provider's API is
-  called only when the GPU cannot be used (`[embedding_fallback]` does this by itself
-  for search queries).
+**Embedding and reranking: no GPU** (the owner's choice since 2026-12-22: the API
+costs very little)
+- Search queries are embedded by the provider API set in `env/config.toml`
+  (SiliconFlow's Qwen3-Embedding-8B, the model that built the index); the reranker
+  runs on the CPU (the API does not offer its model). Do not start the GPU server.
+- Should the GPU ever be used again: only the GPU assigned to this project, checked
+  idle first (if someone else is using it, do not start: wait), and within the
+  storage allowance on that machine.
 
 **What CiteScout writes into a paper**
+- A citation tells the reader that what the sentence says comes from the cited work
+  (credit, evidence, or where to read more). So never a citation for the paper's own
+  content: its results and measurements (also those of another system), design,
+  insights, claims to be first, verdicts on prior work, roadmaps, or the introduction
+  of a list whose items come next. A work is cited again only where the sentence takes
+  something from it; a mere mention is cited only where the reader meets the name (its
+  first mention in the paper and in each further section, and every "Name:" label)
+  (design: `docs/superpowers/specs/2026-12-22-citation-purpose-design.md`).
+- The sentence analysis asks what in a sentence comes from outside the paper, and gives
+  each such thing one reason, which fixes the place, the kind of work and the count:
+  a name, authors, a described study or a named technique: 1 (the work that introduced
+  it); a category: 2-5 representative works; a claim: 1-3 works that state it; a fact:
+  1 only when a paper's quote states that very number, else listed for the author; a
+  "prior works" phrase: the named works it stands for, then
+  related works found by search, recent and high-impact ones alternating, up to 5
+  written and the rest in the report.
 - Never a citation in the abstract, the conclusion or the acknowledgments, nor in
   figure and table captions, table cells, drawings, pseudo-code or boxed takeaways.
   Footnotes are cited.
@@ -64,7 +79,7 @@ These were decided by the owner. Do not change them without asking.
 
 **Testing on a real paper**
 - Keep the start short. Once the owner has approved a run: delete and rebuild the
-  test folder, make sure the server on the GPU is loaded, run. No repeated estimates.
+  test folder, run. No repeated estimates.
 - Use the `whole-paper-test` skill. The original paper folder is never touched; the
   test runs on a stripped copy with an empty `.bib`; clear the paper's session first
   (kept work from an earlier run would otherwise answer for free); name the files to

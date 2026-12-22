@@ -68,6 +68,12 @@ class CiteSentence(NamedTuple):
     # not running prose: "box" (a boxed takeaway), "caption", "table" (cells), "drawing" (tikz code),
     # "algorithm" (pseudo-code), "code" (listings); "" for ordinary text
     part: str = ""
+    # where each citation command stands: (words of `text` before it, its keys), in
+    # order; a word is a run of letters and digits (`WORD`)
+    brackets: tuple[tuple[int, tuple[str, ...]], ...] = ()
+
+
+WORD = re.compile(r"[A-Za-z0-9]+")
 
 
 # --- project flattening ---------------------------------------------------
@@ -544,13 +550,14 @@ def _scan(
     out: list[CiteSentence] = []
     buf: list[str] = []
     keys: list[str] = []
+    brackets: list[tuple[int, tuple[str, ...]]] = []
     depth = 0
     first: int | None = None  # index in body of the sentence's first character
     top_before_acks = top
     parts: list[str] = []  # the `part` outside each open non-prose environment
 
     def flush() -> None:
-        nonlocal buf, keys, first
+        nonlocal buf, keys, first, brackets
         if keys or every:
             text = _clean("".join(buf))
             uniq = list(dict.fromkeys(keys))
@@ -558,8 +565,19 @@ def _scan(
             if (keys or re.search(r"[A-Za-z]", text)) and not (
                 leak_check and _names_a_key(text, uniq)
             ):
-                out.append(CiteSentence(text, uniq, section, line, abstract, top, part))
-        buf, keys, first = [], [], None
+                out.append(
+                    CiteSentence(
+                        text,
+                        uniq,
+                        section,
+                        line,
+                        abstract,
+                        top,
+                        part,
+                        tuple(brackets),
+                    )
+                )
+        buf, keys, first, brackets = [], [], None, []
 
     i, n = 0, len(body)
     while i < n:
@@ -584,7 +602,11 @@ def _scan(
                 if g:
                     if first is None:
                         first = i
-                    keys.extend(k.strip() for k in g[0].split(",") if k.strip())
+                    got = [k.strip() for k in g[0].split(",") if k.strip()]
+                    keys.extend(got)
+                    if got:
+                        at = len(WORD.findall(_clean("".join(buf))))
+                        brackets.append((at, tuple(got)))
                     i = g[1]
                 else:
                     i = j

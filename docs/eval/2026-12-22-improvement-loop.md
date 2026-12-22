@@ -1,0 +1,196 @@
+# The improvement loop: goal, measures, budget
+
+Status: agreed 2026-12-22. The owner set the budget at about 15 full paper runs ($30)
+and asked for honest results only (see "Integrity").
+
+The loss analysis of TensorDex run 3 and LLM-42 run 1 showed where the authors'
+citations are lost and where the wrong or unneeded ones come from. This document turns
+that into a goal, a way to measure each change cheaply, and a fixed loop. The state of
+the loop (what was tried, what it cost, what it changed) is kept in the ledger at the
+end. That ledger is what a new session reads to go on.
+
+## Goal
+
+On papers CiteScout has not seen, write more of the citations the authors chose, at
+the sentence where they chose them, and fewer citations the authors would not write.
+Wrong citations should not appear at all.
+
+## Measures
+
+One scorecard per run, computed from `eval cite-score`:
+
+| Measure | Definition | TensorDex run 3 | LLM-42 run 1 |
+|---|---|---|---|
+| **Recall** (main) | the authors' (sentence, work) pairs written at that sentence (verdict "author" or "author, other place") | 46 of 148 | 13 of 73 |
+| Extras | citations written at sentences the authors left uncited | 53 | 84 |
+| No evidence | citations at the authors' sentences with no citation link to their works | 18 | 14 |
+| Wrong | citations labeled wrong: the wrong person, the wrong work for a name, or a quote that does not support the sentence | at least 2 known ("He et al.") | not labeled |
+| Written | all citations written | 143 | 127 |
+| Cost | DeepSeek, one fresh run | $1.38 | $2.01 |
+
+The scorecard also gives the stage where each lost pair was lost (no spot, never
+retrieved, retrieved only for another sentence, rejected by the judge, supporting but
+not chosen, chosen but not written) and recall by how many works the authors cite in
+the sentence (1, 2 to 4, 5 or more). Today these come from scratch scripts that
+disagree by up to 3 pairs on LLM-42. The scorecard fixes one definition.
+
+## Targets
+
+On the two development papers:
+
+- **Recall:** at least half of the authors' pairs on each paper (the owner's target,
+  2026-12-22): TensorDex at least 74 of 148, LLM-42 at least 37 of 73. LLM-42 is the
+  harder one: 23 of its 73 pairs are web pages and 16 of its 48 works are not in the
+  index, so it needs about 30 of its 50 paper pairs and some of the pages.
+- **Extras:** TensorDex at most 30, LLM-42 at most 45.
+- **Wrong:** none among the "certain" citations.
+
+On two unseen papers, measured once at the end: recall higher and extras no higher
+than the engine as of 2026-12-22 gives on them.
+
+## Budget
+
+- **Envelope:** $30 of DeepSeek in total, set by the owner as about 15 full paper runs
+  (one run of one paper costs $1.40-2.25). A replay that calls no model costs nothing
+  and does not count.
+- The ledger adds up the spend after every run. Every run carries `--max-usd`.
+- The loop stops when the envelope is used up.
+
+Most rounds should cost little because model replies are recorded and replayed (see
+"Harness"): a round pays only for the prompts its change alters.
+
+| Tier | What changed | How it is measured | Cost of one round (both papers, estimate) |
+|---|---|---|---|
+| 0 | selection, order, counts, writing rules | replay: every reply comes from the recording | $0 |
+| 1 | what the judge sees (author spots, the paper's pool of works) | replay: only the new judge calls are paid | $0.10-0.40 |
+| 2 | retrieval (page search, citation graph, queries for list items) | replay: the judge calls for new candidates are paid | $0.20-0.80 |
+| 3 | the sentence analysis prompt | replay: the analysis and the sentences whose spots changed are paid | $0.60-1.60 |
+| 4 | confirmation | a fresh run, nothing reused | $1.40-2.00 per paper |
+
+## Harness: built first, at no cost
+
+1. **Recorded replies.**
+   - A fresh test run records every model reply, the search agent's turns included,
+     into `data/eval/whole_paper/<Name>-review/replies.sqlite`. It reuses none of
+     them, so its cost and time are still those of a first run.
+   - A replay run reuses the recorded replies and asks the model only for prompts
+     that changed. It reports how many replies it reused, how many it asked for, and
+     what they cost.
+   - The recording key leaves out the session's running view and the bibliography
+     delta. Both depend on the order in which spots finish, so with them in the key
+     every rerun would miss.
+2. **Scorecard** in `eval cite-score`: the measures above, the stage of each lost
+   pair, and recall by sentence size.
+3. **Labels.** An independent reader, a Claude subagent that costs no DeepSeek money,
+   labels each written citation as right, too much, or wrong. Labels are kept per
+   (sentence, work) in `<Name>-review/labels.json` and reused; each round labels only
+   the citations that are new.
+4. **The "in the index" count of the ground truth** also checks the arXiv id and other
+   versions of a work. Today it checks the title only, so 3 of LLM-42's works were
+   reported missing that are in the index under another title (32 of 48, not 29).
+   This changes the reported ceiling only: the scorer already matched those works by
+   version, so recall does not move.
+5. **A local git branch** with one commit per kept change, so a rejected change is
+   undone cleanly. It is not pushed.
+
+## The loop
+
+Each round:
+
+1. Take the largest open loss from the scorecard (the stage and the pattern).
+2. Write the hypothesis and the expected change in counts in the ledger before
+   touching code.
+3. Change the code and add a unit test. The full suite and ruff must pass.
+4. Replay both development papers at the cheapest tier that exercises the change.
+5. Keep the change if recall rises while extras and wrong do not. Otherwise revert
+   it, and note why.
+6. Add a ledger row: the change, its tier, the cost, the measures before and after,
+   kept or reverted, and the commit.
+
+After every 5 kept changes, or every $8 spent, run one development paper fresh. That
+shows whether the replayed numbers hold with new model replies. At the end, run the
+unseen papers.
+
+**Integrity** (asked for by the owner; it comes before every target)
+
+- Every number comes from a run that was really made, with its log and
+  `cite-score.json` archived. Reverted and failed rounds are recorded too.
+- The authors' citations recorded in `ground_truth.json`, the `--before` cutoff, the
+  exclusion of the scanned paper and the scorer's definitions are never changed to
+  raise a number. A scorer bug is fixed only with a test, said in the ledger, and
+  every earlier run is re-scored with the same scorer.
+- Nothing from the test papers goes into prompts, code, config, the index or
+  CiteScout's memory: no names, keys, titles or sentences of them, and no special case
+  for one paper or one sentence (`tests/test_prompts_quote_no_test_paper.py` must
+  pass). Only general fixes, which follow from a pattern seen on both papers or from a
+  rule.
+- The labels (right, too much, wrong) come from independent Claude subagents who are
+  not told which version wrote a citation.
+- The unseen papers' citations are not looked at before the final measurement.
+- A change that raises the counts but makes the output worse for a user (wrong,
+  misleading, harder to check) is not kept.
+
+**Rules**
+
+- The owner's rules in `CLAUDE.md` apply unchanged. A change to one of them is asked
+  for, not made.
+- No GPU (the owner's choice since 2026-12-22): queries are embedded by the provider
+  API and the reranker runs on the CPU, as in the baseline runs.
+
+**Stop** when the targets are met, the budget is used up, or 4 rounds in a row keep
+nothing. Then report to the owner.
+
+## Queue
+
+The starting order, from the loss analysis:
+
+1. **Fixes A-D:**
+   - author spots go to the judge;
+   - fix `key_words` and use the member test for prior-work phrases;
+   - order by citation count and put the paper's own works first;
+   - cite a name the paper only mentions at its first mention in each section.
+2. **The paper's pool of works** for claim, category and prior-work spots. Up to 35
+   pairs were retrieved, but only for another sentence.
+3. **General techniques as categories**, and dense background lists.
+4. **Page search** for named software, products and datasets: 50 of the authors'
+   citations are pages, and 7 were written.
+5. **Classic origins** through the citation graph.
+6. **Analyzer gate (E)** and the count for each reason.
+7. **`.bib` escaping** of non-ASCII characters in titles (the raw "σ" that stopped
+   LLM-42 from compiling).
+
+No recording exists yet: the earlier runs used `--no-cache`, which saves nothing. So
+the first measurement is one fresh, recorded run of both development papers after
+the harness and round 1 (about $3.50). From then on, rounds replay.
+
+## The instruction that runs the loop
+
+The owner starts the loop with Claude Code's `/goal` command and the text below
+(3,297 characters; the limit is 4,000). After each turn a small model checks the
+condition, so every turn ends with the ledger row and the scorecard. If the goal is
+cleared (by `/clear`, or a context overflow), giving the same command again goes on
+from the ledger.
+
+```text
+/goal CiteScout's whole-paper results reach the targets of docs/eval/2026-12-22-improvement-loop.md, measured honestly by its scorecard: recall of at least 50% on each paper, that is on TensorDex at least 74 of 148 authors' sentence-work pairs written at their sentence and at most 30 extras, on LLM-42 at least 37 of 73 and at most 45 extras; no wrong "certain" citation; then, measured once at the end, on two unseen papers recall higher and extras no higher than the engine of 2026-12-22. Stop early and report when the trace shows that a target cannot be reached by general fixes (give the evidence; never bend a rule to reach it), when the next paid run would take this goal's DeepSeek spend past $30 (about 15 full paper runs; a replay that calls no model is free), when 4 rounds in a row keep nothing, or when a decision is mine (a CLAUDE.md rule, or trading recall against extras).
+
+Integrity comes before every target:
+- every number comes from a run that was really made, with its log and cite-score.json archived; reverted and failed rounds are recorded too;
+- never change the authors' citations recorded in ground_truth.json, the --before cutoff, the exclusion of the scanned paper, or the scorer's definitions to raise a number; a scorer bug is fixed only with a test, said in the ledger, and every earlier run is re-scored with the same scorer;
+- nothing from the test papers goes into prompts, code, config, the index or CiteScout's memory: no names, keys, titles or sentences of them, no special case for one paper or one sentence (tests/test_prompts_quote_no_test_paper.py must pass); only general fixes that follow from a pattern on both papers or from a rule;
+- the labels right / too much / wrong come from independent Claude subagents who are not told which version wrote a citation;
+- the unseen papers' citations are not looked at before the final measurement;
+- a change that raises the counts but makes the output worse for a user (wrong, misleading, harder to check) is not kept.
+
+How to work: start every turn by reading that document; its ledger says what was done and what comes next. Order: (1) the free harness: recorded model replies keyed without the session view and the bibliography delta, the scorecard in eval cite-score, the labels; (2) round 1, fixes A-D; (3) one fresh recorded run of both papers; (4) the queue, each round at the cheapest tier that tests it. Each round: hypothesis and expected counts in the ledger first; code change plus test; full suite and ruff pass; replay both papers; keep only if recall rises and extras and wrong citations do not, otherwise revert and say why; ledger row with change, tier, cost, before and after, kept or reverted, commit. A fresh run of one paper after every 5 kept changes or every $8 spent.
+
+Allowed: code changes; local commits on the branch improve-loop (never push or merge); picking two recent systems papers with LaTeX source on arXiv as the unseen ones; paid runs within the budget, each with --max-usd and its cost added to the ledger; embedding through the provider API and the reranker on the CPU, never the GPU. The owner's rules in CLAUDE.md stay as they are.
+
+End every turn with the latest ledger row, the total spent so far and the current scorecard in plain counts, so the goal can be checked.
+```
+
+## Ledger
+
+| Round | Date | Change | Tier | Cost | TensorDex recall / extras / wrong | LLM-42 recall / extras / wrong | Kept | Commit |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 2026-12-22 | baseline: TensorDex run 3, LLM-42 run 1 | 4 | $3.39 | 46/148, 53, at least 2 | 13/73, 84, not labeled | - | uncommitted |

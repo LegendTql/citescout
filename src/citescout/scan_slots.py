@@ -192,12 +192,59 @@ def _cited_slots(slots: list[CiteSlot]) -> dict[str, CiteSlot]:
     return {s.fixed_key: s for s in slots if s.fixed_key}
 
 
+PARAGRAPH_BEFORE, PARAGRAPH_AFTER = 4, 3  # sentences of the paragraph sent around one
+_BREAK_LINE = re.compile(r"\s*(?:$|\\(?:sub)*section\*?\s*[{\[]|\\paragraph\b)")
+
+
+def paragraph_ids(plan: ScanPlan) -> list[int]:
+    """A paragraph number per sentence: a new paragraph starts at a new file or
+    section, or after a blank line (or a heading) in the source between two
+    sentences. Without source positions every sentence is its own paragraph."""
+    sents, pos = plan.sentences, plan.positions
+    if len(pos) != len(sents) or plan.files is None:
+        return list(range(len(sents)))
+    ids, n = [], 0
+    for i, s in enumerate(sents):
+        if i:
+            (f0, l0), (f1, l1) = pos[i - 1], pos[i]
+            prev = sents[i - 1]
+            lines = (plan.files.get(f1) or "").split("\n")
+            gap = lines[l0 : l1 - 1] if f0 == f1 and 0 < l0 < l1 else []
+            if (
+                f0 != f1
+                or (s.section, s.top) != (prev.section, prev.top)
+                or any(_BREAK_LINE.match(x) for x in gap)
+            ):
+                n += 1
+        ids.append(n)
+    return ids
+
+
+def paragraph_of(plan: ScanPlan, ids: list[int], i: int) -> str:
+    """The sentences of sentence `i`'s paragraph around it (the sentence included),
+    or "" when it stands alone."""
+    sents = plan.sentences
+    lo = hi = i
+    while lo > 0 and i - lo < PARAGRAPH_BEFORE and ids[lo - 1] == ids[i]:
+        lo -= 1
+    while hi + 1 < len(sents) and hi - i < PARAGRAPH_AFTER and ids[hi + 1] == ids[i]:
+        hi += 1
+    return " ".join(s.text for s in sents[lo : hi + 1]) if hi > lo else ""
+
+
+def section_path(s) -> str:
+    """ "evaluation > experimental setup": the top section and the innermost one."""
+    inner = (s.section or "").strip()
+    return f"{s.top} > {inner}" if inner and inner.lower() != s.top else s.top
+
+
 async def _analyze(
     plan: ScanPlan,
     deps: Deps,
     i: int,
     fixed: list[FixedCite],
     own_names: list[str] | None = None,
+    ids: list[int] | None = None,
 ) -> list[CiteSlot] | None:
     """The slots of sentence `i`; None when the analysis failed for an uncited one."""
     sents = plan.sentences
@@ -210,6 +257,8 @@ async def _analyze(
             following=sents[i + 1].text if i + 1 < len(sents) else "",
             fixed=fixed,
             own_names=own_names,
+            section=section_path(sents[i]),
+            paragraph=paragraph_of(plan, ids, i) if ids is not None else "",
         )
     except Exception as e:  # fall back to judging the sentence
         if is_fatal_llm_error(e):
@@ -312,6 +361,7 @@ async def _run_slots(
         update={"slots": settings.slots.model_copy(update={"escalate": escalate})}
     )
     sents = plan.sentences
+    para_ids = paragraph_ids(plan)
     items: dict[int, ScanItem] = {}
 
     def item(i: int) -> ScanItem:
@@ -363,7 +413,7 @@ async def _run_slots(
                 fixed = [
                     FixedCite(k, plan.entries.get(k, {}).get("title", "")) for k in keys
                 ]
-                slots = await _analyze(plan, deps, i, fixed, ctx.own_names)
+                slots = await _analyze(plan, deps, i, fixed, ctx.own_names, para_ids)
                 analysed[i] = slots
                 by_key = _cited_slots(slots or [])
                 for res in todo:
@@ -396,7 +446,7 @@ async def _run_slots(
             with count_tokens() as spent:
                 try:
                     slots = await asyncio.wait_for(
-                        _analyze(plan, deps, i, [], ctx.own_names),
+                        _analyze(plan, deps, i, [], ctx.own_names, para_ids),
                         settings.slots.analysis_max_seconds,
                     )
                 except TimeoutError:

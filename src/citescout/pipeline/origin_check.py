@@ -29,7 +29,14 @@ from citescout.slot_models import CiteSlot, SlotCandidate, SlotResult
 log = logging.getLogger(__name__)
 
 MAX_ORIGIN_CANDIDATES = 3
-ABSTRACT_CHARS = 900
+# The whole abstract: a paper often names what it introduces only after its motivation
+# (run 2 of the whole-paper test: "we design Elf" stood at character 1,100, and a cut
+# at 900 refused the authors' own ELF paper as the reference for ELF). The bound only
+# stops a pathological record (a book's table of contents: 6,285 characters in run 2).
+# Index abstracts, sample of 49,664 (2026-12-22): median 1,156 characters, 99th
+# percentile 2,217; 99.8% are shown whole, and 74% were cut at the old 900. Cost: about
+# 570 characters (~140 tokens) more per call, averaged over run 2's 57 calls.
+ABSTRACT_CHARS = 3_000
 NOT_ORIGIN_NOTE = (
     "check: none of the papers found is the reference this name is cited by "
     "(they use or extend it, or are something else with the same name)"
@@ -110,6 +117,17 @@ async def origin_on_reuse(
     return await confirm_origin(res, sentence, llm)
 
 
+def _abstract(text: str | None) -> str:
+    """The abstract as shown to the judge: whole up to ABSTRACT_CHARS, else cut at a
+    word boundary and marked."""
+    text = (text or "").strip()
+    if not text:
+        return "(no abstract)"
+    if len(text) <= ABSTRACT_CHARS:
+        return text
+    return text[:ABSTRACT_CHARS].rsplit(" ", 1)[0] + " [...]"
+
+
 def _user(res: SlotResult, sentence: str, cands: list[SlotCandidate]) -> str:
     slot = res.slot
     lines = [
@@ -121,7 +139,7 @@ def _user(res: SlotResult, sentence: str, cands: list[SlotCandidate]) -> str:
     ]
     for n, c in enumerate(cands, 1):
         p = c.rec.paper
-        abstract = (p.abstract or "").strip()[:ABSTRACT_CHARS] or "(no abstract)"
+        abstract = _abstract(p.abstract)
         year = p.year if p.year is not None else "(unknown)"
         lines += [
             f"Candidate {n}: {p.title}",

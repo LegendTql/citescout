@@ -59,15 +59,37 @@ def _pub_date(value: str | None) -> date | None:
         return None
 
 
+def _authors(work: dict[str, Any]) -> list[str]:
+    """Every authorship in order: the author's name, or the name as printed on the
+    work when OpenAlex has not matched the authorship to an author."""
+    out = []
+    for a in work.get("authorships") or []:
+        name = (a.get("author") or {}).get("display_name") or a.get("raw_author_name")
+        if isinstance(name, str) and name.strip():
+            out.append(" ".join(name.split()))
+    return out
+
+
+def _biblio(work: dict[str, Any]) -> dict[str, str | None]:
+    """Volume, issue and pages ("1098-1101") from OpenAlex's `biblio`."""
+    b = work.get("biblio") or {}
+
+    def text(key: str) -> str | None:
+        v = b.get(key)
+        t = " ".join(str(v).split()) if v is not None else ""
+        return t or None
+
+    first, last = text("first_page"), text("last_page")
+    pages = f"{first}-{last}" if first and last and first != last else first or last
+    return {"volume": text("volume"), "number": text("issue"), "pages": pages}
+
+
 def _to_paper(work: dict[str, Any]) -> Paper:
     source = (work.get("primary_location") or {}).get("source") or {}
     return Paper(
         title=work.get("title") or work.get("display_name") or "",
-        authors=[
-            a["author"]["display_name"]
-            for a in work.get("authorships") or []
-            if (a.get("author") or {}).get("display_name")
-        ],
+        authors=_authors(work),
+        **_biblio(work),
         year=work.get("publication_year"),
         publication_date=_pub_date(work.get("publication_date")),
         venue=source.get("display_name"),

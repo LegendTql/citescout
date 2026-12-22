@@ -203,3 +203,32 @@ async def test_crossref_unknown_type_and_proceedings_chapter(http):
     )
     ps = await Crossref(http).search_title("x", limit=3)
     assert [p.venue_kind for p in ps] == ["conference", None, None]
+
+
+def test_a_standalone_documents_editor_is_its_author_and_locators_are_read():
+    from citescout.sources.crossref import _to_paper
+
+    rfc = {
+        "DOI": "10.17487/rfc8478",
+        "type": "report",
+        "title": ["Zstandard Compression and the application/zstd Media Type"],
+        "author": [{"given": "Y.", "family": "Collet", "sequence": "first"}],
+        "editor": [{"given": "M.", "family": "Kucherawy", "sequence": "additional"}],
+        "issued": {"date-parts": [[2018, 10]]},
+    }
+    assert _to_paper(rfc).authors == ["Y. Collet", "M. Kucherawy"]
+    # an RFC DOI under another type, too
+    assert _to_paper({**rfc, "type": "other"}).authors == ["Y. Collet", "M. Kucherawy"]
+    # a proceedings paper's editors edited the proceedings: never its authors
+    conf = {
+        **rfc,
+        "DOI": "10.1145/1.2",
+        "type": "proceedings-article",
+        "container-title": ["Proc. X"],
+        "volume": "40",
+        "issue": " 9 ",
+        "page": "1098-1101",
+    }
+    p = _to_paper(conf)
+    assert p.authors == ["Y. Collet"]
+    assert (p.volume, p.number, p.pages) == ("40", "9", "1098-1101")

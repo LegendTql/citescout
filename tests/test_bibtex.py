@@ -313,3 +313,277 @@ def test_a_preprint_prints_its_arxiv_number_and_a_team_is_one_author():
     assert "howpublished = {arXiv preprint arXiv:2503.19786}" in out
     assert "eprint = {2503.19786}" in out
     assert "author = {{Gemma Team} and Aishwarya Kamath}" in out
+
+
+# --- bibliography quality: every author, the published version, the right type ------
+
+
+class FakeCrossref:
+    """`by_doi` from a dict; records which DOIs were asked."""
+
+    def __init__(self, records=None, error=None):
+        self.records, self.error, self.asked = records or {}, error, []
+
+    async def by_doi(self, doi):
+        self.asked.append(doi)
+        if self.error:
+            raise self.error
+        return self.records.get(doi)
+
+
+RFC8478 = "Zstandard Compression and the application/zstd Media Type"
+
+
+async def test_an_rfc_lists_its_editor_author_and_its_number():
+    # OpenAlex (the external work's verified record) names Y. Collet only: Crossref
+    # lists M. Kucherawy, the RFC's "Ed.", as its editor, and OpenAlex drops editors
+    openalex = Paper(
+        title=RFC8478,
+        authors=["Y. Collet"],
+        year=2018,
+        doi="10.17487/rfc8478",
+        openalex_id="W2765756720",
+        source="external",
+    )
+    crossref = FakeCrossref(
+        {
+            "10.17487/rfc8478": Paper(
+                title=RFC8478,
+                authors=["Y. Collet", "M. Kucherawy"],
+                year=2018,
+                doi="10.17487/rfc8478",
+            )
+        }
+    )
+    out = await bibtex_for(openalex, "collet2018zstandard", FakeDblp(), crossref)
+    assert crossref.asked == ["10.17487/rfc8478"]
+    assert out.startswith("@misc{collet2018zstandard,")
+    assert "author = {Y. Collet and M. Kucherawy}" in out
+    assert "series = {Request for Comments}" in out
+    assert "number = {8478}" in out and "howpublished = {RFC 8478}" in out
+    assert "publisher = {RFC Editor}" in out
+    assert "url = {https://www.rfc-editor.org/info/rfc8478}" in out
+    # without a Crossref answer the entry is still an RFC, with what is verified
+    alone = await bibtex_for(openalex, "k", FakeDblp(), FakeCrossref(error=OSError()))
+    assert "author = {Y. Collet}" in alone and "number = {8478}" in alone
+
+
+async def test_an_external_journal_paper_gets_volume_and_pages_from_crossref():
+    huffman = Paper(
+        title="A Method for the Construction of Minimum-Redundancy Codes",
+        authors=["David A. Huffman"],
+        year=1952,
+        venue="Proceedings of the IRE",
+        venue_kind="journal",
+        doi="10.1109/jrproc.1952.273898",
+        source="external",
+    )
+    record = huffman.model_copy(
+        update={"volume": "40", "number": "9", "pages": "1098-1101", "source": "web"}
+    )
+    crossref = FakeCrossref({huffman.doi: record})
+    out = await bibtex_for(huffman, "huffman1952method", FakeDblp(), crossref)
+    assert out.startswith("@article{huffman1952method,")
+    assert "volume = {40}" in out and "number = {9}" in out
+    assert "pages = {1098--1101}" in out
+    # a record of another title (a wrong DOI) adds nothing
+    other = FakeCrossref({huffman.doi: record.model_copy(update={"title": "Other"})})
+    out2 = await bibtex_for(huffman, "k", FakeDblp(), other)
+    assert "volume" not in out2 and "pages" not in out2
+
+
+def test_completion_from_crossref_never_drops_or_invents_a_name():
+    from citescout.pipeline.bibtex import complete_from_crossref
+
+    p = Paper(title="T One", authors=["Ann Lee", "Bob Ray"], year=2020)
+    fewer = Paper(title="T One", authors=["A. Lee"], year=2020)
+    assert complete_from_crossref(p, fewer).authors == ["Ann Lee", "Bob Ray"]
+    other = Paper(title="T One", authors=["C. Doe", "E. Fox", "G. Hu"], year=2020)
+    assert complete_from_crossref(p, other).authors == ["Ann Lee", "Bob Ray"]
+    more = Paper(title="T One", authors=["A. Lee", "B. Ray", "C. Doe"], year=2020)
+    assert complete_from_crossref(p, more).authors == ["A. Lee", "B. Ray", "C. Doe"]
+    assert complete_from_crossref(p, None) is p
+
+
+MODEL_CARDS = Paper(
+    title="Model Cards for Model Reporting",
+    authors=["Mitchell", "Wu", "Zaldivar"],
+    year=2018,
+    venue="arXiv",
+    venue_kind="preprint",
+    doi="10.1145/3287560.3287596",  # the arXiv record carries the publisher's DOI
+    arxiv_id="1810.03993",
+    dblp_key="arxiv:1810.03993",
+    source="index",
+)
+FAT19 = Paper(
+    title="Model Cards for Model Reporting",
+    authors=["Margaret Mitchell", "Simone Wu", "Andrew Zaldivar"],
+    year=2019,
+    venue="Proceedings of the Conference on Fairness, Accountability, and Transparency",
+    venue_kind="conference",
+    doi="10.1145/3287560.3287596",
+    pages="220-229",
+)
+
+
+async def test_a_preprint_with_a_publishers_doi_is_written_as_its_published_version():
+    crossref = FakeCrossref({MODEL_CARDS.doi: FAT19})
+    out = await bibtex_for(MODEL_CARDS, "mitchell2018model", FakeDblp(), crossref)
+    assert out.startswith("@inproceedings{mitchell2018model,")
+    assert "booktitle = {Proceedings of the Conference on Fairness" in out
+    assert "year = {2019}" in out and "pages = {220--229}" in out
+    assert "author = {Margaret Mitchell and Simone Wu and Andrew Zaldivar}" in out
+    assert "eprint" not in out and "arXiv preprint" not in out
+    # the DOI's record is another work, or Crossref fails: the preprint as it is
+    for cr in (
+        FakeCrossref({MODEL_CARDS.doi: FAT19.model_copy(update={"title": "Else"})}),
+        FakeCrossref(error=OSError("down")),
+    ):
+        out = await bibtex_for(MODEL_CARDS, "k", FakeDblp(), cr)
+        assert out.startswith("@misc{k,") and "eprint = {1810.03993}" in out
+
+
+async def test_an_index_preprint_with_an_arxiv_doi_and_published_rows_stay_offline():
+    crossref = FakeCrossref({})
+    pre = MODEL_CARDS.model_copy(update={"doi": "10.48550/arxiv.1810.03993"})
+    await bibtex_for(pre, "k", FakeDblp(), crossref)
+    pub = MODEL_CARDS.model_copy(
+        update={"venue": "SOSP", "venue_kind": "conference", "dblp_key": "conf/x/1"}
+    )
+    await bibtex_for(pub, "k", FakeDblp(), crossref)
+    assert crossref.asked == []
+    # no Crossref given and none on the DBLP client: no lookup at all
+    out = await bibtex_for(MODEL_CARDS, "k", FakeDblp())
+    assert "eprint = {1810.03993}" in out
+
+
+def test_a_jmlr_proceedings_paper_is_inproceedings_not_a_journal_article():
+    # DBLP files AISTATS 2010 under journals/jmlr; the record has no volume
+    glorot = Paper(
+        title="Understanding the difficulty of training deep feedforward neural networks",
+        authors=["Xavier Glorot", "Yoshua Bengio"],
+        year=2010,
+        venue="JMLR",
+        venue_kind="journal",
+        dblp_key="journals/jmlr/GlorotB10",
+        pages="249-256",
+        source="index",
+    )
+    out = bibtex_from_index(
+        glorot,
+        "glorot2010understanding",
+        "Journal of Machine Learning Research",
+        "JMLR",
+    )
+    assert out.startswith("@inproceedings{glorot2010understanding,")
+    assert "booktitle = {JMLR Workshop and Conference Proceedings}" in out
+    assert "pages = {249--256}" in out and "journal" not in out
+    # a JMLR article (it has a volume) stays an article
+    article = glorot.model_copy(
+        update={"volume": "13", "dblp_key": "journals/jmlr/X12"}
+    )
+    out = bibtex_from_index(article, "k", "Journal of Machine Learning Research")
+    assert out.startswith("@article{k,") and "volume = {13}" in out
+
+
+def test_junk_authors_are_never_written_and_never_make_the_key():
+    # the arXiv listing "Qwen: An Yang, Baosong Yang, ..."
+    qwen = Paper(
+        title="Qwen2.5 Technical Report",
+        authors=["Qwen", ":", "An Yang", "Baosong Yang"],
+        year=2024,
+        venue_kind="preprint",
+        arxiv_id="2412.15115",
+        dblp_key="arxiv:2412.15115",
+        source="index",
+    )
+    out = bibtex_from_index(qwen, "k", None)
+    assert "author = {An Yang and Baosong Yang}," in out
+    assert make_cite_key(qwen, set()) == "yang2024qwen2"
+    # a team stays one braced author
+    gemma = qwen.model_copy(update={"authors": ["Gemma Team", "Thomas Mesnard"]})
+    assert "author = {{Gemma Team} and Thomas Mesnard}," in bibtex_from_index(
+        gemma, "k", None
+    )
+
+
+def _v(title, authors, year, **kw):
+    return Paper(title=title, authors=authors, year=year, **kw)
+
+
+JAIN = ["Kamal Jain", "Vijay V. Vazirani"]
+ARYA = ["Vijay Arya", "Naveen Garg", "Rohit Khandekar", "Adam Meyerson"]
+
+
+def test_versions_of_one_work():
+    from citescout.pipeline.bibtex import versions_of_one_work as same
+
+    han_nips = _v(
+        "Learning both Weights and Connections for Efficient Neural Network",
+        ["Song Han", "Jeff Pool", "John Tran", "William J. Dally"],
+        2015,
+        venue_kind="conference",
+    )
+    han_arxiv = _v(
+        "Learning both Weights and Connections for Efficient Neural Networks",
+        ["Han", "Pool", "Tran", "Dally"],
+        2015,
+        venue_kind="preprint",
+        arxiv_id="1506.02626",
+    )
+    assert same(han_nips, han_arxiv) and same(han_arxiv, han_nips)
+    focs = _v(
+        "Primal-Dual Approximation Algorithms for Metric Facility Location and "
+        "k-Median Problems",
+        JAIN,
+        1999,
+    )
+    jacm = _v(
+        "Approximation algorithms for metric facility location and k-Median problems "
+        "using the primal-dual schema and Lagrangian relaxation",
+        JAIN,
+        2001,
+    )
+    assert same(focs, jacm)  # the journal version's longer title
+    stoc = _v(
+        "Local search heuristic for k-median and facility location problems", ARYA, 2001
+    )
+    sicomp = _v(
+        "Local Search Heuristics for k-Median and Facility Location Problems",
+        ARYA,
+        2004,
+    )
+    assert same(stoc, sicomp)
+    vazirani = _v(
+        "Primal-Dual Schema Based Approximation Algorithms (Abstract)",
+        ["Vijay V. Vazirani"],
+        1995,
+    )
+    assert not same(vazirani, focs) and not same(vazirani, jacm)
+    # another version number is another work
+    llama = _v(
+        "LLaMA: Open and Efficient Foundation Language Models", ["Touvron"], 2023
+    )
+    llama2 = _v(
+        "Llama 2: Open Foundation and Fine-Tuned Chat Models", ["Touvron"], 2023
+    )
+    assert not same(llama, llama2)
+    assert not same(
+        _v("Qwen2 Technical Report", ["An Yang"], 2024),
+        _v("Qwen2.5 Technical Report", ["An Yang"], 2024),
+    )
+    # one DOI or one arXiv id: one work, whatever the titles say
+    assert same(
+        _v("A", ["X Y"], 2019, doi="10.1/a"), _v("B", ["Z W"], 2020, doi="10.1/A")
+    )
+    assert same(_v("A", [], 2019, arxiv_id="1.2"), _v("B", [], 2021, arxiv_id="1.2"))
+    # too far apart, or other people
+    assert not same(_v(stoc.title, ARYA, 2001), _v(sicomp.title, ARYA, 2007))
+    assert not same(stoc, sicomp.model_copy(update={"authors": ["Ann Lee", "Bob Ray"]}))
+    # without authors on one side: the same words within a year only
+    bare = sicomp.model_copy(update={"authors": [], "year": 2004})
+    assert same(bare, sicomp.model_copy(update={"year": 2005}))
+    assert same(bare, stoc.model_copy(update={"year": 2004}))  # a plural "s" aside
+    assert not same(bare, stoc)  # three years apart
+    assert not same(jacm.model_copy(update={"authors": []}), focs)

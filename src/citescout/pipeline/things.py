@@ -26,10 +26,12 @@ from citescout.models import Paper
 from citescout.names import compact, compact_run
 from citescout.pipeline.bibtex import (
     clean_page_url,
+    not_an_origin,
     page_bibtex,
     page_title,
     url_names,
     valid_page_url,
+    versions_of_one_work,
 )
 from citescout.pipeline.local import same_work
 from citescout.slot_models import CiteSlot, PageSuggestion, unnamed_role_slot
@@ -524,8 +526,12 @@ def _overlap(c: _Cluster, want: set[str]) -> int:
 
 
 def _page(row: CitedFor, thing: str) -> PageSuggestion | None:
+    """The page an earlier paper's reference list cites for the thing: its address
+    cleaned (`clean_page_url`), its title taken from the reference string
+    (`page_title`). None for an invalid address and for an encyclopedia (Wikipedia
+    is where a technique is described, not where it comes from)."""
     url = clean_page_url(row.url or "")
-    if not valid_page_url(url):
+    if not valid_page_url(url) or not_an_origin(url):
         return None
     title = page_title((row.raw_reference or "").strip().split("\n")[0], thing) or url
     slug = "".join(_tokens(thing))[:20] or "page"
@@ -759,11 +765,18 @@ async def _llm_candidates(
     return (await tools.fetch_nodes(nodes, via="suggest")).candidates
 
 
+def _same_work(a: Paper, b: Paper) -> bool:
+    """Two records of one work: the same title within a year (`same_work`), or two
+    versions (`versions_of_one_work`: "Neural Network" at NeurIPS and "Neural
+    Networks" on arXiv, a conference paper and its journal version)."""
+    return same_work(a, b) or versions_of_one_work(a, b)
+
+
 def _cluster(entries: list[_Entry]) -> list[_Cluster]:
     groups: list[list[_Entry]] = []
     for e in entries:
         for g in groups:
-            if any(same_work(e.paper, o.paper) for o in g):
+            if any(_same_work(e.paper, o.paper) for o in g):
                 g.append(e)
                 break
         else:
@@ -1030,7 +1043,10 @@ def choose_document(group: ThingGroup, slot: CiteSlot, sentence: str = "") -> Do
     use / baseline: the version most cited for the name in the context index
     (fallback: earliest peer-reviewed), and the page when it is cited more than every
     version. Other roles: the earliest peer-reviewed version, unless the slot's
-    property is better matched by a later version's abstract.
+    property is better matched by a later version's abstract. In every role a
+    published version goes before an arXiv preprint of the same work, however often
+    the preprint is cited or however well its abstract reads: the preprint is the
+    same text, and a bibliography cites where the work was published.
 
     With `sentence` and a group that has aspect documents (later papers about the
     thing that cite it), such a paper goes first when the slot's property + sentence
@@ -1049,15 +1065,21 @@ def choose_document(group: ThingGroup, slot: CiteSlot, sentence: str = "") -> Do
     note = ""
     page_best = max((pg.times_cited for pg in group.pages), default=0)
     prefer_page = False
+    published = any(not is_preprint(p) for _, p in pairs)
+
+    def held_back(p: Paper) -> bool:  # a preprint while a published version exists
+        return published and is_preprint(p)
+
     if slot.role in ("use", "baseline"):
         if any(counts.get(n, 0) for n, _ in pairs):
-            pairs.sort(key=lambda np: -counts.get(np[0], 0))  # stable: keeps order
+            # stable: keeps the version order among equals
+            pairs.sort(key=lambda np: (held_back(np[1]), -counts.get(np[0], 0)))
         best = max((counts.get(n, 0) for n, _ in pairs), default=0)
         prefer_page = bool(group.pages) and (not pairs or page_best > best)
     else:
         prop = slot.property.strip()
         if prop and len(pairs) > 1:
-            scores = [_prop_score(p, prop) for _, p in pairs]
+            scores = [-1.0 if held_back(p) else _prop_score(p, prop) for _, p in pairs]
             top = max(range(len(pairs)), key=lambda i: (scores[i], -i))
             if scores[top] > scores[0]:
                 pairs.insert(0, pairs.pop(top))

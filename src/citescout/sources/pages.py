@@ -14,6 +14,11 @@ Two steps, in order:
 The page itself is not opened: the check works on the search result (title, address,
 extract), so the BibTeX entry leaves the access date to the author.
 
+Every address is cleaned (`clean_page_url`: no tracking parameter such as
+"?inference_provider=", no query on GitHub or Hugging Face), and an encyclopedia
+(Wikipedia) is never offered: it describes a technique or a tool, it is not where
+either comes from.
+
 Only the name of the thing is sent to the search provider, never the sentence.
 """
 
@@ -30,7 +35,13 @@ from pydantic import BaseModel
 
 from citescout.llm import is_fatal_llm_error
 from citescout.names import compact
-from citescout.pipeline.bibtex import TEXT_MAX, page_bibtex, valid_page_url
+from citescout.pipeline.bibtex import (
+    TEXT_MAX,
+    clean_page_url,
+    not_an_origin,
+    page_bibtex,
+    valid_page_url,
+)
 from citescout.slot_models import PageSuggestion
 from citescout.sources.tools import MIN_NAME, _key
 from citescout.sources.websearch import WebResult, WebSearch, clean
@@ -111,6 +122,21 @@ def _other_language(url: str) -> bool:
     )
 
 
+def _usable(results: list[WebResult]) -> list[WebResult]:
+    """Results whose address, cleaned (`clean_page_url`), is valid and is not an
+    encyclopedia's (`not_an_origin`); the first of each cleaned address only."""
+    out: list[WebResult] = []
+    seen: set[str] = set()
+    for r in results:
+        url = clean_page_url(r.url)
+        key = url.lower().rstrip("/")
+        if not valid_page_url(url) or not_an_origin(url) or key in seen:
+            continue
+        seen.add(key)
+        out.append(r if url == r.url else r.model_copy(update={"url": url}))
+    return out
+
+
 class PageFinder:
     """`find(name, kind)` for the engine and the agent's `find_page`;
     `search(query)` for the agent's general page search."""
@@ -161,9 +187,9 @@ class PageFinder:
         return list(await asyncio.shield(task))
 
     async def search(self, query: str, count: int = 5) -> list[WebResult]:
-        """Cleaned results of one general web search; `[]` when web search is off,
-        over its limit for this run, or failing."""
-        return clean(await self._raw(query, count) or [])[:count]
+        """Cleaned results of one general web search (`_usable`); `[]` when web
+        search is off, over its limit for this run, or failing."""
+        return _usable(clean(await self._raw(query, count) or []))[:count]
 
     async def _raw(self, query: str, count: int) -> list[WebResult] | None:
         """One search as the provider answers it; None when it could not be made
@@ -192,8 +218,8 @@ class PageFinder:
         english = getattr(self.web, "lang", "") == "en"
         results = [
             r
-            for r in clean(raw, papers=False)
-            if valid_page_url(r.url) and not (english and _other_language(r.url))
+            for r in _usable(clean(raw, papers=False))
+            if not (english and _other_language(r.url))
         ][:SHOWN]
         out: list[PageSuggestion] = []
         if results:

@@ -20,6 +20,23 @@ ThingKind = Literal[
     "work", "software", "dataset", "documentation", "standard", "unknown"
 ]
 Form = Literal["single", "examples", "exhaustive", "support"]
+# why the sentence needs this citation (`docs/superpowers/specs/2026-12-22-citation-
+# purpose-design.md`): the reason fixes where the citation goes, what kind of work it
+# needs and how many (`REASON_SHAPE`)
+Reason = Literal[
+    "name", "authors", "study", "technique", "category", "claim", "fact", "prior_work"
+]
+# reason -> (attaches_to, form, role when the model gives none)
+REASON_SHAPE: dict[str, tuple[str, str, str]] = {
+    "name": ("name", "single", "example"),
+    "authors": ("authors", "single", "support"),
+    "study": ("described_work", "single", "support"),
+    "technique": ("term", "single", "credit"),
+    "category": ("class", "examples", "example"),
+    "claim": ("claim", "support", "support"),
+    "fact": ("fact", "single", "support"),
+    "prior_work": ("class", "examples", "background"),
+}
 SlotStatus = Literal[
     "found",
     "check_needed",  # candidates listed, but no identity verified / ambiguous / "check:"
@@ -72,6 +89,17 @@ class CiteSlot(BaseModel):
     own_artifact: bool = False
     # the model's reading of what the named thing is (engine only, not in the API)
     thing_kind: ThingKind = "unknown"
+    # a spot on a name, term, authors or described work: the sentence states something
+    # that comes from that work (what it is, does, proposes, reports or provides);
+    # False when it only names it while saying something of the paper's own (its
+    # results about it, its own use of it). One-click citing writes a False spot only
+    # where the paper first cites that work (engine only, not in the API)
+    attributes: bool = True
+    # why the sentence needs it (None: an analysis made before reasons existed)
+    reason: Reason | None = None
+    # a "prior works" phrase: the named works it stands for, read from the paragraph;
+    # they are cited there with the keys they got (engine only, not in the API)
+    refers_to: list[str] = []
     # one of several open slots of its sentence (engine only): searched with its own
     # anchor and property, since the whole sentence would give every slot the same
     # results

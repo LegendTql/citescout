@@ -381,7 +381,11 @@ class SlotsConfig(BaseModel):
 
     model_config = _STRICT
 
-    open_query: Literal["sentence", "property", "both"] = "sentence"
+    # what an open spot is searched and judged on: its property (what the cited work
+    # must be or state), not the whole sentence. Run 2 (2026-12-21): judged on the
+    # whole sentence, 33 of 67 written papers stated the spot's claim; on the spot's
+    # own words (list items), 31 of 32
+    open_query: Literal["sentence", "property", "both"] = "property"
     # the vector query of an open slot starts with the document title and the
     # sentence's section when known ("<title>. <section>: <query>"); keyword search
     # keeps the plain query. Off: on the dev spots the title lowered the gold in the

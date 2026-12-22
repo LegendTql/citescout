@@ -28,6 +28,7 @@ document under `docs/` appears in this index.
 | [`eval/2026-12-20-whole-paper-run-issues.md`](eval/2026-12-20-whole-paper-run-issues.md) | The running list of known problems: fixed, open, and what is not measured yet |
 | [`eval/2026-12-21-tensordex-written-files-review.md`](eval/2026-12-21-tensordex-written-files-review.md) | The first whole-paper result read line by line against the authors' files and PDF: what is sound, and nine problems (K1 to K9) the score does not show |
 | [`eval/2026-12-21-tensordex-independent-review.md`](eval/2026-12-21-tensordex-independent-review.md) | Six independent reviewers on the same result: citation choice (two reviewers, 170 of 188 verdicts the same), placement, bibliography, and two blind readers against award papers; ranked shortcomings and proposals P1 to P10 |
+| [`eval/2026-12-22-improvement-loop.md`](eval/2026-12-22-improvement-loop.md) | The improvement loop: goal, measures, targets, budget, the fixed round, and the ledger of every change tried |
 | [`design/citescout-architecture.png`](design/citescout-architecture.png) | Overall picture (source: `design/citescout-architecture.dot`). Its interface, data and evaluation boxes are current; its engine box shows the first engine. The engine used by default today is the slot engine (design record below) |
 
 ## 2. Design records
@@ -45,6 +46,7 @@ document under `docs/` appears in this index.
 | 2026-12-20 | [`superpowers/specs/2026-12-20-one-click-cite-design.md`](superpowers/specs/2026-12-20-one-click-cite-design.md) | Built (`citescout cite`). Changed since: kept work survives a complete run, the spend stop and the journal moved to `citescout/runs.py` |
 | 2026-12-20 | [`superpowers/specs/2026-12-20-paper-memory-design.md`](superpowers/specs/2026-12-20-paper-memory-design.md) | Built. Changed since: the prefix is frozen per session and bibliography changes follow as a delta |
 | 2026-12-20 | [`superpowers/specs/2026-12-20-paper-session-design.md`](superpowers/specs/2026-12-20-paper-session-design.md) | Built. Changed since: saves merge under a lock, old files are upgraded, unreadable ones set aside |
+| 2026-12-22 | [`superpowers/specs/2026-12-22-citation-purpose-design.md`](superpowers/specs/2026-12-22-citation-purpose-design.md) | Approved. What a citation is for: no citation for the paper's own content; a work cited again only where the sentence takes something from it. Sentence analysis and writing built; the judge's part not yet |
 
 ## 3. History
 
@@ -111,8 +113,14 @@ from. All were carried out.
 |---|---|
 | No citation is written into the abstract, the conclusion, the acknowledgments, a caption, a table, a drawing or pseudo-code; footnotes are cited | `tests/test_scan.py`, `tests/test_latex_dead.py`, `tests/test_scan_abstract.py` |
 | One-click citing writes only papers the judge rated "supports", at most what the spot asks for (ceiling 7 per spot, 15 per sentence); a claim only when the judge's quote states it; an unconfirmed web page is never written | `tests/test_auto.py`, `tests/test_apply.py` |
+| The paper's own content gets no citation (the analysis prompt says so); a work already cited is cited again only where the sentence takes something from it | `tests/test_slots.py`, `tests/test_apply.py` |
 | Writing is all or nothing, with a backup, and can be undone | `tests/test_apply.py` |
 | A reference is shown only after it was found in an outside record; the model never writes bibliographic fields | `tests/test_evidence_invariant.py`, `tests/test_gate.py` |
+| Each slot has a reason, which fixes where its citation goes, the kind of work and how many (`REASON_SHAPE`); the judge's question follows the reason | `tests/test_slots.py`, `tests/test_open_slots.py`, `tests/test_local_pipeline.py` |
+| A body of earlier work alternates high-impact and recent work; a category keeps its classics and one recent work; a category's member names the category | `tests/test_auto.py` |
+| A "prior works" phrase cites the named works it stands for first; a work may follow itself (no spacing window); two versions of one work share one key | `tests/test_apply.py` |
+| The score counts "author" only at the authors' bracket | `tests/test_cite_score.py` |
+| No prompt quotes a paper the whole-paper test runs on (five words in a row) | `tests/test_prompts_quote_no_test_paper.py` (skipped without the test papers) |
 | What the search agent is told about its tools does not change by accident | `tests/agent/test_tool_table.py` (against a saved snapshot) |
 | A result made while our own search, a model call or a tool was failing is never kept as an answer | `tests/test_scan_slots.py`, `tests/agent/test_tools.py`, `tests/test_slot_memory.py` |
 | Two processes on one paper never overwrite each other's decisions or kept work; a file that cannot be read is never replaced | `tests/test_session.py`, `tests/test_scan_slots.py` |

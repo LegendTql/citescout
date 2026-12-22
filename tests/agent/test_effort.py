@@ -245,3 +245,12 @@ async def test_rejected_answer_alone_is_not_a_stale_turn(idx):  # noqa: F811
     )
     # stale: 0, (rejected: unchanged) x2, 1 -> never reaches 3
     assert out.use.stopped == "give_up" and out.use.rejections == 2
+
+
+def test_a_term_no_earlier_paper_cites_gets_a_short_look():
+    term = _s("term")
+    assert pick_effort(term, _res(term), SENT, cited=False) == "low"
+    assert pick_effort(term, _res(term), SENT, cited=True) == "high"
+    assert pick_effort(term, _res(term), SENT) == "high"  # not known
+    name = _s("name")
+    assert pick_effort(name, _res(name), SENT, cited=False) == "high"

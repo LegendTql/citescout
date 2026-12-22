@@ -1180,10 +1180,25 @@ def cite_score(
     dry_run: Annotated[
         bool, typer.Option("--dry-run", help="Score result-dry-run.json.")
     ] = False,
+    json_out: Annotated[
+        Path | None,
+        typer.Option(
+            "--json",
+            help="Also write the whole score, with the verdict for every citation, "
+            "to this file.",
+        ),
+    ] = None,
     config: Annotated[Path | None, typer.Option("--config")] = None,
 ) -> None:
     """Judge what `citescout cite` wrote against the authors' citations."""
-    from citescout.evaluation.whole_paper import KINDS, load_gold, score_written
+    from citescout.evaluation.whole_paper import (
+        COLUMNS,
+        LABELS,
+        OWN_CONTENT,
+        load_gold,
+        read_project,
+        score_written,
+    )
     from citescout.index.search import open_readonly
 
     settings = load_settings(config)
@@ -1191,20 +1206,40 @@ def cite_score(
     gold = load_gold(out)
     name = "result-dry-run.json" if dry_run else "result.json"
     result = json.loads((out / ".citescout" / name).read_text())
-    s = score_written(gold, result, db)
-    cols = [*KINDS, "extra", "unknown"]
+    # the written copy: where each bracket stands, and the written .bib entries
+    s = score_written(gold, result, db, None if dry_run else read_project(out))
     typer.echo(f"Citations written: {s['inserted']}   cost: {s['cost']}")
-    typer.echo("| group | " + " | ".join(c.replace("_", " ") for c in cols) + " |")
-    typer.echo("|---|" + "---|" * len(cols))
+    typer.echo("| group | " + " | ".join(LABELS[c] for c in COLUMNS) + " |")
+    typer.echo("|---|" + "---|" * len(COLUMNS))
     for g, row in sorted(s["groups"].items()):
-        typer.echo(f"| {g} | " + " | ".join(str(row[c]) for c in cols) + " |")
-    typer.echo("| **all** | " + " | ".join(str(s["total"][c]) for c in cols) + " |")
+        typer.echo(f"| {g} | " + " | ".join(str(row[c]) for c in COLUMNS) + " |")
+    typer.echo("| **all** | " + " | ".join(str(s["total"][c]) for c in COLUMNS) + " |")
+    sp = s["extra_split"]
+    own = ", ".join(f"{k.replace('_', ' ')} {sp[k]}" for k in OWN_CONTENT)
+    typer.echo(
+        f"Extra ({s['total']['extra']}): one of the authors' works cited elsewhere "
+        f"in the paper {sp['authors_work']}; at sentences of the paper's own content "
+        f"{sp['own_content']} ({own})"
+        + (
+            f"; the rule calls {s['authors_sentences_called_own_content']} of the "
+            "authors' cited sentences own content"
+            if s["authors_sentences_called_own_content"] is not None
+            else ""
+        )
+    )
+    if s["sites_with_brackets"] == 0 and s["sites"]:
+        typer.echo(
+            "The ground truth records no bracket positions (written before "
+            "2026-12-22): every place in a sentence counts as the authors'. "
+            "Prepare the test folder again to score places."
+        )
     typer.echo(
         f"Authors' sentences with a citation written: {s['sites_with_an_insert']} of "
         f"{s['sites']} ({s['sites_not_prose']} of them in captions, tables or "
         "pseudo-code, where CiteScout does not cite)\n"
-        f"Authors' works written at their sentence: {s['works_written_at_their_sentence']} of "
-        f"{s['works']} ({s['works_in_index']} in the index"
+        "Authors' works written at their sentence: "
+        f"{s['works_written_at_their_sentence']} of {s['works']}, at their bracket "
+        f"{s['works_written_at_their_bracket']} ({s['works_in_index']} in the index"
         + (
             f", {s['works_reachable']} of them published before {s['before']}"
             if s["before"]
@@ -1216,10 +1251,13 @@ def cite_score(
     pg = s.get("pages") or {}
     if sum(pg.values()):
         typer.echo(
-            f"Web pages written: {sum(pg.values())}: the authors' address "
-            f"{pg['same_page']}, another address of the site they cite there "
-            f"{pg['same_site']}, a different site {pg['other_site']}, at a sentence "
-            f"where they cite no page {pg['no_page_cited_there']}"
+            f"Web pages written: {sum(pg.values())}: the authors' page "
+            f"{pg['same_page']}, another page where they cite one "
+            f"{pg['other_page']}, at a sentence where they cite no page "
+            f"{pg['no_page_cited_there']}"
         )
     for e in s["examples"]:
         typer.echo("  " + e)
+    if json_out is not None:
+        json_out.write_text(json.dumps(s, indent=1, ensure_ascii=False))
+        typer.echo(f"Score with every citation's verdict: {json_out}")

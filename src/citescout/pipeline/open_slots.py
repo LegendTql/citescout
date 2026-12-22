@@ -27,7 +27,29 @@ _KIND: dict[str, ClaimKind] = {
     "fact": "fact",
     "described_work": "method",
 }
+# the judge's question for each reason: a member of a category must describe that
+# technique ("method"), a body of earlier work takes any work on it ("topic"), a
+# claim needs a paper that states it ("method": not merely the same area)
+_REASON_KIND: dict[str, ClaimKind] = {
+    "category": "method",
+    "prior_work": "topic",
+    "claim": "method",
+    "fact": "fact",
+    "study": "method",
+}
+
+
+def claim_kind(slot: CiteSlot) -> tuple[ClaimKind, bool]:
+    """The judging kind of an open spot, and whether its reason fixes it."""
+    if slot.reason in _REASON_KIND:
+        return _REASON_KIND[slot.reason], True
+    return _KIND.get(slot.attaches_to, "method"), False
+
+
 UNCONFIRMED_NOTE = "property not confirmed from the abstract"
+# a "prior works" phrase keeps more judged candidates: up to 5 are written, and the
+# other works confirmed for it are listed in the report
+PRIOR_WORK_KEEP = 15
 FULLTEXT_NOTE = "confirmed in the full text"
 FACT_NUMBER_NOTE = "the number the sentence states is not in the quoted evidence"
 
@@ -180,10 +202,14 @@ async def find_open(
     exclude_keys=frozenset(),
 ) -> SlotResult:
     keep = max(settings.slots.open_k, slot.need_max)
+    if slot.reason == "prior_work":
+        keep = max(keep, PRIOR_WORK_KEEP)  # what is not written is listed
+    kind, fixed = claim_kind(slot)
     claim = Claim(
         id=slot.id,
         text=open_query_text(slot, sentence, settings.slots.open_query),
-        kind=_KIND.get(slot.attaches_to, "method"),
+        kind=kind,
+        fixed_kind=fixed,
     )
     res = await find_for_claim_local(
         claim,

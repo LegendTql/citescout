@@ -534,6 +534,19 @@ async def test_pages_and_unverified_paper_is_needs_non_paper_source(idx, page_ag
     assert out.status == "needs_non_paper_source" and out.candidates == [old]
 
 
+async def test_a_weak_found_result_keeps_its_papers_when_the_agent_finds_pages(
+    idx, page_agent
+):
+    # escalated only because its papers are old: the agent's pages join them, the
+    # confirmed papers stay and the result stays "found"
+    prior = _class_found([2011, 2014])
+    page_agent([page()])  # pages and no paper
+    out = await run(idx, prior)
+    assert out.status == "found"
+    assert out.candidates == prior.candidates
+    assert [p.url for p in out.pages] == ["http://zorp.example/"]
+
+
 async def test_page_already_in_the_result_is_not_duplicated(idx, page_agent):
     page_agent([page("http://Zorp.example"), page("http://other.example/")])
     prior = first(cslot(), pages=[page("http://zorp.example/", times=9)])
@@ -653,3 +666,98 @@ async def test_what_ran_degraded_in_the_agent_reaches_the_spots_result(
     out = await fill(idx, cslot())
     assert out.degraded == ["web:openalex", "dblp", "defect:read"]  # united, in order
     assert not is_final(out)
+
+
+# --- where the agent cannot help: a term no earlier paper cites anything for ---------
+
+
+class Ctx:
+    """A citation-context index answering `works_cited_for` with fixed rows."""
+
+    def __init__(self, rows=(), exc=None):
+        self.rows, self.exc, self.asked = list(rows), exc, []
+
+    def works_cited_for(
+        self, name, *, before=None, exclude=frozenset(), exclude_keys=frozenset()
+    ):
+        self.asked.append(name)
+        if self.exc is not None:
+            raise self.exc
+        return self.rows
+
+
+def cited_row(fallback=False):
+    from citescout.pipeline.things import CitedFor
+
+    return CitedFor("p:1", "Some paper", None, False, 3, fallback=fallback)
+
+
+async def run_ctx(idx, res, ctx, sentence=SENT, settings=None):
+    deps = make_deps(idx, quoting_judge(), ctxindex=ctx)
+    return await esc.escalate(
+        res, sentence, deps, settings or Settings(), None, guard(), _CiteKeys()
+    )
+
+
+BIN = "Binary entropy captures the per-element bit uncertainty."
+
+
+async def test_a_plain_term_no_paper_cites_is_not_sent_to_the_agent(idx, agent):
+    # run 2: "binary entropy", "rolling hashes", "the primal-dual schema" ... 6 runs,
+    # about 110k tokens, nothing right written (a Wikipedia page and a 3-page
+    # abstract were written wrongly)
+    a = agent(["p:1"])
+    ctx = Ctx([cited_row(fallback=True)])  # a longer name's row only: not cited
+    prior = first(cslot("binary entropy", "term"), "check_needed")
+    out = await run_ctx(idx, prior, ctx, sentence=BIN)
+    assert a.calls == [] and ctx.asked == ["binary entropy"]
+    assert out.status == "check_needed" and out.route == ["lookup"]
+    assert out.agent is None and out.candidates == prior.candidates
+    assert out.notes[-1] == esc.UNCITED_TERM_NOTE.format(thing="binary entropy")
+    # also with a fixed effort: there is no reference to look for
+    s = Settings()
+    s.slots.agent_effort = "high"
+    await run_ctx(idx, prior, ctx, sentence=BIN, settings=s)
+    assert a.calls == []
+
+
+async def test_a_named_term_no_paper_cites_gets_one_short_look(idx, agent):
+    a = agent([])
+    term = cslot("Johnson-Lindenstrauss", "term")
+    await run_ctx(idx, first(term, "check_needed"), Ctx())
+    assert a.calls[0][2]["effort"] == "low"  # not "high": no candidate, no page
+    s = Settings()
+    s.slots.agent_effort = "medium"  # a fixed effort is the user's choice
+    a = agent([])
+    await run_ctx(idx, first(term, "check_needed"), Ctx(), settings=s)
+    assert a.calls[0][2]["effort"] == "medium"
+
+
+async def test_a_cited_term_and_every_name_run_the_agent_as_before(idx, agent):
+    a = agent([])
+    await run_ctx(idx, first(cslot("binary entropy", "term")), Ctx([cited_row()]), BIN)
+    assert a.calls[0][2]["effort"] == "high"
+    # a name with no citing paper: the agent settles variants ("FM-Delta vanilla",
+    # "Raw Tensor HNSW" in run 2), so it runs, and the index is not even asked
+    a, ctx = agent([]), Ctx()
+    await run_ctx(idx, first(cslot("Zorp vanilla")), ctx)
+    assert a.calls[0][2]["effort"] == "high" and ctx.asked == []
+
+
+async def test_without_a_context_index_nothing_is_decided_from_it(idx, agent):
+    from citescout.pipeline.things import EmptyContextIndex
+
+    for ctx in (None, EmptyContextIndex(), Ctx(exc=RuntimeError("db gone"))):
+        a = agent([])
+        await run_ctx(idx, first(cslot("binary entropy", "term")), ctx, sentence=BIN)
+        assert a.calls and a.calls[0][2]["effort"] == "high", ctx
+
+
+def test_agent_plan_table():
+    plain, named = cslot("rolling hashes", "term"), cslot("ILP", "term")
+    assert esc.agent_plan(plain, SENT, False) == "skip"
+    assert esc.agent_plan(named, SENT, False) == "short"
+    assert esc.agent_plan(plain, SENT, True) is None
+    assert esc.agent_plan(plain, SENT, None) is None  # nothing known: run as chosen
+    for att in ("name", "class", "claim", "authors"):
+        assert esc.agent_plan(cslot("rolling hashes", att), SENT, False) is None

@@ -240,3 +240,69 @@ def test_a_claim_is_written_only_when_the_quote_says_what_the_claim_says():
     assert quote_states_claim("block deduplication saves space", one)
     one.property = ""
     assert quote_states_claim("anything", one)
+
+
+def _dated(key, year, evidence="", title=None):
+    c = cand(key)
+    c.rec.paper = c.rec.paper.model_copy(
+        update={"year": year, "title": title or f"T {key}"}
+    )
+    c.rec.evidence = evidence
+    return c
+
+
+def test_a_body_of_earlier_work_alternates_high_impact_and_recent_work():
+    # the ranking put top venues and much-cited work first; the spot shows both
+    # kinds: old, new, old, new, ...
+    s = slot("class", "examples")
+    s.reason, s.property = "prior_work", ""
+    cands = [
+        _dated("a2012", 2012),
+        _dated("b2014", 2014),
+        _dated("c2015", 2015),
+        _dated("d2024", 2024),
+        _dated("e2025", 2025),
+    ]
+    keys, why = auto_pick(res(cands=cands, slot=s))
+    assert why == "likely"
+    assert keys == ["a2012", "d2024", "b2014", "e2025", "c2015"]
+
+
+def test_a_category_keeps_its_classics_and_one_recent_work():
+    s = slot("class", "examples")
+    s.reason = "category"
+    s.anchor_text = "entropy coding"
+    ev = "an entropy coding method"
+    old = [_dated(f"k{y}", y, ev) for y in (1952, 1987, 1994, 2001, 2005)]
+    new = _dated("k2024", 2024, ev)
+    keys, _ = auto_pick(res(cands=[*old, new], slot=s))
+    assert keys == ["k1952", "k1987", "k1994", "k2001", "k2024"]
+
+
+def test_a_category_member_must_name_the_category():
+    # a neighbouring subject the judge let through is not written as a member
+    s = slot("class", "examples")
+    s.reason = "category"
+    s.anchor_text = "dictionary-based"
+    near = _dated("dedup", 2020, "we find duplicate chunks across backups")
+    member = _dated(
+        "lz77", 1977, "", title="A universal algorithm for dictionary-based compression"
+    )
+    assert auto_pick(res(cands=[near, member], slot=s)) == (["lz77"], "likely")
+
+
+def test_a_quote_that_shares_only_the_papers_subject_states_nothing(monkeypatch):
+    from citescout.pipeline import paper_memory as pm
+    from citescout.pipeline.auto import quote_states_claim
+
+    mem = pm.PaperMemory(title="Lossless Storage for Large Language Models")
+    monkeypatch.setattr(pm, "current_memory", lambda: mem)
+    claim = slot("claim", "support", "support")
+    claim.property = "large language models have become foundational infrastructure"
+    assert not quote_states_claim("we store large language models compactly", claim)
+    assert quote_states_claim(
+        "language models have become foundational infrastructure for AI", claim
+    )
+    bare = slot("claim", "support", "support")
+    bare.property = "storage of large language models"  # nothing beyond the subject
+    assert not quote_states_claim("lossless storage of language models", bare)

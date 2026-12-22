@@ -751,14 +751,18 @@ def test_the_bracket_goes_on_the_works_own_name(tmp_path):
     assert ap.name_span("Later, Quake re-partitions.", "Quake") == (7, 12)
 
 
-def test_a_term_is_cited_once_and_no_reference_is_repeated_right_away(tmp_path):
+def test_a_term_or_category_is_cited_once_and_a_work_may_follow_itself(tmp_path):
+    # a technique or a category gets its works where it first stands; a work that
+    # the next sentences take something from again is cited there again (the
+    # authors repeat a work back to back; no spacing window)
     sents = [
         "Delta compression stores differences.",
-        "A filler about codecs.",
+        "Entropy coders shrink symbols.",
         "Another filler about hubs.",
         "A third filler about sketches.",
         "We apply delta compression per tensor.",
         "Hubs grow fast.",
+        "Entropy coders are old.",
     ]
     files = project(tmp_path, intro=" ".join(sents) + "\n")
 
@@ -767,16 +771,22 @@ def test_a_term_is_cited_once_and_no_reference_is_repeated_right_away(tmp_path):
         r.slot.attaches_to, r.slot.thing = "term", "delta compression"
         return r
 
+    def category(sentence, anchor, key):
+        r = _open(sentence, anchor, [key])
+        r.slot.reason = "category"
+        return r
+
     rep = ScanReport(items=[
         _item(sents[0], [term(sents[0], "Delta compression", "d1")]),
-        _item(sents[1], [_open(sents[1], "codecs", ["c1"])]),
+        _item(sents[1], [category(sents[1], "Entropy coders", "c1")]),
         _item(sents[2], [_open(sents[2], "hubs", ["h1"])]),
         _item(sents[3], [_open(sents[3], "sketches", ["s1"])]),
         _item(sents[4], [term(sents[4], "delta compression", "d2")]),  # the term again
         _item(sents[5], [_open(sents[5], "Hubs", ["s1"])]),  # s1 again, two sentences on
+        _item(sents[6], [category(sents[6], "Entropy coders", "c2")]),  # the category again
     ])  # fmt: skip
     plan = ap.plan_citations(rep, tmp_path, files, MAIN + " ".join(sents))
-    assert [i.key for i in plan.inserted] == ["d1", "c1", "h1", "s1"]
+    assert [i.key for i in plan.inserted] == ["d1", "c1", "h1", "s1", "s1"]
     assert any(
         n.startswith("2 chosen citations were not written a second time")
         for n in plan.notes
@@ -820,6 +830,82 @@ def test_a_named_system_is_cited_again_in_a_new_section_and_where_it_is_defined(
     assert plan.texts["refs.bib"].count("@inproceedings{zipnn,") == 1
     # without the sentence list nothing is repeated
     assert len(ap.plan_citations(rep, tmp_path, files, MAIN + intro).inserted) == 1
+
+
+def test_a_mention_that_takes_nothing_is_cited_only_where_the_work_is_first_cited(
+    tmp_path,
+):
+    # a citation says the sentence comes from the work: "Ours beats ZipLLM" is the
+    # paper's own result, so ZipLLM (cited before) is not cited there; FM-Delta, met
+    # there first, is; "ZipLLM pairs whole models" takes something from ZipLLM again
+    sents = [
+        "ZipLLM stores each tensor once.",
+        "A filler about codecs.",
+        "Another filler about hubs.",
+        "A third filler about sketches.",
+        "Ours beats ZipLLM and FM-Delta by 20 points.",
+        "ZipLLM pairs whole models.",
+    ]
+    files = project(tmp_path, intro=" ".join(sents) + "\n")
+    zip_ = cand("zipllm", "ZipLLM: Efficient LLM Storage")
+    fm = cand("fmdelta", "FM-Delta: Lossless Compression")
+
+    def name(sentence, anchor, c, attributes=True):
+        r = res(sentence, anchor, [c.rec.cite_key], "certain", cands=[c])
+        r.slot.thing, r.slot.attributes = anchor, attributes
+        return r
+
+    rep = ScanReport(items=[
+        _item(sents[0], [name(sents[0], "ZipLLM", zip_)]),
+        _item(sents[1], [_open(sents[1], "codecs", ["c1"])]),
+        _item(sents[2], [_open(sents[2], "hubs", ["h1"])]),
+        _item(sents[3], [_open(sents[3], "sketches", ["k1"])]),
+        _item(sents[4], [
+            name(sents[4], "ZipLLM", zip_, attributes=False),
+            name(sents[4], "FM-Delta", fm, attributes=False),
+        ]),
+        _item(sents[5], [name(sents[5], "ZipLLM", zip_)]),
+    ])  # fmt: skip
+    plan = ap.plan_citations(rep, tmp_path, files, MAIN + " ".join(sents))
+    assert [(i.sentence, i.key) for i in plan.inserted] == [
+        (sents[0], "zipllm"),
+        (sents[1], "c1"),
+        (sents[2], "h1"),
+        (sents[3], "k1"),
+        (sents[4], "fmdelta"),
+        (sents[5], "zipllm"),
+    ]
+    assert any(
+        n.startswith("1 mentions of a work cited earlier were not cited again")
+        for n in plan.notes
+    )
+
+
+def test_the_page_written_is_the_page_the_rule_chose(tmp_path):
+    # every page of a spot carries the thing's key: the best ranked one was chosen,
+    # and it is the one written (not the last, an unconfirmed blog post)
+    files = project(tmp_path)
+
+    def page(url, title, verified=True):
+        return PageSuggestion(
+            title=title, url=url, raw_reference="", times_cited=1, verified=verified,
+            bibtex=f"@misc{{gitlfspage,\n  title = {{{title}}},\n  howpublished = {{\\url{{{url}}}}}\n}}",
+        )  # fmt: skip
+
+    pages = [
+        page("https://github.com/git-lfs/git-lfs", "Git LFS"),
+        page("https://example.org/blog/chunks", "A blog post", verified=False),
+    ]
+    rep = ScanReport(
+        items=[
+            _item(S2, [res(S2, "Git LFS", ["gitlfspage"], "tool page", pages=pages)])
+        ]
+    )
+    plan = ap.plan_citations(rep, tmp_path, files, MAIN + INTRO)
+    [one] = plan.inserted
+    assert (one.title, one.url) == ("Git LFS", "https://github.com/git-lfs/git-lfs")
+    assert "github.com/git-lfs/git-lfs" in plan.texts["refs.bib"]
+    assert "example.org" not in plan.texts["refs.bib"]
 
 
 def test_numbers_and_own_artefacts_are_listed_for_the_author(tmp_path):
@@ -868,3 +954,82 @@ def test_the_last_check_reads_the_planned_files(tmp_path):
     assert any("cited but without a .bib entry: a" in n for n in notes)
     assert any("`zstd`: it holds a placeholder" in n for n in notes)
     assert any("`zstd`: an address in its title" in n for n in notes)
+
+
+def test_a_preprint_and_its_published_version_are_one_work(tmp_path):
+    # two spots chose two records of one work (the arXiv preprint and the paper at
+    # its venue): the second is cited by the key the first got
+    s1 = "Deduplication finds repeated chunks."
+    s2 = "Chunking is content-defined."
+    files = project(tmp_path, intro=f"{s1} {s2}\n")
+    pre = cand("smith2020arxiv", "Fast Content-Defined Chunking for Backup Storage")
+    pub = cand(
+        "smith2020fast", "Fast Content-Defined Chunking for Backup Storage Systems"
+    )
+    pre.rec.paper = pre.rec.paper.model_copy(
+        update={"authors": ["Ann Smith", "Bo Li"], "arxiv_id": "2001.01234"}
+    )
+    pub.rec.paper = pub.rec.paper.model_copy(
+        update={"authors": ["Ann Smith", "Bo Li"], "venue": "FAST", "year": 2021}
+    )
+    rep = ScanReport(
+        items=[
+            _item(s1, [res(s1, "Deduplication", ["smith2020arxiv"], cands=[pre])]),
+            _item(s2, [res(s2, "Chunking", ["smith2020fast"], cands=[pub])]),
+        ]
+    )
+    plan = ap.plan_citations(rep, tmp_path, files, MAIN + s1 + " " + s2)
+    assert [i.key for i in plan.inserted] == ["smith2020arxiv", "smith2020arxiv"]
+    assert "smith2020fast" not in plan.texts["refs.bib"]
+
+
+def test_a_prior_work_phrase_cites_the_named_works_it_stands_for_first(tmp_path):
+    # "Pegasus and Hermes tier rows ... Prior work on tiering ...": the phrase gets
+    # the keys the two names got, then the works found for it, within its count
+    s1 = "Pegasus and Hermes tier rows by access frequency."
+    s2 = "Prior work on tiering keeps hot rows in memory."
+    files = project(tmp_path, intro=f"{s1} {s2}\n")
+
+    def name(anchor, key):
+        r = res(s1, anchor, [key], "certain", cands=[cand(key, f"{anchor}: a store")])
+        r.slot.thing = anchor
+        return r
+
+    work = _open(s2, "Prior work on tiering", ["t1", "t2", "t3", "t4"])
+    work.slot.reason, work.slot.refers_to = "prior_work", ["pegasus", "Hermes"]
+    work.slot.form = "examples"
+    rep = ScanReport(
+        items=[
+            _item(s1, [name("Pegasus", "peg"), name("Hermes", "her")]),
+            _item(s2, [work]),
+        ]
+    )
+    plan = ap.plan_citations(rep, tmp_path, files, MAIN + s1 + " " + s2)
+    at_phrase = [i.key for i in plan.inserted if i.sentence == s2]
+    assert at_phrase == ["peg", "her", "t1", "t2", "t3"]  # 5: what a body of work takes
+    first = next(i for i in plan.inserted if i.sentence == s2)
+    assert not first.new_entry and "stands for Pegasus" in first.why
+    assert plan.texts["refs.bib"].count("@inproceedings{peg,") == 1
+
+
+def test_a_prior_work_phrase_lists_the_confirmed_works_it_did_not_write(tmp_path):
+    s = "Prior work on tiering keeps hot rows in memory."
+    files = project(tmp_path, intro=s + "\n")
+    keys = [f"t{i}" for i in range(8)]
+    work = _open(s, "Prior work on tiering", keys[:5])
+    work.candidates = [cand(k, f"Tiering study {k}") for k in keys]
+    work.candidates[7].rec.verdict = "partial"  # not confirmed: not listed
+    work.slot.reason, work.slot.form = "prior_work", "examples"
+    work.slot.property = ""
+    plan = ap.plan_citations(
+        ScanReport(items=[_item(s, [work])]), tmp_path, files, MAIN + s
+    )
+    assert [i.key for i in plan.inserted] == keys[:5]
+    [more] = plan.more
+    assert more.suggestions == [
+        "t5: Tiering study t5 (2020)",
+        "t6: Tiering study t6 (2020)",
+    ]
+    text = ap.report_md(plan, [], [], None, dry_run=True)
+    assert '## More works for "prior works" phrases' in text
+    assert "t6: Tiering study t6 (2020)" in text

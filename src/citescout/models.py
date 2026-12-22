@@ -73,6 +73,9 @@ class Claim(BaseModel):
     id: str
     text: str
     kind: ClaimKind
+    # the kind is what the spot's reason asks (a category member, a body of work,
+    # a finding), not the claim analysis's guess: the judge's question keeps it
+    fixed_kind: bool = False
 
 
 class ClaimAnalysis(BaseModel):

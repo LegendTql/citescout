@@ -22,13 +22,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from citescout.evaluation.latex import bib_resources, parse_bib
+from citescout.models import Paper
 from citescout.pipeline.auto import (
     MAX_LIKELY,
     MAX_PER_SENTENCE,
     candidate_key,
     page_key,
+    quote_fits,
     sentence_picks,
 )
+from citescout.pipeline.bibtex import versions_of_one_work
 from citescout.place import (
     DocIndex,
     apply_edits,
@@ -93,6 +96,8 @@ class CitePlan:
     # what only the author can give: the source of a number or reported fact, the
     # reference of the paper's own or unnamed artefacts
     supply: list[Skipped] = field(default_factory=list)
+    # a "prior works" phrase: the other works confirmed for it, beyond those written
+    more: list[Skipped] = field(default_factory=list)
 
     @property
     def empty(self) -> bool:
@@ -159,7 +164,6 @@ def _fold(text: str) -> str:
 
 # a sentence the paper could be cited in again: (file, line, sentence, top section)
 Mention = tuple[str, int, str, str]
-CLOSE_REPEAT = 2  # a key is not written again within this many cited sentences
 _ENUM_CUE = re.compile(
     r"\b(?:including|such as|namely|ranging from|e\.g\.|i\.e\.)|:", re.IGNORECASE
 )
@@ -188,6 +192,43 @@ def umbrella_spots(sentence: str, chosen: list[SlotResult]) -> list[SlotResult]:
         if _ENUM_CUE.search(sentence[r.slot.span[1] : later[0].slot.span[0]]):
             return [r]
     return []
+
+
+MORE_WORKS = 10  # other works listed for a "prior works" phrase, at most
+MORE_NOTE = "more works on what the phrase stands for, confirmed but not written"
+
+
+def more_works(res: SlotResult, written: set[str]) -> list[str]:
+    """The works confirmed for a "prior works" phrase that were not written (the
+    spot writes up to its count; the author may add these): "key: title (year)"."""
+    out = []
+    for c in res.candidates:
+        key = candidate_key(c)
+        if (
+            key not in written
+            and c.rec.verdict == "supports"
+            and c.property_confirmed is not False
+            and quote_fits(c, res.slot)
+        ):
+            year = f" ({c.rec.paper.year})" if c.rec.paper.year else ""
+            out.append(f"{key}: {c.rec.paper.title}{year}")
+    return list(dict.fromkeys(out))[:MORE_WORKS]
+
+
+def _stands_for(
+    res: SlotResult, named: dict[str, Inserted], keys: list[str]
+) -> dict[str, Inserted]:
+    """The named works a "prior works" phrase stands for (`refers_to`) that were
+    cited before it, by key: they are cited at the phrase with the key they got."""
+    if res.slot.reason != "prior_work" or not res.slot.refers_to:
+        return {}
+    by_name = {_fold(n): one for n, one in named.items()}
+    out: dict[str, Inserted] = {}
+    for n in res.slot.refers_to:
+        one = named.get(n) or by_name.get(_fold(n))
+        if one is not None and one.key not in keys:
+            out.setdefault(one.key, one)
+    return out
 
 
 def work_name(title: str) -> str:
@@ -287,6 +328,7 @@ def plan_citations(
     entries: dict[str, str] = {}
     key_of: dict[str, str] = {}  # cite key -> the work it stands for in this run
     first_key: dict[str, str] = {}  # work -> the key it was first cited by
+    chosen_papers: list[tuple[str, Paper]] = []  # (work, paper) of each work chosen
     new_key: dict[str, bool] = {}  # key -> it needs a new .bib entry
     # keys of the user's own .bib files, lowercase (BibTeX keys ignore case): a NEW
     # entry under such a key would be dropped as a duplicate and the citation would
@@ -307,12 +349,14 @@ def plan_citations(
     unplaced: list[Skipped] = []
     trimmed: list[Skipped] = []
     supply: list[Skipped] = []
+    more: list[Skipped] = []
     term_key: dict[str, str] = {}  # a general term -> the one key it is cited by
     last_at: dict[str, tuple[str, int]] = {}  # key -> (file, number of the sentence)
     named: dict[str, Inserted] = {}  # a named system -> how it was first cited
     top_of = {(f, ln): top for f, ln, _, top in mentions or []}
     cited_in: set[tuple[str, str]] = set()  # (name, top section) cited by the scan
     repeats = 0
+    mentions_left = 0  # mentions of a cited work that take nothing from it
     for item_no, item in enumerate(report.items):
         # at most MAX_PER_SENTENCE citations in one sentence, counting its own
         keep: dict[int, list[str]] = {}
@@ -397,10 +441,11 @@ def plan_citations(
                     )
                 )
                 continue
-            # one concept, one source: a general term is cited once in the paper
+            # one concept, one source: a general term or a category is cited once
+            # in the paper ("entropy coding" gets its works where it first stands)
             term = (
                 _fold(res.slot.thing or anchor)
-                if res.slot.attaches_to == "term"
+                if res.slot.attaches_to == "term" or res.slot.reason == "category"
                 else ""
             )
             if term and term in term_key:
@@ -436,10 +481,23 @@ def plan_citations(
             span, approx = got
             at = spot_point(idx.text, span, item.sentence, tuple(res.slot.span))
             by_key = {candidate_key(c): c for c in res.candidates}
-            pages = {page_key(p): p for p in res.pages}
+            # the pages of one spot share one key (the thing's name): the first one,
+            # best ranked, is the page the rule chose (`auto_pick`), not the last
+            pages: dict[str | None, PageSuggestion] = {}
+            for p in res.pages:
+                pages.setdefault(page_key(p), p)
             done = seen_in_sentence.setdefault((item.file, span.start, span.end), set())
             thing = (res.slot.thing or "").strip()
-            for key in keep.get(id(res), res.auto_keys):
+            keys = list(keep.get(id(res), res.auto_keys))
+            # a "prior works" phrase stands for named works the paragraph cites: they
+            # come first, with the keys they got, then the works found for it
+            stands_for = _stands_for(res, named, keys)
+            if stands_for:
+                room = max(
+                    len(keys), min(res.slot.need_max, len(keys) + len(stands_for))
+                )
+                keys = [*stands_for, *keys][:room]
+            for key in keys:
                 c = by_key.get(key)
                 page = pages.get(key)
                 # the bracket goes on the work's own name when that name stands in
@@ -457,6 +515,21 @@ def plan_citations(
                 # one work, one key: the same paper found as two index records, or
                 # the same site under two names, is cited by the key it got first
                 ident = work_id(c, page)
+                if c is not None:
+                    # a preprint and its published version, or a conference paper
+                    # and its journal version, are one work: the first key stands
+                    same = next(
+                        (
+                            i
+                            for i, p in chosen_papers
+                            if i != ident and versions_of_one_work(p, c.rec.paper)
+                        ),
+                        None,
+                    )
+                    if same is not None:
+                        ident = same
+                    elif ident:
+                        chosen_papers.append((ident, c.rec.paper))
                 if ident:
                     key = first_key.setdefault(ident, key)
                 if key in done:
@@ -475,15 +548,11 @@ def plan_citations(
                 if is_new and key.lower() in own_keys:
                     taken_keys.add(key)
                     continue
-                # not again right after: the same reference in the next sentence or
-                # the one after it reads as padding
-                prev = last_at.get(key)
-                if (
-                    prev is not None
-                    and prev[0] == item.file
-                    and (0 < item_no - prev[1] <= CLOSE_REPEAT)
-                ):
-                    repeats += 1
+                # a mention that takes nothing from the work (the paper's own result
+                # about it, its own use of it) is cited only where the paper first
+                # cites that work: a citation says the sentence comes from there
+                if not res.slot.attributes and key in last_at:
+                    mentions_left += 1
                     continue
                 done.add(key)
                 last_at[key] = (item.file, item_no)
@@ -502,6 +571,10 @@ def plan_citations(
                     why = page.raw_reference if page.found_by else page.url
                     title, new, url = page.title, True, page.url
                     entries.setdefault(key, page.bibtex)
+                elif key in stands_for:  # a named work the phrase stands for
+                    first = stands_for[key]
+                    title, new, node, url = first.title, False, first.node, first.url
+                    why = f"the phrase stands for {first.anchor}, cited before"
                 else:  # the draft's own key (reuse_existing without a candidate)
                     title, why, new = "(already in your .bib)", "", False
                 one = Inserted(
@@ -515,6 +588,15 @@ def plan_citations(
                     name = thing or anchor.strip()
                     named.setdefault(name, one)
                     cited_in.add((name, top_of.get((item.file, item.line), "")))
+            if res.slot.reason == "prior_work":
+                extra = more_works(res, set(keys))
+                if extra:
+                    more.append(
+                        Skipped(
+                            item.file, item.line, item.sentence, anchor, res.status,
+                            extra, MORE_NOTE,
+                        )
+                    )  # fmt: skip
 
     # a named system is cited again where a reader meets it anew: at its first
     # mention in each further section, and where it is defined ("ZipNN: groups ...")
@@ -566,11 +648,16 @@ def plan_citations(
             f"{again} of the citations repeat a named system that was already cited: "
             "at its first mention in a further section, or where it is defined"
         )
+    if mentions_left:
+        notes.append(
+            f"{mentions_left} mentions of a work cited earlier were not cited again: "
+            "the sentence says something of the paper's own about it (a result, its "
+            "own use of it), nothing taken from that work"
+        )
     if repeats:
         notes.append(
             f"{repeats} chosen citations were not written a second time: a general "
-            "term is cited once in the paper, and no reference is repeated within "
-            f"{CLOSE_REPEAT} cited sentences"
+            "term or a category is cited once in the paper, where it first stands"
         )
 
     n_pages = len(
@@ -650,7 +737,7 @@ def plan_citations(
         root=root, texts=texts, originals=originals, bib_file=bib_file,
         bib_created=created and bib_file is not None, inserted=inserted,
         skipped=skipped, unplaced=unplaced, notes=notes, command=cmd,
-        trimmed=trimmed, supply=supply,
+        trimmed=trimmed, supply=supply, more=more,
     )  # fmt: skip
 
 
@@ -976,6 +1063,22 @@ def report_md(
             lines.append(f"  - Sentence: {_short(s.sentence)}")
             for t in s.suggestions:
                 lines.append(f"  - Left out: {_short(t, 140)}")
+    if plan.more:
+        lines += [
+            "",
+            '## More works for "prior works" phrases',
+            "",
+            (
+                "Confirmed by the judge for what the phrase stands for, beyond the "
+                "ones written: add the ones you want."
+            ),
+            "",
+        ]
+        for s in plan.more:
+            lines.append(f"- `{s.file}` **line {s.line}** · “{_short(s.anchor, 60)}”")
+            lines.append(f"  - Sentence: {_short(s.sentence)}")
+            for t in s.suggestions:
+                lines.append(f"  - {_short(t, 140)}")
     if plan.supply:
         lines += [
             "",
@@ -1042,6 +1145,7 @@ def result_json(
             "unplaced": [asdict(s) for s in plan.unplaced],
             "trimmed": [asdict(s) for s in plan.trimmed],
             "supply": [asdict(s) for s in plan.supply],
+            "more": [asdict(s) for s in plan.more],
             "notes": plan.notes,
         },
         indent=1,

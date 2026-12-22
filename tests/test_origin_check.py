@@ -5,6 +5,7 @@ from citescout.models import Paper, Recommendation, ScoreBreakdown
 from citescout.pipeline.auto import auto_pick
 from citescout.pipeline.content_check import MISMATCH_NOTE, MOVED_NOTE
 from citescout.pipeline.origin_check import (
+    ABSTRACT_CHARS,
     NOT_ORIGIN_NOTE,
     ORIGIN_SYSTEM,
     confirm_origin,
@@ -187,3 +188,39 @@ async def test_an_answer_kept_without_the_question_is_asked_when_it_is_reused():
     assert not unasked(none)
     assert await origin_on_reuse(none, SENT, again, True, True) is none
     assert again.calls == []
+
+
+# an abstract that names what it introduces only after its motivation (run 2: the
+# authors' ELF paper says "we design Elf" at character 1,100 of 1,835)
+_MOTIVATION = (
+    "Pre-trained models are stored and shared at a growing scale, and storing them "
+    "costs a lot of space. We study how compressible their parameters are. "
+)
+ELF_ABSTRACT = (
+    _MOTIVATION
+    * 8
+    + "Motivated by our findings, we design Elf, a lossy floating-point compression "
+    "method that eliminates the common exponent field of the parameters."
+)
+
+
+async def test_the_judge_sees_the_whole_abstract_where_the_name_comes_late():
+    assert ELF_ABSTRACT.index("we design Elf") > 900
+    paper = cand("su2024everything", "Everything about storage compressibility")
+    paper.rec.paper.abstract = ELF_ABSTRACT
+    start = result([paper], status="check_needed")
+    fake = llm(1)
+    res = await confirm_origin(start, SENT, fake)
+    user = fake.calls[0][1]
+    assert "we design Elf" in user and "eliminates the common exponent field" in user
+    assert res.candidates[0].origin is True
+
+
+async def test_a_pathological_abstract_is_cut_at_a_word_and_marked():
+    paper = cand("cover2006elements", "Elements of Information Theory")
+    paper.rec.paper.abstract = "Chapter on entropy. " * 400  # 8,000 characters
+    fake = llm(0)
+    await confirm_origin(result([paper]), SENT, fake)
+    shown = fake.calls[0][1].split("Abstract: ", 1)[1]
+    assert shown.endswith(" [...]") and len(shown) <= ABSTRACT_CHARS + len(" [...]")
+    assert shown[: -len(" [...]")].endswith(("Chapter", "on", "entropy."))
