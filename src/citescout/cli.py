@@ -686,8 +686,11 @@ def cite(
             if hasattr(llm, "replies"):
                 llm.replies = replies
         from citescout.llm import RecordedEmbedder
+        from citescout.pipeline.rerank import RecordedReranker
 
         deps.embedder = RecordedEmbedder(deps.embedder, replies)
+        if deps.reranker is not None:
+            deps.reranker = RecordedReranker(deps.reranker, replies)
     try:
         require_index(deps, settings)
     except NoIndexError as e:

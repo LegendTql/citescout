@@ -209,3 +209,33 @@ async def test_recorded_query_vectors_are_reused_by_a_replay(tmp_path):
     assert inner2.calls == 1 and mixed[1] == recorded[0]
     assert emb.model == "emb"  # the wrapped embedder's attributes stay visible
     play.close()
+
+
+async def test_recorded_reranker_scores_are_reused_by_a_replay(tmp_path):
+    from citescout.models import Paper
+    from citescout.pipeline.rerank import RecordedReranker
+
+    class Counting:
+        model = "rr"
+
+        def __init__(self):
+            self.pairs = 0
+
+        async def rerank(self, query, papers):
+            self.pairs += len(papers)
+            return [0.5 + 0.1 * len(p.title) / 100 for p in papers]
+
+    a, b, c = (Paper(title=t, abstract="x") for t in ("Alpha", "Beta paper", "Gamma"))
+    path = tmp_path / "replies.sqlite"
+    rec = ReplyLog(path, reuse=False)
+    first = await RecordedReranker(Counting(), rec).rerank("q", [a, b])
+    rec.close()
+
+    play = ReplyLog(path, reuse=True)
+    inner = Counting()
+    rr = RecordedReranker(inner, play)
+    assert await rr.rerank("q", [b, a]) == first[::-1] and inner.pairs == 0
+    got = await rr.rerank("q", [c, a])  # only the new pair is scored
+    assert inner.pairs == 1 and got[1] == first[0]
+    assert await rr.rerank("another query", [a]) and inner.pairs == 2
+    play.close()

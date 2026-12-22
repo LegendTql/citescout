@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import logging
 import math
 import threading
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from citescout.models import Paper
 from citescout.text import paper_text
@@ -148,3 +150,35 @@ class ApiReranker:
             raise RuntimeError("rerank endpoint unavailable and no fallback")
         self.used_fallback += 1
         return await self.fallback.rerank(query, papers)
+
+
+class RecordedReranker:
+    """Reranker scores of an experiment (`cite --record` / `--replay`), kept in the
+    reply log next to the model replies (`llm.RecordedEmbedder`). A cross-encoder
+    scores each (query, paper) pair on its own, so a replay takes the recorded score
+    of every pair it has seen and scores only new ones: the CPU model took most of
+    a replay's time (about 25 minutes a paper, 12 cores)."""
+
+    def __init__(self, inner: Reranker, replies: Any) -> None:
+        self.inner, self.replies = inner, replies
+
+    def __getattr__(self, name: str) -> Any:  # model, aclose, ...
+        return getattr(self.inner, name)
+
+    async def rerank(self, query: str, papers: list[Paper]) -> list[float]:
+        model = str(getattr(self.inner, "model", "") or "")
+        keys = [
+            "rerank:"
+            + hashlib.sha256(
+                json.dumps([model, query, paper_text(p.title, p.abstract)]).encode()
+            ).hexdigest()
+            for p in papers
+        ]
+        out: list[float | None] = [self.replies.get(k) for k in keys]
+        todo = [i for i, v in enumerate(out) if v is None]
+        if todo:
+            new = await self.inner.rerank(query, [papers[i] for i in todo])
+            for i, score in zip(todo, new, strict=True):
+                out[i] = float(score)
+                self.replies.keep(keys[i], out[i])
+        return [v for v in out if v is not None]

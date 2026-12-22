@@ -90,6 +90,9 @@ Most rounds should cost little because model replies are recorded and replayed (
      makes every later batch of that claim new. A verdict reused this way was given
      in another batch of the same claim; replays are compared with replays, and fresh
      runs confirm.
+   - Reranker scores are recorded too (`RecordedReranker`): a replay that asked the
+     model nothing still took about 25 minutes a paper and 12 cores of a shared
+     machine, mostly the CPU reranker.
 2. **Scorecard** in `eval cite-score`: the measures above, the stage of each lost
    pair, and recall by sentence size (built: runs write `.citescout/spots.json`; the
    re-score of the baseline runs gives the same counts as before: TensorDex 46 of 148
@@ -232,6 +235,7 @@ End every turn with the latest ledger row, the total spent so far and the curren
 | 1c | 2026-12-22 | The parts of round 1 one at a time: free replays of the baseline runs' kept work, each with one part switched off (worktree switches, never committed). Without word forms: 48/44/8 and 15/76/23; without the hyphen split: 46/41/6 and 14/79/25; without one key word for prior work: 48/40/7 (7 fewer right) and 14/78/24; without the citation order: 47/40/6 and 15/79/26; citation order for categories only: 48/40/6 and 15/79/25 (recall/extras/wrong, TensorDex then LLM-42) | 0 | $0.00 | see change | see change | the hyphen split (PM-LSH, a hashing method, written as "tree-based" because its index is a PM-tree) and the citation order of older prior work (much-cited backup-storage papers first at a model "prior works" phrase) are dropped; the rest kept, see 1d | - |
 | 2 | 2026-12-22 | A category writes representative members only: at least 50 citations (`MIN_MEMBER_CITES`; the others are listed). Applied to the engine of round 0 and replayed on its kept work. The floor comes from the labels, not tuned per paper: members called wrong had a median of 11 citations (16 of 20 under 50), right ones 301, every member the authors chose 189 or more. Floors of 30 and 100 were replayed too: 30 left more wrong ones (LLM-42 10), 100 removed more right ones | 0 | $0.00 | 46/148 (=), 43 (-10), wrong 5 (-1), too much 10 (-8), right 113 (-5) | 13/73 (=), 64 (-20), wrong 9 (-14; certain 2), too much 5, right 87 (-9) | kept: recall the same, extras and wrong fewer (see the note on the keep rule) | 41e9d7d |
 | 1d | 2026-12-22 | Round 1 narrowed, on top of round 2: A, B without the hyphen split (word forms joined; one key word for prior work), C for categories only, D | 0 | $0.00 (judge for author spots: a few thousand tokens) | 46/148 (=), 33 (-10), wrong 5 (=), too much 9 | 14/73 (+1), 58 (-6), wrong 9 (=; certain 0, was 2) | kept (LLM-42's ground truth now finds 2 more works in the index by arXiv id, harness item 4; re-scored, recall and extras of rounds 0, 2 and 1d are unchanged) | 41e9d7d |
+| ref | 2026-12-22 | Reference replay of the 1b recordings with the code of rounds 2 and 1d (41e9d7d) and the harness that records query vectors (8f40c89): the base every later round is compared with on this sample. Its retrieval differs from 1b's own (the vectors of 1b were not recorded), so many prompts were new | 1 | $1.12 (TensorDex $0.50 + $0.01 search, 656 replies reused, 188 asked; LLM-42 $0.59 + $0.02, 778 reused, 255 asked) | 42/148, 41, wrong 7 (certain 0), too much 5, right 112, unsure 4 (128 written) | 12/73, 59, wrong 9 (certain 0), too much 2, right 82, unsure 2 (95 written) | (reference) | 8f40c89 |
 
 ### The keep rule for a change aimed at extras
 
@@ -259,3 +263,35 @@ hashing-based categories; Yuan's paper and labels kept), extras down by about 13
 TensorDex and 5 on LLM-42, no wrong "certain" author citation. The model's replies
 differ from the baseline's, so a few pairs either way are noise; the replayed counts
 of round 1a are the like-for-like comparison. Cost about $3.40 for both papers.
+
+### Round 3: hypothesis (written before the replays)
+
+Where the pairs of the fresh runs (1b) were lost: TensorDex 25 found only for another
+sentence (19 index works), 10 rated supporting but not chosen, 48 never found;
+LLM-42 18, 6 and 20. The clearest pattern: the works the paper discusses by name are
+the ones its "prior works" phrases mean. On TensorDex the two prior systems it names
+are lost at three such sentences ("Recent works have demonstrated ...", "While prior
+works demonstrate that delta compression ...", "While prior systems typically apply
+delta encoding ..."): found and written elsewhere, but at those phrases the run
+chose other delta-compression papers.
+
+- **3a, the paper's pool first** (tier 0): among an open spot's supporting papers, the
+  works the run writes for named things come first (`auto.paper_pool`). On the
+  baseline runs' kept work: TensorDex 48/148 (+2), extras 33 (=); LLM-42 15/73 (+1),
+  58 (=); the same number written. Expected on the recording of 1b: +1 to +3 on
+  each, extras the same, wrong not higher.
+- **3b, the pool judged at open spots** (tier 1): each open spot (claim, fact,
+  category, prior work) is offered at most 4 works of the pool that share a key word
+  of what it asks, and the judge rates them with the spot's own question
+  (`pipeline/pool.py`). Cost: one judge batch per offered spot, about $0.05-0.15 a
+  paper. Expected: TensorDex +4 to +8, LLM-42 +2 to +5; extras +0 to +5 (a spot
+  that wrote nothing may now write a pool work); wrong not higher.
+- **3c, the pool at named spots without a reference** (tier 1): a name, a term or a
+  study named by its authors that the judge found no reference for is offered the
+  pool's works whose title or abstract holds the name as a whole word (or, for
+  authors, whose author has that surname), and the origin judge chooses among them
+  as for any named thing (`pool.origin_from_pool`). Seen in 1b: "BitX", a method
+  introduced in a paper the run writes by name elsewhere, unsettled at 2 sentences
+  of TensorDex; "He et al." at 1 of LLM-42. Expected: +2 to +4 in all; risk: a work
+  that only mentions a name (a system paper mentioning "Hugging Face") chosen as its
+  origin, which would be a wrong "certain" citation; every new one is labelled.
