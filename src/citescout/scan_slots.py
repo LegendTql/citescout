@@ -23,7 +23,7 @@ from citescout.index.match import match_titles
 from citescout.journal import Journal, analysis_key, spot_key
 from citescout.llm import count_tokens, is_fatal_llm_error
 from citescout.models import Paper
-from citescout.pipeline.auto import mark_auto
+from citescout.pipeline.auto import mark_auto, paper_pool
 from citescout.pipeline.context import (
     ProjectContext,
     build_project_context,
@@ -32,6 +32,7 @@ from citescout.pipeline.context import (
 from citescout.pipeline.memory import SlotMemory
 from citescout.pipeline.open_slots import query_section
 from citescout.pipeline.origin_check import origin_on_reuse
+from citescout.pipeline.pool import judge_pool
 from citescout.pipeline.run import Deps, _CiteKeys
 from citescout.pipeline.session_run import current_run
 from citescout.pipeline.slot_run import (
@@ -607,13 +608,21 @@ async def _run_slots(
             redone = await _gather([fill(*to_fill[n]) for n in again])
             for n, r in zip(again, redone, strict=True):
                 results[n] = r
+        # one-click citing: every result carries the engine's choice, also the spots
+        # the draft's own .bib settles (they bypass `with_memory`); an open spot's
+        # supporting papers put the works the paper names elsewhere first
+        on, origin = settings.slots.auto_cite, settings.slots.origin_check
+        for res in results:
+            mark_auto(res, on, origin)
+        results = await judge_pool(
+            results, [sents[i].text for i, _ in to_fill], deps, settings, limited
+        )
+        pool = paper_pool(results)
         for (i, _slot), res in zip(to_fill, results, strict=True):
             if res.status in ("author_must_supply", "none_needed"):
                 author += 1
                 continue
-            # one-click citing: every result carries the engine's choice, also the
-            # spots the draft's own .bib settles (they bypass `with_memory`)
-            mark_auto(res, settings.slots.auto_cite, settings.slots.origin_check)
+            mark_auto(res, on, origin, pool)
             it = item(i)
             it.needs_citation = True
             it.slot_results.append(res)

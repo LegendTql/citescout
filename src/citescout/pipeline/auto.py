@@ -24,6 +24,7 @@ One rule over the verdicts the workflow already made (no further model call):
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from typing import Literal
 
 from citescout.slot_models import PageSuggestion, SlotCandidate, SlotResult
@@ -194,8 +195,22 @@ def _cites(c: SlotCandidate) -> int:
     return c.rec.paper.citation_count or 0
 
 
-def _ordered_picks(res: SlotResult, picks: list[SlotCandidate]) -> list[SlotCandidate]:
-    """The order of an open spot's supporting papers. A body of earlier work
+def paper_pool(results: Iterable[SlotResult]) -> frozenset[str]:
+    """The keys the run writes for named things (`certain`): the works the paper
+    itself discusses by name. A sentence about earlier work on the same subject ("prior
+    works demonstrate that delta compression ...") most likely means them, so they
+    come first among an open spot's supporting papers (`_ordered_picks`); they still
+    need the judge's "supports" there, like every other paper."""
+    return frozenset(
+        k for r in results if r.auto_reason == "certain" for k in r.auto_keys
+    )
+
+
+def _ordered_picks(
+    res: SlotResult, picks: list[SlotCandidate], pool: frozenset[str] = frozenset()
+) -> list[SlotCandidate]:
+    """The order of an open spot's supporting papers: the works the paper names
+    elsewhere first (`paper_pool`), then the rest in this order. A body of earlier work
     ("prior works on X"): older and recent work alternate, each in the ranking's order
     (which puts top venues and much-cited work first), so the spot shows both; sorting
     the older side by citations alone put much-cited work of a neighbouring field
@@ -203,6 +218,16 @@ def _ordered_picks(res: SlotResult, picks: list[SlotCandidate]) -> list[SlotCand
     with at least one recent work among the first `need_max` when there is one.
     Recent: published at most RECENT_YEARS before the newest candidate of the spot
     (the run's cutoff, or this year). Equal counts keep the ranking's order."""
+    out = _ordered_by_kind(res, picks)
+    if not pool:
+        return out
+    named = [c for c in out if candidate_key(c) in pool]
+    return named + [c for c in out if candidate_key(c) not in pool]
+
+
+def _ordered_by_kind(
+    res: SlotResult, picks: list[SlotCandidate]
+) -> list[SlotCandidate]:
     years = [c.rec.paper.year for c in res.candidates if c.rec.paper.year]
     if not years or res.slot.reason not in ("prior_work", "category"):
         return picks
@@ -251,10 +276,14 @@ def candidate_key(c: SlotCandidate) -> str:
 
 
 def auto_pick(
-    res: SlotResult, on: bool = True, origin: bool = True
+    res: SlotResult,
+    on: bool = True,
+    origin: bool = True,
+    pool: frozenset[str] = frozenset(),
 ) -> tuple[list[str], AutoReason]:
     """The keys to cite at this slot without review, and why ("" and [] for none).
-    `origin`: a named thing needs the judge's choice (`slots.origin_check`)."""
+    `origin`: a named thing needs the judge's choice (`slots.origin_check`). `pool`:
+    the works the paper names elsewhere (`paper_pool`)."""
     if not on or res.refining:
         return [], ""
     if res.status == "reuse_existing":
@@ -285,7 +314,8 @@ def auto_pick(
             and quote_fits(c, res.slot)
             and (res.slot.reason != "category" or _cites(c) >= MIN_MEMBER_CITES)
         ]
-        keys = list(dict.fromkeys(candidate_key(c) for c in _ordered_picks(res, picks)))
+        ordered = _ordered_picks(res, picks, pool)
+        keys = list(dict.fromkeys(candidate_key(c) for c in ordered))
         keys = keys[: min(MAX_LIKELY, max(1, res.slot.need_max))]
         return (keys, "likely") if keys else ([], "")
     if res.status == "needs_non_paper_source" and res.pages:
@@ -310,9 +340,11 @@ def quote_fits(c: SlotCandidate, slot) -> bool:
     return True
 
 
-def mark_auto(res: SlotResult, on: bool, origin: bool = True) -> SlotResult:
+def mark_auto(
+    res: SlotResult, on: bool, origin: bool = True, pool: frozenset[str] = frozenset()
+) -> SlotResult:
     """`res` with `auto_keys` / `auto_reason` set (in place; none when `on` is off)."""
-    res.auto_keys, res.auto_reason = auto_pick(res, on, origin)
+    res.auto_keys, res.auto_reason = auto_pick(res, on, origin, pool)
     return res
 
 

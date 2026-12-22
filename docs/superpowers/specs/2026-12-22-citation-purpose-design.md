@@ -97,6 +97,13 @@ many (`REASON_SHAPE` in `slot_models.py`).
   authors'. Up to 5 are written (the owner's cap for examples); such a
   spot keeps 15 judged candidates, and the other confirmed works (up to 10) are listed
   in the report.
+- **The paper's own pool** (improvement loop, round 3): the works the run writes for
+  the things the paper names are the works its open phrases most often mean ("recent
+  works", "prior systems typically ..."). At a claim, fact, category or prior-work
+  spot they come first among the supporting papers (`auto.paper_pool`), and each such
+  spot is offered at most 4 of them that share a key word of what it asks, rated by the
+  judge with the spot's own question (`pipeline/pool.py`), so one is written only when
+  the judge finds it supports that very spot.
 - **The judge's question follows the reason**: a category's member must describe the
   technique ("method"), a body of work takes any work on it ("topic"), a claim needs a
   paper that states it ("method"). The claim analysis can no longer turn an unsure

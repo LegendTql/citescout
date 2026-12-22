@@ -246,6 +246,10 @@ End every turn with the latest ledger row, the total spent so far and the curren
 | 1d | 2026-12-22 | Round 1 narrowed, on top of round 2: A, B without the hyphen split (word forms joined; one key word for prior work), C for categories only, D | 0 | $0.00 (judge for author spots: a few thousand tokens) | 46/148 (=), 33 (-10), wrong 5 (=), too much 9 | 14/73 (+1), 58 (-6), wrong 9 (=; certain 0, was 2) | kept (LLM-42's ground truth now finds 2 more works in the index by arXiv id, harness item 4; re-scored, recall and extras of rounds 0, 2 and 1d are unchanged) | 41e9d7d |
 | ref | 2026-12-22 | Reference replay of the 1b recordings with the code of rounds 2 and 1d (41e9d7d) and the harness that records query vectors (8f40c89): the base every later round is compared with on this sample. Its retrieval differs from 1b's own (the vectors of 1b were not recorded), so many prompts were new | 1 | $1.12 (TensorDex $0.50 + $0.01 search, 656 replies reused, 188 asked; LLM-42 $0.59 + $0.02, 778 reused, 255 asked) | 42/148, 41, wrong 7 (certain 0), too much 5, right 112, unsure 4 (128 written) | 12/73, 59, wrong 9 (certain 0), too much 2, right 82, unsure 2 (95 written) | (reference) | 8f40c89 |
 | 4 | 2026-12-22 | A spot cut off by its time limit (150 s) is searched once more after the others are done. Found while comparing replays: a cut-off spot ends with no search at all ("check needed", nothing listed). The fresh run 1b lost 11 of TensorDex's 205 spots this way, 7 at sentences the authors cite (the 12-work ANN sentence, "prior works demonstrate that delta compression ...", the two named prior systems' clustering sentence), and 3 of LLM-42's 191; two runs side by side share the CPU reranker. A reliability fix: kept on that evidence; its effect on the counts shows in the next fresh runs, and replays now record reranker scores, so they rarely time out | 0 | $0.00 | (fresh run) | (fresh run) | kept | bdfb577 |
+| ref3 | 2026-12-22 | The reference again, with the fixed hash seed (code bdfb577, the recording of 1b); no spot cut off by its time limit | 1 | $0.09 (TensorDex $0.04 + $0.01 search, 859 reused, 57 asked; LLM-42 $0.02 + $0.02, 1,040 reused, 7 asked) | 43/148, 42, wrong 7 (certain 0), too much 5, right 115, unsure 4 | 12/73, 60, wrong 9 (certain 0), too much 2, right 82, unsure 3 | (reference) | 3eeb9db |
+| 3a | 2026-12-22 | The paper's pool first: at an open spot, the supporting papers the run writes for named things come first (`auto.paper_pool`) | 0 | $0.09 (TensorDex $0.03 + $0.01, 31 asked; LLM-42 $0.03 + $0.02, 11 asked) | 45/148 (+2), 41 (-1), wrong 5 (-2), too much 6 (+1), right 115 | 12/73 (=), 60 (=), wrong 9 (=), too much 3 (+1), right 81 | kept: the two pairs are the ones the hypothesis named (a prior system the paper names, written at "Recent works ..." and "While prior systems typically apply delta encoding ..."); on the frozen baseline work +2 and +1. LLM-42: its related-work "Recent advances" phrase writes other serving papers, none of them the authors' | with 3b |
+| 3b | 2026-12-22 | 3a, and the pool judged at open spots: each claim, fact, category or prior-work spot is offered at most 4 of the pool's works that share a key word of what it asks, rated with the spot's own question (`pipeline/pool.py`) | 1 | $0.13 (TensorDex $0.06 + $0.01, 55 asked; LLM-42 $0.05 + $0.02, 47 asked) | 46/148 (+1 on 3a), 41 (=), wrong 5 (=), too much 7 (+1), right 114 | 12/73 (=), 60 (=), wrong 9 (=), too much 3, right 81 | kept: the pair gained is the hypothesis's third sentence ("While prior works demonstrate that delta compression ..." now writes the named prior system); far below the +4 to +8 expected. LLM-42 unchanged: its pool works share no key word with its open spots' questions, or were not rated supporting. The other differences at TensorDex's line 72-73 categories are the run-to-run noise described under "How the counts are compared" | see 3c |
+| 3c | 2026-12-22 | 3b, and the pool at named spots without a reference: a name, term or study by its authors that found no reference is offered the pool's works whose title or abstract holds the name as a whole word (for authors, an author with that surname), and the origin judge chooses as for any named thing (`pool.origin_from_pool`) | 1 | $0.11 (TensorDex $0.03 + $0.01, 25 asked; LLM-42 $0.03 + $0.02, 24 asked) | 47/148 (+1 on 3b), 40 (-1), wrong 4 (-1), too much 7, right 114 | 13/73 (+1), 61 (+1), wrong 9 (=), too much 3, right 84 | not kept as it is: extras +1 on LLM-42. Gained, all labelled right: "Mistral" at its first mention in the evaluation (it was written at a later one, an extra), and "He et al." at the authors' sentence and again where the sentence takes their kernels. The extra: "attention" gets the Transformer paper (title "Attention Is All You Need") one sentence after it was written for "Transformer-based LLMs": the repeat rule counts a name or term once per section, not a work. Kept in the worktree for a rule that writes one work once per section for mere mentions | - |
 
 ### The keep rule for a change aimed at extras
 
@@ -261,9 +265,50 @@ change that trades recall for extras (that decision is the owner's).
 Two fresh runs of the same engine differ: round 1 scored 48/40 (TensorDex) and 15/79
 (LLM-42) replayed on the baseline runs' work, and 45/49 and 12/71 in its own fresh run
 (1b), because the model answers differently each time. So a change is judged on
-replays, which are exact: the baseline runs' kept work (frozen journal, for changes to
-selection and writing) and the recording of run 1b (every kind of change). Fresh runs
+replays: the baseline runs' kept work (frozen journal, for changes to selection and
+writing), which is exact, and the recording of run 1b (every kind of change). Fresh runs
 confirm, they do not decide.
+
+A replay of the recording is not exact either, even with the vectors, the reranker
+scores and the hash seed fixed. The papers chosen at a spot count as part of the
+bibliography for the spots searched after it (`SessionRun.note_auto`, by design), and
+spots run side by side, so which picks a spot sees depends on timing. Two replays of the
+same code then differ by one paper at the edge of about 10 of 200 spots, which moves a
+written citation at a few of them. The comparison therefore names the pairs a change
+gained or lost and checks that they are the ones its hypothesis predicts; a difference
+of one pair at an unrelated spot is noise.
+
+### Can the targets be reached? (2026-12-22, after round 3)
+
+Every pair of the authors' that the 3a replay did not write at its sentence (TensorDex
+103, LLM-42 63, a few of LLM-42's twice) was shown to independent Claude reviewers, two
+separate passes per paper, with the sentence and paragraph, the work (abstract, venue,
+address, whether it is in the index), where the engine lost it and what the engine did
+at that sentence; not which version made the run. Each was put in one class: a general
+change could plausibly write this work here (`fixable_general`, with the change named),
+one of many works that would serve equally (`authors_pick`), not findable from the
+sentence (a blog post, an issue thread, a page not named), excluded by the owner's
+rules, or unclear. The second pass was told to be strict about `fixable_general`.
+Rubric, items and answers: `data/eval/whole_paper/<Name>-review/reach/`.
+
+| | TensorDex | LLM-42 |
+|---|---|---|
+| written at their sentence (3a) | 45 of 148 | 12 of 73 |
+| lost pairs reviewed | 103 | 63 |
+| `fixable_general`, pass 1 / pass 2 | 40 / 36 | 24 / 20 |
+| `fixable_general` in both passes / in either | 33 / 43 | 18 / 26 |
+| `authors_pick`, pass 1 / pass 2 | 38 / 41 | 28 / 25 |
+| not findable, pass 1 / pass 2 | 12 / 15 | 7 / 8 |
+| excluded by the rules, pass 1 / pass 2 | 12 / 9 | 4 / 9 |
+| same class in both passes | 88 of 103 | 51 of 63 |
+| ceiling if every agreed pair were fixed / every pair either pass names | 78 / 88 | 30 / 38 |
+| target | 74 | 37 |
+
+LLM-42's target of 37 cannot be reached by general fixes: the pairs both passes call
+fixable would bring it to 30 (41%), and even every pair either pass names, with nothing
+lost, to 38. TensorDex's 74 needs 29 of the 33 agreed pairs. The changes the reviewers
+name are many and small (about 40 different ones on TensorDex, each for 1 or 2 pairs);
+three rounds aimed at the largest group gained 4 pairs on TensorDex and 1 on LLM-42.
 
 ### Round 1b: hypothesis (written before the run)
 

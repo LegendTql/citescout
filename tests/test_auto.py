@@ -1,7 +1,13 @@
 import pytest
 
 from citescout.models import Paper, Recommendation, ScoreBreakdown
-from citescout.pipeline.auto import auto_nodes, auto_pick, mark_auto, page_key
+from citescout.pipeline.auto import (
+    auto_nodes,
+    auto_pick,
+    mark_auto,
+    page_key,
+    paper_pool,
+)
 from citescout.slot_models import CiteSlot, PageSuggestion, SlotCandidate, SlotResult
 
 ZERO = ScoreBreakdown(
@@ -407,3 +413,28 @@ def test_a_body_of_earlier_work_alternates_older_and_recent_work_in_ranking_orde
     # citations alone do not reorder it: much-cited work of a neighbouring field
     # came first that way
     assert keys == ["old_few", "new1", "old_many", "new2"]
+
+
+def test_the_works_the_paper_names_elsewhere_come_first_at_a_body_of_work():
+    # "prior works demonstrate that delta compression ...": both papers support the
+    # spot; the one the paper discusses by name elsewhere is the one it means
+    s = slot("class", "single")  # need_max 1
+    s.reason, s.property = "prior_work", ""
+    cands = [_cited("other_delta", 2023, 300), _cited("named_system", 2025, 20)]
+    assert auto_pick(res(cands=cands, slot=s))[0] == ["other_delta"]
+    keys, why = auto_pick(res(cands=cands, slot=s), pool=frozenset({"named_system"}))
+    assert (keys, why) == (["named_system"], "likely")
+    # the pool orders supporting papers only: a named work the judge did not rate
+    # as supporting is not written
+    cands[1].rec = cands[1].rec.model_copy(update={"verdict": "partial"})
+    assert auto_pick(res(cands=cands, slot=s), pool=frozenset({"named_system"}))[0] == [
+        "other_delta"
+    ]
+
+
+def test_the_pool_is_the_works_written_for_named_things():
+    named = res(cands=[_cited("sys_a", 2024, 10)], slot=slot("name", "single"))
+    named.auto_keys, named.auto_reason = ["sys_a"], "certain"
+    claim = res(cands=[_cited("paper_b", 2024, 10)], slot=slot("claim"))
+    claim.auto_keys, claim.auto_reason = ["paper_b"], "likely"
+    assert paper_pool([named, claim]) == frozenset({"sys_a"})
