@@ -145,6 +145,43 @@ async def _judge_batch(
     if kind == "topic" and topic and topic.strip():
         rule = _topic_rule(topic, synonyms)
     system = _SYSTEM.format(source=depth, kind=kind, kind_rule=rule)
+
+    def text_of(p: Paper) -> str:
+        return (p.title if title_only else p.abstract) or ""
+
+    # experiments (`cite --record` / `--replay`): each paper's verdict is kept on its
+    # own too, and a replay takes it from there. A change that adds or removes one
+    # paper of a claim moves the boundaries of every batch after it; without this
+    # each of them would be asked again
+    log = getattr(llm, "replies", None)
+    reply_key = getattr(llm, "_reply_key", None)
+    one = None
+    if log is not None and reply_key is not None:
+
+        def one(p: Paper) -> str:
+            return reply_key(
+                "judge-one", system, claim.text, p.key, p.title, text_of(p)
+            )
+
+        kept = {p.key: log.get(one(p)) for p in papers}
+        if any(v is not None for v in kept.values()):
+            log.reused += 1
+            out = [
+                _check(_Item(id="", **kept[p.key]), text_of(p), depth).model_copy(
+                    update={"paper_key": p.key}
+                )
+                for p in papers
+                if kept[p.key] is not None
+            ]
+            todo = [p for p in papers if kept[p.key] is None]
+            if todo:
+                rest = await _judge_batch(
+                    claim, todo, llm, kind, title_only, topic, synonyms
+                )
+                if rest is None:
+                    return None
+                out += rest
+            return out
     user = f"Claim: {claim.text}\n\nPapers:\n\n{listing}"
     try:
         reply = await llm.complete_json(system, user, _Reply)
@@ -152,14 +189,16 @@ async def _judge_batch(
         return None
     by_id = {f"P{i}": p for i, p in enumerate(papers, 1)}
     seen: set[str] = set()
-    out: list[Judgment] = []
+    out = []
     for item in reply.judgments:
         pid = item.id.strip().upper()
         paper = by_id.get(pid)
         if paper is None or pid in seen:
             continue
         seen.add(pid)
-        j = _check(item, (paper.title if title_only else paper.abstract) or "", depth)
+        if one is not None:
+            log.keep(one(paper), item.model_dump(exclude={"id"}))
+        j = _check(item, text_of(paper), depth)
         out.append(j.model_copy(update={"paper_key": paper.key}))
     return out
 

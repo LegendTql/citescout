@@ -685,6 +685,9 @@ def cite(
         }.values():
             if hasattr(llm, "replies"):
                 llm.replies = replies
+        from citescout.llm import RecordedEmbedder
+
+        deps.embedder = RecordedEmbedder(deps.embedder, replies)
     try:
         require_index(deps, settings)
     except NoIndexError as e:

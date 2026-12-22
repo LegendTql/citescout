@@ -498,11 +498,50 @@ class ReplyLog:
         self.asked += 1
         self.store.set(key, value)
 
+    def keep(self, key: str, value: Any) -> None:
+        """Store a part of a reply under its own key (not counted as asked): the
+        judge's verdict on one paper (`relevance._judge_batch`)."""
+        self.store.set(key, value)
+
     def summary(self) -> str:
         return f"model replies: {self.reused:,} reused, {self.asked:,} asked"
 
     def close(self) -> None:
         self.store.close()
+
+
+class RecordedEmbedder:
+    """Search-query vectors of an experiment (`cite --record` / `--replay`), kept in
+    the reply log next to the model replies. The provider returns slightly different
+    vectors for the same text from call to call (up to 0.002 in a dimension), enough
+    to move the papers at the edge of a search's top results, and with them the judge
+    batches after; a replay takes the recorded vector, so the same code finds the same
+    papers and its model calls are found again. Paper vectors (`embed`) are not kept."""
+
+    def __init__(self, inner: Embedder, replies: ReplyLog) -> None:
+        self.inner, self.replies = inner, replies
+        self.cfg = getattr(inner, "cfg", None)
+
+    def __getattr__(self, name: str) -> Any:  # model, on_fallback, aclose, ...
+        return getattr(self.inner, name)
+
+    async def embed(self, texts: list[str]) -> list[list[float]]:
+        return await self.inner.embed(texts)
+
+    async def embed_query(self, texts: list[str]) -> list[list[float]]:
+        model = embedder_model(self.inner) or ""
+        keys = [
+            "emb:" + hashlib.sha256(json.dumps([model, t]).encode()).hexdigest()
+            for t in texts
+        ]
+        out: list[list[float] | None] = [self.replies.get(k) for k in keys]
+        todo = [i for i, v in enumerate(out) if v is None]
+        if todo:
+            new = await self.inner.embed_query([texts[i] for i in todo])
+            for i, vec in zip(todo, new, strict=True):
+                out[i] = [round(x, 6) for x in vec]  # the same in both modes
+                self.replies.keep(keys[i], out[i])
+        return [v for v in out if v is not None]
 
 
 class OpenAICompatLLM:
