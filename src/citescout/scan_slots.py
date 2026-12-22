@@ -598,6 +598,15 @@ async def _run_slots(
             to_fill = kept
 
         results = await _gather([fill(*a) for a in to_fill])
+        # a spot cut off by its time limit (on a busy machine its searches wait for
+        # the reranker and the model) is searched once more now that the others are
+        # done; measured: a run of 205 spots lost 11 this way, 7 of them at sentences
+        # the authors cite. What times out again stays "search it again".
+        again = [n for n, r in enumerate(results) if "timeout" in r.degraded]
+        if again:
+            redone = await _gather([fill(*to_fill[n]) for n in again])
+            for n, r in zip(again, redone, strict=True):
+                results[n] = r
         for (i, _slot), res in zip(to_fill, results, strict=True):
             if res.status in ("author_must_supply", "none_needed"):
                 author += 1

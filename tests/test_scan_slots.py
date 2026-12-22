@@ -768,6 +768,37 @@ async def test_a_spot_that_runs_out_of_time_is_check_needed_and_is_not_kept(
     )  # the analysis is kept, the cut-short spot is not
 
 
+async def test_a_spot_that_runs_out_of_time_is_searched_once_more_at_the_end(
+    idx, monkeypatch, tmp_path
+):
+    import asyncio
+
+    from citescout import scan_slots as ss
+    from citescout.scan import plan_scan, run_scan
+
+    calls = []
+    real = ss.fill_slot
+
+    async def slow_first(*a, **kw):
+        calls.append(1)
+        if len(calls) == 1:
+            await asyncio.sleep(30)  # the machine was busy: cut off
+        return await real(*a, **kw)
+
+    monkeypatch.setattr(ss, "fill_slot", slow_first)
+    a = slot_json("log-structured stores", "claim", "support", thing="", prop="p")
+    deps = deps_for(idx, slots_llm({UNCITED_OPEN: [a]}))
+    settings = Settings()
+    settings.slots.spot_max_seconds = 0.5
+    plan = await plan_scan(project(UNCITED_OPEN), deps, settings, audit=False)
+    rep = await asyncio.wait_for(
+        run_scan(plan, deps, settings, mode="slots", max_audit=0, max_claims=3), 10
+    )
+    r = rep.items[0].slot_results[0]
+    assert len(calls) == 2 and "timeout" not in r.degraded
+    assert not any("timed out" in n for n in r.notes)
+
+
 async def test_service_gone_inside_a_search_stops_the_scan(idx, monkeypatch, tmp_path):
     """Raised inside the open search, it must pass every "never raises" wrapper above
     it (fill_slot, the name memory, the task group) and reach the caller."""
