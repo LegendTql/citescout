@@ -88,7 +88,13 @@ Most rounds should cost little because model replies are recorded and replayed (
 3. **Labels.** An independent reader, a Claude subagent that costs no DeepSeek money,
    labels each written citation as right, too much, or wrong. Labels are kept per
    (sentence, work) in `<Name>-review/labels.json` and reused; each round labels only
-   the citations that are new.
+   the citations that are new (built: `scripts/eval/label_pack.py pack|merge|count`,
+   the rubric the readers get is `scripts/eval/label_rubric.md`). A
+   reader sees the sentence, its paragraph without citations, where the bracket stands
+   and the work (title, authors, year, venue, abstract or address); not the run, the
+   version, the engine's reason or the score. The authors' own choices are labelled
+   too, unannounced, as a check on the readers: of the first 63, 62 were "right" and
+   1 "too much".
 4. **The "in the index" count of the ground truth** also checks the arXiv id and other
    versions of a work. Today it checks the title only, so 3 of LLM-42's works were
    reported missing that are in the index under another title (32 of 48, not 29).
@@ -162,6 +168,19 @@ The starting order, from the loss analysis:
 6. **Analyzer gate (E)** and the count for each reason.
 7. **`.bib` escaping** of non-ASCII characters in titles (the raw "σ" that stopped
    LLM-42 from compiling).
+8. **Representative members** (from the labels of rounds 0 and 1a): category picks
+   the readers called wrong have a median of 11 citations (16 of 20 under 50); right
+   ones 301 (11 of 62 under 50); every category work the authors chose has 189 or
+   more. A category ("2-5 representative works") writes members with real impact.
+9. **The scope of a "prior works" phrase**: the analysis words it without the paper's
+   domain ("works demonstrating that delta compression can be highly effective in
+   reducing storage footprint" in a paper on model storage), so the judge accepts
+   delta compression of backup data; the readers call those wrong (TensorDex
+   problem definition, 3-4 per run).
+10. **Basic field concepts** in LLM-42's background (normalization, FFN, GEMM,
+   AllReduce, prefill/decode, greedy decoding) get recent papers that only use the
+   concept: most of its wrong "likely" citations, all at sentences the authors left
+   uncited.
 
 No recording exists yet: the earlier runs used `--no-cache`, which saves nothing. So
 the first measurement is one fresh, recorded run of both development papers after
@@ -197,8 +216,30 @@ End every turn with the latest ledger row, the total spent so far and the curren
 
 | Round | Date | Change | Tier | Cost | TensorDex recall / extras / wrong | LLM-42 recall / extras / wrong | Kept | Commit |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 2026-12-22 | baseline: TensorDex run 3, LLM-42 run 1 | 4 | $3.39 | 46/148, 53, at least 2 | 13/73, 84, not labeled | - | 188371e |
-| 1a | 2026-12-22 | Fixes A-D, measured by a free replay of the baseline runs' kept work (frozen journal, today's selection and writing; the judge asked only for the author spots kept in memory): A author and study spots go to the judge (`ORIGIN_WORK_SYSTEM`, authors shown); B key words join word forms and split hyphens, a prior-work paper needs one key word of the phrase; C categories and old prior work by citation count; D a name the paper uses or measures against is cited once per top section, labels ("Name vanilla:") always | 0 | $0.00 (LLM-42: 16,539 tokens) | 48/148 (1: 25/38, 2-4: 7/38, 5+: 16/72), 40, author spots not asked in the replay | 15/73 (1: 7/16, 2-4: 5/43, 5+: 3/14), 79, "He et al." x2 gone, Song/Yuan/Zhang kept | kept (to be confirmed by round 1b) | see round 1b |
+| 0 | 2026-12-22 | baseline: TensorDex run 3, LLM-42 run 1 | 4 | $3.39 | 46/148, 53, wrong 6 (certain 0), too much 18 | 13/73, 84, wrong 23 (certain 2), too much 7 | - | 188371e |
+| 1a | 2026-12-22 | Fixes A-D, measured by a free replay of the baseline runs' kept work (frozen journal, today's selection and writing; the judge asked only for the author spots kept in memory): A author and study spots go to the judge (`ORIGIN_WORK_SYSTEM`, authors shown); B key words join word forms and split hyphens, a prior-work paper needs one key word of the phrase; C categories and old prior work by citation count; D a name the paper uses or measures against is cited once per top section, labels ("Name vanilla:") always | 0 | $0.00 (LLM-42: 16,539 tokens) | 48/148 (1: 25/38, 2-4: 7/38, 5+: 16/72), 40, wrong 7 (certain 0), too much 14 | 15/73 (1: 7/16, 2-4: 5/43, 5+: 3/14), 79, wrong 25 (certain 0: "He et al." x2 gone, Song/Yuan/Zhang kept), too much 5 | not as it is: wrong +1 and +2. The new wrong ones: three speculative-decoding papers as members of the "decode" phase (B: "decode" and "decoding" are one word now), PM-LSH for "tree-based" (B: hyphen split), another backup-storage paper for a model "prior works" phrase (C), TokenWeave for AllReduce. Parts tested one by one next (1c) | 263d7c4 |
+| 1b | 2026-12-22 | Fresh recorded run of both papers with round 1 as committed (263d7c4); replies kept in `<Name>-replies.sqlite`, run archived in `<Name>-review/r1b/` | 4 | $3.06 (TensorDex $1.33 + $0.01 search, 37 min, 825 replies; LLM-42 $1.71 + $0.01, 42 min, 1,016 replies) | 45/148 (1: 23/38, 2-4: 5/38, 5+: 17/72), 49, labels below | 12/73 (1: 7/16, 2-4: 3/43, 5+: 2/14), 71, labels below | (measurement) | 263d7c4 |
+| 1c | 2026-12-22 | The parts of round 1 one at a time: free replays of the baseline runs' kept work, each with one part switched off (worktree switches, never committed). Without word forms: 48/44/8 and 15/76/23; without the hyphen split: 46/41/6 and 14/79/25; without one key word for prior work: 48/40/7 (7 fewer right) and 14/78/24; without the citation order: 47/40/6 and 15/79/26; citation order for categories only: 48/40/6 and 15/79/25 (recall/extras/wrong, TensorDex then LLM-42) | 0 | $0.00 | see change | see change | the hyphen split (PM-LSH, a hashing method, written as "tree-based" because its index is a PM-tree) and the citation order of older prior work (much-cited backup-storage papers first at a model "prior works" phrase) are dropped; the rest kept, see 1d | - |
+| 2 | 2026-12-22 | A category writes representative members only: at least 50 citations (`MIN_MEMBER_CITES`; the others are listed). Applied to the engine of round 0 and replayed on its kept work. The floor comes from the labels, not tuned per paper: members called wrong had a median of 11 citations (16 of 20 under 50), right ones 301, every member the authors chose 189 or more. Floors of 30 and 100 were replayed too: 30 left more wrong ones (LLM-42 10), 100 removed more right ones | 0 | $0.00 | 46/148 (=), 43 (-10), wrong 5 (-1), too much 10 (-8), right 113 (-5) | 13/73 (=), 64 (-20), wrong 9 (-14; certain 2), too much 5, right 87 (-9) | kept: recall the same, extras and wrong fewer (see the note on the keep rule) | next commit |
+| 1d | 2026-12-22 | Round 1 narrowed, on top of round 2: A, B without the hyphen split (word forms joined; one key word for prior work), C for categories only, D | 0 | $0.00 (judge for author spots: a few thousand tokens) | 46/148 (=), 33 (-10), wrong 5 (=), too much 9 | 14/73 (+1), 58 (-6), wrong 9 (=; certain 0, was 2) | kept | next commit |
+
+### The keep rule for a change aimed at extras
+
+The goal says a change is kept "only if recall rises and extras and wrong citations do
+not". A change that only stops wrong or needless citations (round 2) cannot raise
+recall, and the targets ask for fewer extras. Such a change is kept when recall does
+not fall, extras and wrong citations do not rise, and at least one of them falls.
+This reading is stated here and in the report to the owner; it is not used to keep a
+change that trades recall for extras (that decision is the owner's).
+
+### How the counts are compared
+
+Two fresh runs of the same engine differ: round 1 scored 48/40 (TensorDex) and 15/79
+(LLM-42) replayed on the baseline runs' work, and 45/49 and 12/71 in its own fresh run
+(1b), because the model answers differently each time. So a change is judged on
+replays, which are exact: the baseline runs' kept work (frozen journal, for changes to
+selection and writing) and the recording of run 1b (every kind of change). Fresh runs
+confirm, they do not decide.
 
 ### Round 1b: hypothesis (written before the run)
 

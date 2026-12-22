@@ -86,10 +86,15 @@ many (`REASON_SHAPE` in `slot_models.py`).
   off the sentence that defines the work. A technique or a category is cited once in
   the paper.
 - **Order of a body of work** (owner, 2026-12-22): as many related works as possible,
-  recent and high-impact ones. Named works first; then high-impact work (the ranking's
-  top venues and much-cited work) and recent work (at most 3 years before the newest
-  candidate) alternate. A category keeps the ranking's order (classics first) with at
-  least one recent work. Up to 5 are written (the owner's cap for examples); such a
+  recent and high-impact ones. Named works first; then older work and recent work (at
+  most 3 years before the newest candidate) alternate, each in the ranking's order
+  (top venues and much-cited work first). A category writes its most cited members
+  first (the classics a reader expects) with at least one recent work, and only
+  representative members: at least 50 citations (`MIN_MEMBER_CITES`; the others are
+  listed). Measured on the labelled whole-paper runs (improvement loop, round 2): the
+  members readers called wrong had a median of 11 citations, every member the authors
+  chose 189 or more; the floor removed 15 wrong citations and lost no pair of the
+  authors'. Up to 5 are written (the owner's cap for examples); such a
   spot keeps 15 judged candidates, and the other confirmed works (up to 10) are listed
   in the report.
 - **The judge's question follows the reason**: a category's member must describe the

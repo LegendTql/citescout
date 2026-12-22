@@ -242,10 +242,12 @@ def test_a_claim_is_written_only_when_the_quote_says_what_the_claim_says():
     assert quote_states_claim("anything", one)
 
 
-def _dated(key, year, evidence="", title=None):
+def _dated(key, year, evidence="", title=None, cites=100):
+    """A candidate of `year`; 100 citations: a representative work, which a category
+    writes (`MIN_MEMBER_CITES`)."""
     c = cand(key)
     c.rec.paper = c.rec.paper.model_copy(
-        update={"year": year, "title": title or f"T {key}"}
+        update={"year": year, "title": title or f"T {key}", "citation_count": cites}
     )
     c.rec.evidence = evidence
     return c
@@ -308,32 +310,33 @@ def test_a_quote_that_shares_only_the_papers_subject_states_nothing(monkeypatch)
     assert not quote_states_claim("lossless storage of language models", bare)
 
 
-def test_key_words_join_word_forms_and_split_hyphenated_words():
+def test_key_words_join_word_forms_and_keep_hyphenated_words_whole():
     from citescout.pipeline.auto import key_words
 
     # one key word for the forms of a word
     for a, b in (
-        ("graph-based", "navigable small world graphs"),
         ("decode phase", "autoregressive decoding"),
-        ("hashing-based", "locality-sensitive hash functions"),
         ("sketching", "compact sketches"),
-        ("tree-based", "randomized trees"),
         ("delta compression", "compressed deltas"),
         ("entropy coding", "entropy coders"),
         ("query processing", "queries are processed"),
+        ("graph-based", "a graph-based index"),
     ):
         assert key_words(a) & key_words(b), (a, b)
-    assert key_words("graph-based") == {"graph"}  # "based" is a stop word
     assert key_words("classes") == key_words("class")
     # not every word joins
     assert not key_words("graph") & key_words("grammar")
+    # a hyphenated word stays one: a method keeping its index in a "PM-tree" is not
+    # thereby "tree-based"
+    assert not key_words("tree-based") & key_words("points indexed in a PM-tree")
 
 
-def test_a_category_member_named_with_a_hyphen_or_another_word_form_is_kept():
+def test_a_category_member_names_the_hyphenated_category_itself():
     s = slot("class", "examples")
-    s.reason, s.anchor_text = "category", "graph-based"
-    hnsw = _dated("hnsw", 2020, "search based on navigable small world graphs")
-    assert auto_pick(res(cands=[hnsw], slot=s)) == (["hnsw"], "likely")
+    s.reason, s.anchor_text = "category", "tree-based"
+    kd = _cited("kd", 2019, 246, evidence="we revisit tree-based search with kd-trees")
+    pm = _cited("pm", 2020, 139, evidence="an LSH method whose points sit in a PM-tree")
+    assert auto_pick(res(cands=[kd, pm], slot=s)) == (["kd"], "likely")
 
 
 def test_a_prior_work_paper_needs_one_key_word_of_the_phrase_not_two():
@@ -370,14 +373,28 @@ def test_a_category_writes_its_most_cited_members_first():
         _cited("rank4", 2009, 1019),
         _cited("rank5", 2001, 2000),
         _cited("rank6", 2003, 1500),
-        _cited("new", 2024, 5),
+        _cited("new", 2024, 60),
     ]
     keys, _ = auto_pick(res(cands=cands, slot=s))
     # the most cited first, and one recent work among the first need_max
     assert keys == ["rank3", "rank2", "rank5", "rank6", "new"]
 
 
-def test_a_body_of_earlier_work_shows_its_most_cited_old_work_first():
+def test_a_category_member_with_few_citations_is_listed_not_written():
+    s = slot("class", "examples")
+    s.reason, s.anchor_text = "category", "entropy coding"
+    cands = [
+        _cited("classic", 1987, 1424),
+        _cited("uses_it", 2025, 11),  # a recent paper that applies the technique
+        _cited("edge", 2019, 50),
+    ]
+    keys, _ = auto_pick(res(cands=cands, slot=s))
+    assert keys == ["classic", "edge"]
+    alone = res(cands=[_cited("uses_it", 2025, 11)], slot=s)
+    assert auto_pick(alone) == ([], "")  # nothing representative: left to the author
+
+
+def test_a_body_of_earlier_work_alternates_older_and_recent_work_in_ranking_order():
     s = slot("class", "examples")
     s.reason, s.property = "prior_work", ""
     cands = [
@@ -387,4 +404,6 @@ def test_a_body_of_earlier_work_shows_its_most_cited_old_work_first():
         _cited("new2", 2025, 50),
     ]
     keys, _ = auto_pick(res(cands=cands, slot=s))
-    assert keys == ["old_many", "new1", "old_few", "new2"]  # recent in ranking order
+    # citations alone do not reorder it: much-cited work of a neighbouring field
+    # came first that way
+    assert keys == ["old_few", "new1", "old_many", "new2"]

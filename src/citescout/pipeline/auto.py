@@ -123,11 +123,13 @@ def _stem(word: str) -> str:
 
 
 def key_words(text: str | None) -> set[str]:
-    """Content words of `text`, lightly stemmed (`_stem`). The parts of a hyphenated
-    word count apart: "graph-based" is "graph" (and the stop word "based")."""
+    """Content words of `text`, lightly stemmed (`_stem`). A hyphenated word stays one
+    word ("tree-based" is not "tree": a method that keeps its index in a tree is not
+    a tree-based method; measured on the whole-paper runs, splitting wrote such
+    members)."""
     return {
         _stem(w)
-        for w in re.findall(r"[a-z][a-z0-9]+", (text or "").lower())
+        for w in re.findall(r"[a-z][a-z0-9-]+", (text or "").lower())
         if w not in _STOP and len(w) > 2
     }
 
@@ -181,6 +183,11 @@ def quote_shows_member(evidence: str | None, title: str, slot) -> bool:
 
 
 RECENT_YEARS = 3  # "recent": at most this many years before the newest candidate
+# a category's members are representative works ("2-5 representative works"): a
+# member with fewer citations is listed, not written. Measured on the labelled
+# whole-paper runs: the members readers called wrong had a median of 11 citations,
+# the right ones 301, and every member the authors themselves chose had 189 or more.
+MIN_MEMBER_CITES = 50
 
 
 def _cites(c: SlotCandidate) -> int:
@@ -189,12 +196,13 @@ def _cites(c: SlotCandidate) -> int:
 
 def _ordered_picks(res: SlotResult, picks: list[SlotCandidate]) -> list[SlotCandidate]:
     """The order of an open spot's supporting papers. A body of earlier work
-    ("prior works on X"): high-impact work (the most cited first) and recent work (in
-    the ranking's order) alternate, so the spot shows both. A category: the most
-    cited members first, the classics a reader expects, with at least one recent work
-    among the first `need_max` when there is one. Recent: published at most
-    RECENT_YEARS before the newest candidate of the spot (the run's cutoff, or this
-    year). Equal counts keep the ranking's order."""
+    ("prior works on X"): older and recent work alternate, each in the ranking's order
+    (which puts top venues and much-cited work first), so the spot shows both; sorting
+    the older side by citations alone put much-cited work of a neighbouring field
+    first. A category: the most cited members first, the classics a reader expects,
+    with at least one recent work among the first `need_max` when there is one.
+    Recent: published at most RECENT_YEARS before the newest candidate of the spot
+    (the run's cutoff, or this year). Equal counts keep the ranking's order."""
     years = [c.rec.paper.year for c in res.candidates if c.rec.paper.year]
     if not years or res.slot.reason not in ("prior_work", "category"):
         return picks
@@ -205,7 +213,7 @@ def _ordered_picks(res: SlotResult, picks: list[SlotCandidate]) -> list[SlotCand
 
     if res.slot.reason == "prior_work":
         new = [c for c in picks if recent(c)]
-        old = sorted((c for c in picks if not recent(c)), key=_cites, reverse=True)
+        old = [c for c in picks if not recent(c)]
         out: list[SlotCandidate] = []
         while new or old:
             for side in (old, new):  # high impact first, then a recent one
@@ -267,13 +275,15 @@ def auto_pick(
             if sure and top.property_confirmed is not False:
                 return [candidate_key(top)], "certain"
             return [], ""
-        # an open claim: the papers the judge rated as supporting it, best first
+        # an open claim: the papers the judge rated as supporting it, best first;
+        # a category's members are representative works (MIN_MEMBER_CITES)
         picks = [
             c
             for c in res.candidates
             if c.rec.verdict == "supports"
             and c.property_confirmed is not False
             and quote_fits(c, res.slot)
+            and (res.slot.reason != "category" or _cites(c) >= MIN_MEMBER_CITES)
         ]
         keys = list(dict.fromkeys(candidate_key(c) for c in _ordered_picks(res, picks)))
         keys = keys[: min(MAX_LIKELY, max(1, res.slot.need_max))]
