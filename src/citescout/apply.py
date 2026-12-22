@@ -295,6 +295,26 @@ def _append_entries(bib_text: str, entries: dict[str, str]) -> tuple[str, list[s
     return out, [k for k, _ in add]
 
 
+# roles of a named thing that the paper itself uses or compares its results with
+# (`CiteSlot.role`): such a mention is cited where a section first meets the name
+OWN_USE_ROLES = frozenset({"use", "baseline"})
+
+
+def _is_label(sentence: str, name: str) -> bool:
+    """`sentence` opens with `name` as a label: "ZipNN: groups ...", "ZipNN (ours):",
+    or a variant of it in a list of baselines, "ZipNN vanilla:" (up to three words
+    between the name and the colon)."""
+    if not name.strip():
+        return False
+    return bool(
+        re.match(
+            r"\s*" + re.escape(name.strip()) + r"(?:[ \t]+[\w.+-]+){0,3}"
+            r"\s*(?:\([^)]*\))?\s*:",
+            sentence,
+        )
+    )
+
+
 def plan_citations(
     report: ScanReport,
     root: Path,
@@ -355,6 +375,7 @@ def plan_citations(
     named: dict[str, Inserted] = {}  # a named system -> how it was first cited
     top_of = {(f, ln): top for f, ln, _, top in mentions or []}
     cited_in: set[tuple[str, str]] = set()  # (name, top section) cited by the scan
+    written_in: set[tuple[str, str]] = set()  # (key, top section) written there
     repeats = 0
     mentions_left = 0  # mentions of a cited work that take nothing from it
     for item_no, item in enumerate(report.items):
@@ -554,6 +575,20 @@ def plan_citations(
                 if not res.slot.attributes and key in last_at:
                     mentions_left += 1
                     continue
+                # a name the paper uses or measures against is met once in each top
+                # section; its later mentions there are the paper's own use of it
+                # and take nothing from it (whatever the analysis said). A "Name:"
+                # label is a place the reader meets it, and is cited.
+                section = top_of.get((item.file, item.line)) or item.file
+                if (
+                    res.slot.attaches_to in ("name", "term")
+                    and res.slot.role in OWN_USE_ROLES
+                    and (key, section) in written_in
+                    and not _is_label(item.sentence, thing or anchor)
+                ):
+                    mentions_left += 1
+                    continue
+                written_in.add((key, section))
                 done.add(key)
                 last_at[key] = (item.file, item_no)
                 if term:
@@ -607,9 +642,7 @@ def plan_citations(
             where = name_span(m_sent, name)
             if where is None:
                 continue
-            label = re.match(
-                r"\s*" + re.escape(name) + r"\s*(?:\([^)]*\))?\s*:", m_sent
-            )
+            label = _is_label(m_sent, name)
             new_section = (name, m_top) not in seen_top and (
                 (name, m_top) not in cited_in
             )

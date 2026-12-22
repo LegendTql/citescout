@@ -65,19 +65,44 @@ reliably know about these papers; when in doubt choose 0.
 Reply with JSON only: {"choice": <1, 2, 3 or 0>, "why": "<one short sentence>"}"""
 
 
+# A study named by its authors ("Chen et al.") or described by what it did: the lookup
+# verifies only that the surname is among a paper's authors, true of thousands of
+# papers on other subjects (the whole-paper test wrote "He et al." twice with papers by
+# other people named He). The judge chooses the paper that IS the study, or none.
+ORIGIN_WORK_SYSTEM = """\
+You choose the reference for one citation spot. A sentence from a paper refers to a \
+study by its authors ("Chen et al.") or describes a study: what it did, proposed or \
+found. A reader expects there the paper of that study. Up to three candidate papers \
+were found by the surname and the subject.
+
+Choose the candidate that IS that study. Choose 0 when none is:
+- when the sentence gives a surname, it must be among the candidate's authors;
+- the candidate must be about what the sentence says the study did or found: the \
+same subject and the same contribution. A paper by someone of the same surname on \
+another subject is not the study, nor is a paper on a neighbouring question;
+- a candidate that only cites, uses, extends or surveys the study is not it.
+When two candidates are versions of one work (a preprint and its conference paper), \
+choose the peer-reviewed one. Use the title, authors, venue, year and abstract, and \
+what you reliably know about these papers; when in doubt choose 0.
+
+Reply with JSON only: {"choice": <1, 2, 3 or 0>, "why": "<one short sentence>"}"""
+
+
 class _Origin(BaseModel):
     choice: int = 0
     why: str = ""
 
 
 ORIGIN_KINDS = frozenset({"name", "term"})
+WORK_KINDS = frozenset({"authors", "described_work"})
 
 
 def asks_origin(slot: CiteSlot) -> bool:
     """The spots the question fits: a named system, tool or term has ONE reference,
-    the work that introduced it. "Chen et al." (`authors`) and a described study are
-    identified by who wrote them and what they found, not by a name in a title."""
-    return slot.attaches_to in ORIGIN_KINDS
+    the work that introduced it; a study named by its authors or described by what it
+    did has one paper, which the judge must recognise by its authors and its subject
+    (`ORIGIN_WORK_SYSTEM`)."""
+    return slot.attaches_to in ORIGIN_KINDS or slot.attaches_to in WORK_KINDS
 
 
 def _open(res: SlotResult) -> list[SlotCandidate]:
@@ -137,12 +162,15 @@ def _user(res: SlotResult, sentence: str, cands: list[SlotCandidate]) -> str:
         f"What the sentence says about it: {slot.property or '(nothing more)'}",
         "",
     ]
+    work = slot.attaches_to in WORK_KINDS
     for n, c in enumerate(cands, 1):
         p = c.rec.paper
         abstract = _abstract(p.abstract)
         year = p.year if p.year is not None else "(unknown)"
+        lines += [f"Candidate {n}: {p.title}"]
+        if work:  # a study is recognised by who wrote it
+            lines += [f"  Authors: {', '.join(p.authors) or '(unknown)'}"]
         lines += [
-            f"Candidate {n}: {p.title}",
             f"  Venue: {p.venue or '(unknown)'}; year: {year}",
             f"  Abstract: {abstract}",
         ]
@@ -158,8 +186,9 @@ async def confirm_origin(res: SlotResult, sentence: str, llm: LLM) -> SlotResult
     top = _open(res)
     rest = [c for c in res.candidates if not any(c is t for t in top)]
     user = _user(res, sentence, top)  # outside the try: a bug here must raise
+    system = ORIGIN_WORK_SYSTEM if res.slot.attaches_to in WORK_KINDS else ORIGIN_SYSTEM
     try:
-        resp = await llm.complete_json(ORIGIN_SYSTEM, user, _Origin)
+        resp = await llm.complete_json(system, user, _Origin)
     except Exception as e:
         if is_fatal_llm_error(e):
             raise

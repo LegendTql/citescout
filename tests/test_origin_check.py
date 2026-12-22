@@ -141,17 +141,43 @@ async def test_open_claims_pages_and_empty_results_are_not_asked():
     assert fake.calls == []
 
 
-async def test_authors_and_described_studies_are_not_asked_and_keep_the_code_rule():
-    fake = llm(0)
+async def test_authors_and_described_studies_are_asked_which_paper_is_the_study():
+    # "Chen et al.": the lookup verified the surname only, which papers by other
+    # people of that name on any subject share; it is not enough to write it
     by_authors = result([BEATING], attaches_to="authors")
-    assert await confirm_origin(by_authors, SENT, fake) is by_authors
-    study = result([BEATING], attaches_to="described_work")
-    assert await confirm_origin(study, SENT, fake) is study
-    assert fake.calls == []
-    # "Chen et al.": the surnames were verified in code; that is enough to write it
-    assert auto_pick(by_authors) == (["braverman2016beating"], "certain")
-    # a name is not: it needs the judge
-    assert auto_pick(result([BEATING])) == ([], "")
+    assert auto_pick(by_authors) == ([], "")
+    with_authors = BEATING.model_copy(
+        update={
+            "rec": BEATING.rec.model_copy(
+                update={
+                    "paper": BEATING.rec.paper.model_copy(
+                        update={
+                            "authors": ["Vladimir Braverman", "Stephen R. Chestnut"]
+                        }
+                    )
+                }
+            )
+        }
+    )
+    fake = llm(1)
+    res = await confirm_origin(
+        result([with_authors], attaches_to="authors"), SENT, fake
+    )
+    system, user = fake.calls[0][0], fake.calls[0][1]
+    assert "refers to a study by its authors" in system  # the study's own question
+    assert "Authors: Vladimir Braverman, Stephen R. Chestnut" in user
+    assert res.candidates[0].origin is True
+    assert auto_pick(res) == (["braverman2016beating"], "certain")
+    # "none": a described study is not written
+    none = await confirm_origin(
+        result([BEATING], attaches_to="described_work"), SENT, llm(0)
+    )
+    assert none.status == "check_needed" and auto_pick(none) == ([], "")
+    # a name's question does not show authors
+    fake = llm(1)
+    await confirm_origin(result([BEATING]), SENT, fake)
+    assert "Authors:" not in fake.calls[0][1]
+    assert "refers to a study by its authors" not in fake.calls[0][0]
 
 
 async def test_a_paper_the_content_check_refused_is_never_shown_or_chosen():

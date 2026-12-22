@@ -306,3 +306,85 @@ def test_a_quote_that_shares_only_the_papers_subject_states_nothing(monkeypatch)
     bare = slot("claim", "support", "support")
     bare.property = "storage of large language models"  # nothing beyond the subject
     assert not quote_states_claim("lossless storage of language models", bare)
+
+
+def test_key_words_join_word_forms_and_split_hyphenated_words():
+    from citescout.pipeline.auto import key_words
+
+    # one key word for the forms of a word
+    for a, b in (
+        ("graph-based", "navigable small world graphs"),
+        ("decode phase", "autoregressive decoding"),
+        ("hashing-based", "locality-sensitive hash functions"),
+        ("sketching", "compact sketches"),
+        ("tree-based", "randomized trees"),
+        ("delta compression", "compressed deltas"),
+        ("entropy coding", "entropy coders"),
+        ("query processing", "queries are processed"),
+    ):
+        assert key_words(a) & key_words(b), (a, b)
+    assert key_words("graph-based") == {"graph"}  # "based" is a stop word
+    assert key_words("classes") == key_words("class")
+    # not every word joins
+    assert not key_words("graph") & key_words("grammar")
+
+
+def test_a_category_member_named_with_a_hyphen_or_another_word_form_is_kept():
+    s = slot("class", "examples")
+    s.reason, s.anchor_text = "category", "graph-based"
+    hnsw = _dated("hnsw", 2020, "search based on navigable small world graphs")
+    assert auto_pick(res(cands=[hnsw], slot=s)) == (["hnsw"], "likely")
+
+
+def test_a_prior_work_paper_needs_one_key_word_of_the_phrase_not_two():
+    s = slot("class", "examples")
+    s.reason = "prior_work"
+    s.property = "systems that apply delta encoding at the whole-model granularity"
+    one = _dated(
+        "bitdelta", 2024, "decompose fine-tuned weights into a base and a delta"
+    )
+    by_title = _dated(
+        "zip",
+        2025,
+        "we exploit structured differences",
+        title="Delta compression for model hubs",
+    )
+    off = _dated("off", 2023, "we schedule GPU kernels")  # shares nothing
+    keys, _ = auto_pick(res(cands=[one, by_title, off], slot=s))
+    assert set(keys) == {"bitdelta", "zip"}
+
+
+def _cited(key, year, cites, evidence="an entropy coding method"):
+    c = _dated(key, year, evidence)
+    c.rec.paper = c.rec.paper.model_copy(update={"citation_count": cites})
+    return c
+
+
+def test_a_category_writes_its_most_cited_members_first():
+    s = slot("class", "examples")
+    s.reason, s.anchor_text = "category", "entropy coding"  # need_max 5
+    cands = [
+        _cited("rank1", 2011, 119),
+        _cited("rank2", 2004, 3599),
+        _cited("rank3", 1999, 3915),
+        _cited("rank4", 2009, 1019),
+        _cited("rank5", 2001, 2000),
+        _cited("rank6", 2003, 1500),
+        _cited("new", 2024, 5),
+    ]
+    keys, _ = auto_pick(res(cands=cands, slot=s))
+    # the most cited first, and one recent work among the first need_max
+    assert keys == ["rank3", "rank2", "rank5", "rank6", "new"]
+
+
+def test_a_body_of_earlier_work_shows_its_most_cited_old_work_first():
+    s = slot("class", "examples")
+    s.reason, s.property = "prior_work", ""
+    cands = [
+        _cited("old_few", 2012, 10),
+        _cited("old_many", 2014, 900),
+        _cited("new1", 2024, 3),
+        _cited("new2", 2025, 50),
+    ]
+    keys, _ = auto_pick(res(cands=cands, slot=s))
+    assert keys == ["old_many", "new1", "old_few", "new2"]  # recent in ranking order

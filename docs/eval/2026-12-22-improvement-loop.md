@@ -197,4 +197,14 @@ End every turn with the latest ledger row, the total spent so far and the curren
 
 | Round | Date | Change | Tier | Cost | TensorDex recall / extras / wrong | LLM-42 recall / extras / wrong | Kept | Commit |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 2026-12-22 | baseline: TensorDex run 3, LLM-42 run 1 | 4 | $3.39 | 46/148, 53, at least 2 | 13/73, 84, not labeled | - | uncommitted |
+| 0 | 2026-12-22 | baseline: TensorDex run 3, LLM-42 run 1 | 4 | $3.39 | 46/148, 53, at least 2 | 13/73, 84, not labeled | - | 188371e |
+| 1a | 2026-12-22 | Fixes A-D, measured by a free replay of the baseline runs' kept work (frozen journal, today's selection and writing; the judge asked only for the author spots kept in memory): A author and study spots go to the judge (`ORIGIN_WORK_SYSTEM`, authors shown); B key words join word forms and split hyphens, a prior-work paper needs one key word of the phrase; C categories and old prior work by citation count; D a name the paper uses or measures against is cited once per top section, labels ("Name vanilla:") always | 0 | $0.00 (LLM-42: 16,539 tokens) | 48/148 (1: 25/38, 2-4: 7/38, 5+: 16/72), 40, author spots not asked in the replay | 15/73 (1: 7/16, 2-4: 5/43, 5+: 3/14), 79, "He et al." x2 gone, Song/Yuan/Zhang kept | kept (to be confirmed by round 1b) | see round 1b |
+
+### Round 1b: hypothesis (written before the run)
+
+A fresh, recorded run of both papers with fixes A-D. Expected against the baseline:
+recall about +2 on each paper (HNSW, NSG and p-stable LSH at the graph- and
+hashing-based categories; Yuan's paper and labels kept), extras down by about 13 on
+TensorDex and 5 on LLM-42, no wrong "certain" author citation. The model's replies
+differ from the baseline's, so a few pairs either way are noise; the replayed counts
+of round 1a are the like-for-like comparison. Cost about $3.40 for both papers.

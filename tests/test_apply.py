@@ -36,7 +36,7 @@ def res(sentence, anchor, keys, reason="certain", status="found", cands=(), page
         anchor_text=anchor,
         span=(a, a + len(anchor)),
         attaches_to="name",
-        role="use",
+        role="example",  # the analysis's default role for a name
         form="single",
     )
     return SlotResult(
@@ -1063,3 +1063,32 @@ def test_the_runs_spots_are_kept_for_the_evaluation():
         ("t1", "Other study", "partial"),
     ]
     assert "abstract" not in json.dumps(out)
+
+
+def test_a_name_the_paper_uses_is_cited_once_in_each_section_and_at_labels(tmp_path):
+    intro = (
+        "We build on SGLang for serving. SGLang batches requests well. "
+        "SGLang: a serving engine with a radix cache. SGLang shows the same trend.\n"
+    )
+    files = project(tmp_path, intro=intro)
+    sents = [
+        "We build on SGLang for serving.",
+        "SGLang batches requests well.",
+        "SGLang: a serving engine with a radix cache.",
+        "SGLang shows the same trend.",
+    ]
+    items = []
+    for n, t in enumerate(sents):
+        r = res(t, "SGLang", ["sglang"], cands=[cand("sglang", "SGLang")])
+        r.slot.thing = "SGLang"
+        r.slot.role = "background" if n == 3 else "use"  # n == 3: not its own use
+        items.append(ScanItem(
+            file="sec/intro.tex", line=1, section="intro", sentence=t,
+            needs_citation=True, slot_results=[r],
+        ))  # fmt: skip
+    plan = ap.plan_citations(ScanReport(items=items), tmp_path, files, MAIN + intro)
+    new = plan.texts["sec/intro.tex"]
+    # first mention, the label, and the sentence of another role; not the second use
+    assert new.count("\\cite{sglang}") == 3
+    assert "SGLang batches requests well." in new
+    assert any("not cited again" in n for n in plan.notes)

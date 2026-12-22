@@ -103,11 +103,31 @@ _STOP = frozenset(
 )
 
 
+# endings taken off before the cut, longest first ("indexes" and "index", "decoding"
+# and "decode", "graphs" and "graph" give one key word)
+_ENDINGS = ("ings", "ing", "ions", "ion", "ers", "er", "ies", "es", "ed", "s")
+
+
+def _stem(word: str) -> str:
+    """A light stem: one ending off (not below three letters, not the "s" of
+    "-ss"), then a final "e", then the first six letters."""
+    for end in _ENDINGS:
+        if word.endswith(end) and len(word) - len(end) >= 3:
+            if end == "s" and word.endswith("ss"):
+                break
+            word = word[: -len(end)] + ("y" if end == "ies" else "")
+            break
+    if word.endswith("e") and len(word) > 3:
+        word = word[:-1]
+    return word[:6]
+
+
 def key_words(text: str | None) -> set[str]:
-    """Content words of `text`, cut to their first six letters (a light stem)."""
+    """Content words of `text`, lightly stemmed (`_stem`). The parts of a hyphenated
+    word count apart: "graph-based" is "graph" (and the stop word "based")."""
     return {
-        w[:6]
-        for w in re.findall(r"[a-z][a-z0-9-]+", (text or "").lower())
+        _stem(w)
+        for w in re.findall(r"[a-z][a-z0-9]+", (text or "").lower())
         if w not in _STOP and len(w) > 2
     }
 
@@ -135,6 +155,21 @@ def quote_states_claim(evidence: str | None, slot) -> bool:
     return len(want & key_words(evidence)) >= min(CLAIM_QUOTE_MIN, len(want))
 
 
+def quote_names_work(evidence: str | None, title: str, slot) -> bool:
+    """A paper for a "prior works" phrase ("prior works show that delta compression
+    is effective"): one of a body of earlier work, which the judge rated as
+    supporting the phrase. Its quote or title shares a key word of what the spot asks
+    (`property`), not counting the thing's name nor the paper's own subject. The test
+    of a claim (CLAIM_QUOTE_MIN words) refused papers of exactly that work whose quote
+    tells their own contribution in other words."""
+    if not slot.property.strip():
+        return True
+    want = key_words(slot.property) - key_words(slot.thing) - _topic_words()
+    if not want:
+        return False  # the phrase says nothing beyond the paper's subject
+    return bool(want & (key_words(evidence) | key_words(title)))
+
+
 def quote_shows_member(evidence: str | None, title: str, slot) -> bool:
     """A category's member: its quote or title names the category (one key word of
     the anchor, "entropy coding" -> "entropy"); a paper on a neighbouring subject
@@ -148,14 +183,18 @@ def quote_shows_member(evidence: str | None, title: str, slot) -> bool:
 RECENT_YEARS = 3  # "recent": at most this many years before the newest candidate
 
 
+def _cites(c: SlotCandidate) -> int:
+    return c.rec.paper.citation_count or 0
+
+
 def _ordered_picks(res: SlotResult, picks: list[SlotCandidate]) -> list[SlotCandidate]:
     """The order of an open spot's supporting papers. A body of earlier work
-    ("prior works on X"): recent and high-impact work alternate, so the spot shows
-    both (the ranking put top venues and much-cited work first). A category: the
-    ranking's order (much-cited work and classics first) with at least one recent
-    work among the first `need_max` when there is one. Recent: published at most
+    ("prior works on X"): high-impact work (the most cited first) and recent work (in
+    the ranking's order) alternate, so the spot shows both. A category: the most
+    cited members first, the classics a reader expects, with at least one recent work
+    among the first `need_max` when there is one. Recent: published at most
     RECENT_YEARS before the newest candidate of the spot (the run's cutoff, or this
-    year)."""
+    year). Equal counts keep the ranking's order."""
     years = [c.rec.paper.year for c in res.candidates if c.rec.paper.year]
     if not years or res.slot.reason not in ("prior_work", "category"):
         return picks
@@ -166,13 +205,14 @@ def _ordered_picks(res: SlotResult, picks: list[SlotCandidate]) -> list[SlotCand
 
     if res.slot.reason == "prior_work":
         new = [c for c in picks if recent(c)]
-        old = [c for c in picks if not recent(c)]
+        old = sorted((c for c in picks if not recent(c)), key=_cites, reverse=True)
         out: list[SlotCandidate] = []
         while new or old:
             for side in (old, new):  # high impact first, then a recent one
                 if side:
                     out.append(side.pop(0))
         return out
+    picks = sorted(picks, key=_cites, reverse=True)
     room = max(1, res.slot.need_max)
     head = picks[:room]
     if any(recent(c) for c in head):
@@ -220,10 +260,10 @@ def auto_pick(
         # name, a term, authors or a described study has ONE paper to identify
         if res.slot.attaches_to in NAMED_KINDS:
             top = res.candidates[0]
-            # a name or a term: the judge chose its reference (`origin_check`);
-            # authors or a described study: identified and verified in code
-            ask = origin and res.slot.attaches_to in ("name", "term")
-            sure = top.origin is True if ask else top.identity == "verified"
+            # the judge chose its reference (`origin_check`): a name or a term by
+            # what introduced it, authors or a described study by who wrote it and
+            # what it did (a surname alone matches papers on any subject)
+            sure = top.origin is True if origin else top.identity == "verified"
             if sure and top.property_confirmed is not False:
                 return [candidate_key(top)], "certain"
             return [], ""
@@ -247,12 +287,15 @@ def auto_pick(
 
 
 def quote_fits(c: SlotCandidate, slot) -> bool:
-    """The judge's quote for an open spot says what the spot asks: a claim, a fact
-    or a body of earlier work shares its key words (`quote_states_claim`); a
-    category's member names the category (`quote_shows_member`)."""
+    """The judge's quote for an open spot says what the spot asks: a claim or a fact
+    shares its key words (`quote_states_claim`); a paper of a body of earlier work
+    shares one (`quote_names_work`); a category's member names the category
+    (`quote_shows_member`)."""
     if slot.reason == "category":
         return quote_shows_member(c.rec.evidence, c.rec.paper.title, slot)
-    if slot.attaches_to in ("claim", "fact") or slot.reason == "prior_work":
+    if slot.reason == "prior_work":
+        return quote_names_work(c.rec.evidence, c.rec.paper.title, slot)
+    if slot.attaches_to in ("claim", "fact"):
         return quote_states_claim(c.rec.evidence, slot)
     return True
 
