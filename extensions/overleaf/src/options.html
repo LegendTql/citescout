@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CiteScout for Overleaf</title>
+  <style>
+    :root { --text: #1b222c; --muted: #5d6879; --border: #e3e6ea; --surface: #ffffff; --subtle: #f6f8fa;
+      --accent: #2f6fed; --accent-hover: #245bd0; --accent-soft: #eaf1ff; --good: #1a7f4b; --good-bg: #e6f6ed;
+      --err: #b42318; --err-bg: #fdecea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 40px 16px; background: var(--subtle); color: var(--text);
+      font: 14px/1.5 "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .card { max-width: 560px; margin: 0 auto; padding: 28px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: 0 4px 16px rgba(27,34,44,.08); }
+    .head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    .head img { width: 36px; height: 36px; border-radius: 8px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    .lead { margin: 0 0 8px; color: var(--muted); }
+    .field { margin-top: 20px; }
+    label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+    ol.order { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; }
+    ol.order li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--border); font-size: 13px; }
+    ol.order li:first-child { border-top: none; }
+    ol.order li.off { color: var(--muted); }
+    ol.order input { width: auto; margin: 0; }
+    ol.order .rank { width: 1.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
+    ol.order .name { flex: 1; }
+    ol.order button { padding: 2px 8px; font-size: 12px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+      color: var(--text); font: inherit; }
+    input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+    .row { display: flex; gap: 8px; }
+    .row input { flex: 1; }
+    .help { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: var(--subtle);
+      padding: 1px 4px; border-radius: 4px; }
+    button { font: inherit; cursor: pointer; border-radius: 8px; padding: 8px 16px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-weight: 500; }
+    button:hover { background: var(--subtle); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button:disabled { opacity: .5; pointer-events: none; }
+    .actions { display: flex; gap: 10px; margin-top: 24px; }
+    #status { margin-top: 16px; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+    #status[hidden] { display: none; }
+    #status.ok { background: var(--good-bg); color: var(--good); }
+    #status.err { background: var(--err-bg); color: var(--err); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="head"><img src="icons/icon48.png" alt=""><h1>CiteScout for Overleaf</h1></div>
+    <p class="lead">Connects Overleaf to the CiteScout server running on your machine.</p>
+
+    <div class="field">
+      <label for="server">Server URL</label>
+      <input id="server" autocomplete="off" spellcheck="false">
+      <p class="help">Must be http://127.0.0.1:&lt;port&gt;, the port your server runs on.</p>
+    </div>
+    <div class="field">
+      <label for="token">Token</label>
+      <div class="row">
+        <input id="token" type="password" autocomplete="off" spellcheck="false">
+        <button id="toggle" type="button" aria-controls="token">Show</button>
+      </div>
+      <p class="help">Run <code>citescout serve --show-token</code> on the machine where the server runs and paste the
+      result. It is stored in this browser only.</p>
+    </div>
+    <div class="field">
+      <label for="mode">Mode</label>
+      <select id="mode">
+        <option value="auto">auto (default: the server chooses; slots when a local index exists)</option>
+        <option value="slots">slots (one answer per citation spot; reuses your bib, page sources)</option>
+        <option value="pipeline">pipeline (fixed local pipeline)</option>
+        <option value="agent">agent (Crawler)</option>
+      </select>
+      <p class="help">Leave on auto unless you are comparing engines.</p>
+    </div>
+    <div class="field">
+      <label for="prefPreset">Ranking preference</label>
+      <select id="prefPreset">
+        <option value="server">Server default</option>
+        <option value="off">Off (relevance only)</option>
+        <option value="default">Recommended (depends on what the spot needs)</option>
+        <option value="recent_top">Recent work from top venues</option>
+        <option value="classic">Classic, foundational work</option>
+        <option value="custom">Custom order</option>
+      </select>
+      <p class="help">Reorders papers that fit the sentence; it never adds an unrelated paper or hides one.</p>
+      <ol id="prefOrder" class="order" hidden></ol>
+    </div>
+
+    <div class="actions">
+      <button id="save" class="primary" type="button">Save</button>
+      <button id="test" type="button">Test connection</button>
+    </div>
+    <div id="status" role="status" hidden></div>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+{
+  "name": "citescout-vscode",
+  "displayName": "CiteScout",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "citescout",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "dist/extension.js",
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
+    "test": "vitest run",
+    "vscode:prepublish": "npm run build",
+    "package": "NODE_OPTIONS=\"--require ./scripts/node18-file-shim.cjs\" vsce package --no-dependencies -o citescout.vsix"
+  },
+  "dependencies": {
+    "@citescout/shared": "0.1.0"
+  },
+  "description": "Find, verify and insert citations for LaTeX documents using a local CiteScout server.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LegendTql/citescout.git",
+    "directory": "extensions/vscode"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:latex",
+    "onCommand:citescout.find",
+    "onCommand:citescout.scan",
+    "onCommand:citescout.setToken"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "citescout.find",
+        "title": "CiteScout: Find citations"
+      },
+      {
+        "command": "citescout.scan",
+        "title": "CiteScout: Scan document"
+      },
+      {
+        "command": "citescout.setToken",
+        "title": "CiteScout: Set token"
+      }
+    ],
+    "configuration": {
+      "title": "CiteScout",
+      "properties": {
+        "citescout.serverUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:47321",
+          "pattern": "^http://127\\.0\\.0\\.1(:[0-9]+)?/?$",
+          "patternErrorMessage": "Use http://127.0.0.1:<port> (not localhost: it can resolve to ::1, where another user could listen).",
+          "description": "URL of the local CiteScout server: http://127.0.0.1:<port> only (the server listens on 127.0.0.1; `localhost` is refused because it can resolve to ::1, where another user could listen)."
+        },
+        "citescout.mode": {
+          "type": "string",
+          "enum": ["auto", "slots", "pipeline", "agent"],
+          "default": "auto",
+          "description": "Engine mode for Find and Scan. auto (default): let the server choose (slots when a local index exists, else pipeline). slots: one answer per citation spot, reuses your bibliography and points to page sources (needs the local index). pipeline: fixed local pipeline. agent: Crawler."
+        },
+        "citescout.preferencePreset": {
+          "type": "string",
+          "enum": ["server", "off", "default", "recent_top", "classic", "custom"],
+          "enumDescriptions": [
+            "Leave it to the server's configuration.",
+            "Relevance only.",
+            "Recommended: the order depends on what the citation spot needs.",
+            "Recent work from top venues first.",
+            "Classic, foundational work first.",
+            "Your own order (citescout.preferenceOrder)."
+          ],
+          "default": "server",
+          "description": "Ranking preference among papers that fit the sentence. It reorders results; it never adds an unrelated paper or hides one."
+        },
+        "citescout.preferenceOrder": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["co_cited", "ccf_a", "cited", "recent", "classic"] },
+          "uniqueItems": true,
+          "default": ["co_cited", "ccf_a", "recent", "cited"],
+          "description": "Custom order, most important first: co_cited (cited together with the best matches or your .bib), ccf_a (CCF-A venue), cited (many citations a year), recent (last three years), classic (older than ten years, well cited). Used when citescout.preferencePreset is custom."
+        },
+        "citescout.serveCommand": {
+          "type": "string",
+          "default": "citescout serve",
+          "description": "Command used to start the server when it is not running."
+        },
+        "citescout.autoStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start the server automatically when it is not reachable."
+        },
+        "citescout.maxClaims": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "description": "Maximum claims to search citations for in a scan."
+        },
+        "citescout.maxAudit": {
+          "type": "integer",
+          "default": 50,
+          "minimum": 1,
+          "description": "Maximum existing citations to check in a scan."
+        }
+      }
+    }
+  }
+}

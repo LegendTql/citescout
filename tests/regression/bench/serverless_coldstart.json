@@ -1,0 +1,43 @@
+{
+  "input": "Cold-start latency is a major problem for serverless computing platforms.",
+  "k": 10,
+  "kind_hint": "topic",
+  "min_hits": 2,
+  "papers": [
+    {
+      "title": "Peeking Behind the Curtains of Serverless Platforms",
+      "name": "Peeking",
+      "venue": "ATC",
+      "year": 2018,
+      "external": false
+    },
+    {
+      "title": "SOCK: Rapid Task Provisioning with Serverless-Optimized Containers",
+      "name": "SOCK",
+      "venue": "ATC",
+      "year": 2018,
+      "external": false
+    },
+    {
+      "title": "Firecracker: Lightweight Virtualization for Serverless Applications",
+      "name": "Firecracker",
+      "venue": "NSDI",
+      "year": 2020,
+      "external": false
+    },
+    {
+      "title": "Catalyzer: Sub-millisecond Startup for Serverless Computing with Initialization-less Booting",
+      "name": "Catalyzer",
+      "venue": "ASPLOS",
+      "year": 2020,
+      "external": false
+    },
+    {
+      "title": "Serverless in the Wild: Characterizing and Optimizing the Serverless Workload at a Large Cloud Provider",
+      "name": "Serverless in the Wild",
+      "venue": "ATC",
+      "year": 2020,
+      "external": false
+    }
+  ]
+}

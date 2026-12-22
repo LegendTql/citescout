@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/sgevl1nS8nI2ix/LxDBIKHORPVI</id>
+  <title>arXiv Query: search_query=all:attention&amp;id_list=&amp;start=0&amp;max_results=2</title>
+  <updated>2026-12-11T08:34:25Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:attention&amp;start=0&amp;max_results=2&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>2</opensearch:itemsPerPage>
+  <opensearch:totalResults>105410</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2202.09741v5</id>
+    <title>Visual Attention Network</title>
+    <updated>2022-07-11T04:21:37Z</updated>
+    <link href="https://arxiv.org/abs/2202.09741v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2202.09741v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>While originally designed for natural language processing tasks, the self-attention mechanism has recently taken various computer vision areas by storm. However, the 2D nature of images brings three challenges for applying self-attention in computer vision. (1) Treating images as 1D sequences neglects their 2D structures. (2) The quadratic complexity is too expensive for high-resolution images. (3) It only captures spatial adaptability but ignores channel adaptability. In this paper, we propose a novel linear attention named large kernel attention (LKA) to enable self-adaptive and long-range correlations in self-attention while avoiding its shortcomings. Furthermore, we present a neural network based on LKA, namely Visual Attention Network (VAN). While extremely simple, VAN surpasses similar size vision transformers(ViTs) and convolutional neural networks(CNNs) in various tasks, including image classification, object detection, semantic segmentation, panoptic segmentation, pose estimation, etc. For example, VAN-B6 achieves 87.8% accuracy on ImageNet benchmark and set new state-of-the-art performance (58.2 PQ) for panoptic segmentation. Besides, VAN-B2 surpasses Swin-T 4% mIoU (50.1 vs. 46.1) for semantic segmentation on ADE20K benchmark, 2.6% AP (48.8 vs. 46.2) for object detection on COCO dataset. It provides a novel method and a simple yet strong baseline for the community. Code is available at https://github.com/Visual-Attention-Network.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-02-20T06:35:18Z</published>
+    <arxiv:comment>Code is available at https://github.com/Visual-Attention-Network</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Meng-Hao Guo</name>
+    </author>
+    <author>
+      <name>Cheng-Ze Lu</name>
+    </author>
+    <author>
+      <name>Zheng-Ning Liu</name>
+    </author>
+    <author>
+      <name>Ming-Ming Cheng</name>
+    </author>
+    <author>
+      <name>Shi-Min Hu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2303.17696v1</id>
+    <title>Dual Cross-Attention for Medical Image Segmentation</title>
+    <updated>2023-03-30T20:24:57Z</updated>
+    <link href="https://arxiv.org/abs/2303.17696v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2303.17696v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We propose Dual Cross-Attention (DCA), a simple yet effective attention module that is able to enhance skip-connections in U-Net-based architectures for medical image segmentation. DCA addresses the semantic gap between encoder and decoder features by sequentially capturing channel and spatial dependencies across multi-scale encoder features. First, the Channel Cross-Attention (CCA) extracts global channel-wise dependencies by utilizing cross-attention across channel tokens of multi-scale encoder features. Then, the Spatial Cross-Attention (SCA) module performs cross-attention to capture spatial dependencies across spatial tokens. Finally, these fine-grained encoder features are up-sampled and connected to their corresponding decoder parts to form the skip-connection scheme. Our proposed DCA module can be integrated into any encoder-decoder architecture with skip-connections such as U-Net and its variants. We test our DCA module by integrating it into six U-Net-based architectures such as U-Net, V-Net, R2Unet, ResUnet++, DoubleUnet and MultiResUnet. Our DCA module shows Dice Score improvements up to 2.05% on GlaS, 2.74% on MoNuSeg, 1.37% on CVC-ClinicDB, 1.12% on Kvasir-Seg and 1.44% on Synapse datasets. Our codes are available at: https://github.com/gorkemcanates/Dual-Cross-Attention</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-03-30T20:24:57Z</published>
+    <arxiv:comment>Code: https://github.com/gorkemcanates/Dual-Cross-Attention</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Gorkem Can Ates</name>
+    </author>
+    <author>
+      <name>Prasoon Mohan</name>
+    </author>
+    <author>
+      <name>Emrah Celik</name>
+    </author>
+    <arxiv:doi>10.1016/j.engappai.2023.107139</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.engappai.2023.107139" title="doi"/>
+  </entry>
+</feed>

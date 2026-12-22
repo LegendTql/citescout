@@ -1,0 +1,15 @@
+<!ENTITY uuml "&#252;">
+<!ENTITY Scaron "&#352;">
+<!ELEMENT dblp ANY>
+<!ELEMENT article ANY>
+<!ELEMENT inproceedings ANY>
+<!ATTLIST article key CDATA #REQUIRED mdate CDATA #IMPLIED>
+<!ATTLIST inproceedings key CDATA #REQUIRED mdate CDATA #IMPLIED>
+<!ELEMENT author ANY>
+<!ELEMENT title ANY>
+<!ELEMENT pages ANY>
+<!ELEMENT year ANY>
+<!ELEMENT booktitle ANY>
+<!ELEMENT journal ANY>
+<!ELEMENT ee ANY>
+<!ELEMENT url ANY>

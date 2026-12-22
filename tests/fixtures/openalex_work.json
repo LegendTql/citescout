@@ -1,0 +1,459 @@
+{
+ "id": "https://openalex.org/W2108183412",
+ "doi": "https://doi.org/10.1145/146941.146943",
+ "title": "The design and implementation of a log-structured file system",
+ "display_name": "The design and implementation of a log-structured file system",
+ "publication_year": 1992,
+ "publication_date": "1992-02-01",
+ "ids": {
+  "openalex": "https://openalex.org/W2108183412",
+  "doi": "https://doi.org/10.1145/146941.146943",
+  "mag": "2108183412"
+ },
+ "cited_by_count": 1591,
+ "referenced_works": [
+  "https://openalex.org/W1973507662",
+  "https://openalex.org/W1984252352",
+  "https://openalex.org/W2012426216"
+ ],
+ "abstract_inverted_index": {
+  "This": [
+   0
+  ],
+  "paper": [
+   1
+  ],
+  "presents": [
+   2
+  ],
+  "a": [
+   3,
+   11,
+   26,
+   81,
+   95,
+   104,
+   116
+  ],
+  "new": [
+   4
+  ],
+  "technique": [
+   5
+  ],
+  "for": [
+   6,
+   70,
+   135,
+   144,
+   153,
+   166
+  ],
+  "disk": [
+   7,
+   23,
+   69,
+   164
+  ],
+  "storage": [
+   8
+  ],
+  "management": [
+   9
+  ],
+  "called": [
+   10,
+   121
+  ],
+  "log-structured": [
+   12,
+   16,
+   118
+  ],
+  "file": [
+   13,
+   17,
+   33,
+   119,
+   128,
+   170
+  ],
+  "system.": [
+   14
+  ],
+  "A": [
+   15
+  ],
+  "system": [
+   18,
+   120
+  ],
+  "writes": [
+   19,
+   137
+  ],
+  "all": [
+   20
+  ],
+  "modifications": [
+   21
+  ],
+  "to": [
+   22,
+   63,
+   84
+  ],
+  "sequentially": [
+   24
+  ],
+  "in": [
+   25
+  ],
+  "log-like": [
+   27
+  ],
+  "structure,": [
+   28
+  ],
+  "thereby": [
+   29
+  ],
+  "speeding": [
+   30
+  ],
+  "up": [
+   31
+  ],
+  "both": [
+   32
+  ],
+  "writing": [
+   34
+  ],
+  "and": [
+   35,
+   79,
+   111,
+   146
+  ],
+  "crash": [
+   36
+  ],
+  "recovery.": [
+   37
+  ],
+  "The": [
+   38
+  ],
+  "log": [
+   39,
+   59,
+   76
+  ],
+  "is": [
+   40,
+   155
+  ],
+  "the": [
+   41,
+   58,
+   75,
+   86,
+   101,
+   151,
+   163
+  ],
+  "only": [
+   42,
+   175
+  ],
+  "structure": [
+   43
+  ],
+  "on": [
+   44,
+   68,
+   109
+  ],
+  "disk;": [
+   45
+  ],
+  "it": [
+   46,
+   124
+  ],
+  "contains": [
+   47
+  ],
+  "indexing": [
+   48
+  ],
+  "information": [
+   49,
+   88
+  ],
+  "so": [
+   50
+  ],
+  "that": [
+   51,
+   99
+  ],
+  "files": [
+   52
+  ],
+  "can": [
+   53,
+   159,
+   173
+  ],
+  "be": [
+   54
+  ],
+  "read": [
+   55
+  ],
+  "back": [
+   56
+  ],
+  "from": [
+   57,
+   89
+  ],
+  "efficiently.": [
+   60
+  ],
+  "In": [
+   61
+  ],
+  "order": [
+   62,
+   132
+  ],
+  "maintain": [
+   64
+  ],
+  "large": [
+   65,
+   147
+  ],
+  "free": [
+   66
+  ],
+  "areas": [
+   67
+  ],
+  "fast": [
+   71
+  ],
+  "writing,": [
+   72,
+   167
+  ],
+  "we": [
+   73
+  ],
+  "divide": [
+   74
+  ],
+  "into": [
+   77
+  ],
+  "segments": [
+   78
+  ],
+  "use": [
+   80,
+   160,
+   174
+  ],
+  "segment": [
+   82
+  ],
+  "cleaner": [
+   83
+  ],
+  "compress": [
+   85
+  ],
+  "live": [
+   87
+  ],
+  "heavily": [
+   90
+  ],
+  "fragmented": [
+   91
+  ],
+  "segments.": [
+   92
+  ],
+  "We": [
+   93,
+   113
+  ],
+  "present": [
+   94
+  ],
+  "series": [
+   96
+  ],
+  "of": [
+   97,
+   103,
+   133,
+   162
+  ],
+  "simulations": [
+   98
+  ],
+  "demonstrate": [
+   100
+  ],
+  "efficiency": [
+   102
+  ],
+  "simple": [
+   105
+  ],
+  "cleaning": [
+   106,
+   154
+  ],
+  "policy": [
+   107
+  ],
+  "based": [
+   108
+  ],
+  "cost": [
+   110
+  ],
+  "benefit.": [
+   112
+  ],
+  "have": [
+   114
+  ],
+  "implemented": [
+   115
+  ],
+  "prototype": [
+   117
+  ],
+  "Sprite": [
+   122,
+   157
+  ],
+  "LFS;": [
+   123
+  ],
+  "outperforms": [
+   125
+  ],
+  "current": [
+   126
+  ],
+  "Unix": [
+   127,
+   142,
+   169
+  ],
+  "systems": [
+   129,
+   171
+  ],
+  "by": [
+   130
+  ],
+  "an": [
+   131
+  ],
+  "magnitude": [
+   134
+  ],
+  "small-file": [
+   136
+  ],
+  "while": [
+   138
+  ],
+  "matching": [
+   139
+  ],
+  "or": [
+   140
+  ],
+  "exceeding": [
+   141
+  ],
+  "performance": [
+   143
+  ],
+  "reads": [
+   145
+  ],
+  "writes.": [
+   148
+  ],
+  "Even": [
+   149
+  ],
+  "when": [
+   150
+  ],
+  "overhead": [
+   152
+  ],
+  "included,": [
+   156
+  ],
+  "LFS": [
+   158
+  ],
+  "70%": [
+   161
+  ],
+  "bandwidth": [
+   165
+  ],
+  "whereas": [
+   168
+  ],
+  "typically": [
+   172
+  ],
+  "5\u201310%.": [
+   176
+  ]
+ },
+ "primary_location": {
+  "landing_page_url": "https://doi.org/10.1145/146941.146943",
+  "source": {
+   "id": "https://openalex.org/S193109227",
+   "display_name": "ACM Transactions on Computer Systems",
+   "type": "journal"
+  }
+ },
+ "locations": [
+  {
+   "landing_page_url": "https://doi.org/10.1145/146941.146943",
+   "source": {
+    "display_name": "ACM Transactions on Computer Systems",
+    "type": "journal"
+   }
+  }
+ ],
+ "authorships": [
+  {
+   "author": {
+    "display_name": "Mendel Rosenblum"
+   }
+  },
+  {
+   "author": {
+    "display_name": "John K. Ousterhout"
+   }
+  }
+ ]
+}

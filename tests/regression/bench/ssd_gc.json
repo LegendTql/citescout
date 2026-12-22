@@ -1,0 +1,13 @@
+{
+  "input": "Garbage collection in flash-based SSDs causes write amplification, which degrades both write performance and device lifetime.",
+  "k": 10,
+  "top": 3,
+  "papers": [
+    {
+      "title": "Write amplification analysis in flash-based solid state drives",
+      "venue": "SYSTOR",
+      "year": 2009,
+      "external": false
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "input": "Kernel-bypass dataplanes achieve microsecond-scale latency for datacenter applications.",
+  "k": 10,
+  "kind_hint": "topic",
+  "min_hits": 4,
+  "papers": [
+    {
+      "title": "mTCP: a Highly Scalable User-level TCP Stack for Multicore Systems",
+      "name": "mTCP",
+      "venue": "NSDI",
+      "year": 2014,
+      "external": false
+    },
+    {
+      "title": "IX: A Protected Dataplane Operating System for High Throughput and Low Latency",
+      "name": "IX",
+      "venue": "OSDI",
+      "year": 2014,
+      "external": false
+    },
+    {
+      "title": "Arrakis: The Operating System is the Control Plane",
+      "name": "Arrakis",
+      "venue": "OSDI",
+      "year": 2014,
+      "external": false
+    },
+    {
+      "title": "ZygOS: Achieving Low Tail Latency for Microsecond-scale Networked Tasks",
+      "name": "ZygOS",
+      "venue": "SOSP",
+      "year": 2017,
+      "external": false
+    },
+    {
+      "title": "Shinjuku: Preemptive Scheduling for μsecond-scale Tail Latency",
+      "name": "Shinjuku",
+      "venue": "NSDI",
+      "year": 2019,
+      "external": false
+    },
+    {
+      "title": "Shenango: Achieving High CPU Efficiency for Latency-sensitive Datacenter Workloads",
+      "name": "Shenango",
+      "venue": "NSDI",
+      "year": 2019,
+      "external": false
+    },
+    {
+      "title": "Snap: a Microkernel Approach to Host Networking",
+      "name": "Snap",
+      "venue": "SOSP",
+      "year": 2019,
+      "external": false
+    },
+    {
+      "title": "Caladan: Mitigating Interference at Microsecond Timescales",
+      "name": "Caladan",
+      "venue": "OSDI",
+      "year": 2020,
+      "external": false
+    }
+  ]
+}

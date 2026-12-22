@@ -1,0 +1,823 @@
+{
+ "meta": {
+  "count": 2
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2156580773",
+   "doi": null,
+   "title": "In search of an understandable consensus algorithm",
+   "display_name": "In search of an understandable consensus algorithm",
+   "publication_year": 2014,
+   "publication_date": "2014-06-19",
+   "ids": {
+    "openalex": "https://openalex.org/W2156580773",
+    "mag": "2156580773"
+   },
+   "cited_by_count": 3505,
+   "referenced_works": [
+    "https://openalex.org/W192446467",
+    "https://openalex.org/W1504504841",
+    "https://openalex.org/W1549820118",
+    "https://openalex.org/W1814543774",
+    "https://openalex.org/W1973501242",
+    "https://openalex.org/W1992428285",
+    "https://openalex.org/W1992479210",
+    "https://openalex.org/W1997208666",
+    "https://openalex.org/W2000832815",
+    "https://openalex.org/W2012481411",
+    "https://openalex.org/W2013409485",
+    "https://openalex.org/W2016404663",
+    "https://openalex.org/W2067348620",
+    "https://openalex.org/W2067740651",
+    "https://openalex.org/W2068739275",
+    "https://openalex.org/W2075854425",
+    "https://openalex.org/W2101939036",
+    "https://openalex.org/W2106670435",
+    "https://openalex.org/W2108183412",
+    "https://openalex.org/W2109213558",
+    "https://openalex.org/W2117708189",
+    "https://openalex.org/W2119565742",
+    "https://openalex.org/W2119738171",
+    "https://openalex.org/W2134337235",
+    "https://openalex.org/W2138949781",
+    "https://openalex.org/W2143149536",
+    "https://openalex.org/W2152465173",
+    "https://openalex.org/W2182688186",
+    "https://openalex.org/W2249200448",
+    "https://openalex.org/W2293633413",
+    "https://openalex.org/W2624304035",
+    "https://openalex.org/W3100217861",
+    "https://openalex.org/W3102520210"
+   ],
+   "abstract_inverted_index": {
+    "Raft": [
+     0,
+     33,
+     53,
+     93,
+     102
+    ],
+    "is": [
+     1,
+     19,
+     27,
+     94
+    ],
+    "a": [
+     2,
+     7,
+     12,
+     41,
+     71,
+     88,
+     105
+    ],
+    "consensus": [
+     3
+    ],
+    "algorithm": [
+     4
+    ],
+    "for": [
+     5,
+     44,
+     96,
+     108
+    ],
+    "managing": [
+     6
+    ],
+    "replicated": [
+     8
+    ],
+    "log.": [
+     9
+    ],
+    "It": [
+     10
+    ],
+    "produces": [
+     11
+    ],
+    "result": [
+     13
+    ],
+    "equivalent": [
+     14
+    ],
+    "to": [
+     15,
+     50,
+     76,
+     98,
+     117
+    ],
+    "(multi-)Paxos,": [
+     16
+    ],
+    "and": [
+     17,
+     38,
+     66,
+     68
+    ],
+    "it": [
+     18,
+     69
+    ],
+    "as": [
+     20,
+     22,
+     61
+    ],
+    "efficient": [
+     21
+    ],
+    "Paxos,": [
+     23
+    ],
+    "but": [
+     24
+    ],
+    "its": [
+     25
+    ],
+    "structure": [
+     26
+    ],
+    "different": [
+     28
+    ],
+    "from": [
+     29,
+     87
+    ],
+    "Paxos;": [
+     30
+    ],
+    "this": [
+     31
+    ],
+    "makes": [
+     32
+    ],
+    "more": [
+     34
+    ],
+    "understandable": [
+     35
+    ],
+    "than": [
+     36,
+     100
+    ],
+    "Paxos": [
+     37
+    ],
+    "also": [
+     39,
+     103
+    ],
+    "provides": [
+     40
+    ],
+    "better": [
+     42
+    ],
+    "foundation": [
+     43
+    ],
+    "build-ing": [
+     45
+    ],
+    "practical": [
+     46
+    ],
+    "systems.": [
+     47
+    ],
+    "In": [
+     48
+    ],
+    "order": [
+     49
+    ],
+    "enhance": [
+     51
+    ],
+    "understandabil-ity,": [
+     52
+    ],
+    "separates": [
+     54
+    ],
+    "the": [
+     55,
+     78,
+     110
+    ],
+    "key": [
+     56
+    ],
+    "elements": [
+     57
+    ],
+    "of": [
+     58,
+     74,
+     80
+    ],
+    "consensus,": [
+     59
+    ],
+    "such": [
+     60
+    ],
+    "leader": [
+     62
+    ],
+    "election,": [
+     63
+    ],
+    "log": [
+     64
+    ],
+    "replication,": [
+     65
+    ],
+    "safety,": [
+     67
+    ],
+    "enforces": [
+     70
+    ],
+    "stronger": [
+     72
+    ],
+    "degree": [
+     73
+    ],
+    "coherency": [
+     75
+    ],
+    "reduce": [
+     77
+    ],
+    "number": [
+     79
+    ],
+    "states": [
+     81
+    ],
+    "that": [
+     82,
+     92
+    ],
+    "must": [
+     83
+    ],
+    "be": [
+     84
+    ],
+    "considered.": [
+     85
+    ],
+    "Results": [
+     86
+    ],
+    "user": [
+     89
+    ],
+    "study": [
+     90
+    ],
+    "demonstrate": [
+     91
+    ],
+    "easier": [
+     95
+    ],
+    "students": [
+     97
+    ],
+    "learn": [
+     99
+    ],
+    "Paxos.": [
+     101
+    ],
+    "includes": [
+     104
+    ],
+    "new": [
+     106
+    ],
+    "mechanism": [
+     107
+    ],
+    "changing": [
+     109
+    ],
+    "cluster": [
+     111
+    ],
+    "membership,": [
+     112
+    ],
+    "which": [
+     113
+    ],
+    "uses": [
+     114
+    ],
+    "overlapping": [
+     115
+    ],
+    "majori-ties": [
+     116
+    ],
+    "guarantee": [
+     118
+    ],
+    "safety.": [
+     119
+    ],
+    "1": [
+     120
+    ]
+   },
+   "primary_location": {
+    "landing_page_url": "http://files.catwell.info/misc/mirror/raft/raft.pdf",
+    "source": {
+     "id": "https://openalex.org/S4306421113",
+     "display_name": "USENIX Annual Technical Conference",
+     "type": "conference"
+    }
+   },
+   "locations": [
+    {
+     "landing_page_url": "http://files.catwell.info/misc/mirror/raft/raft.pdf",
+     "source": {
+      "display_name": "USENIX Annual Technical Conference",
+      "type": "conference"
+     }
+    },
+    {
+     "landing_page_url": "http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.998.3935",
+     "source": null
+    }
+   ],
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Diego Ongaro"
+     }
+    },
+    {
+     "author": {
+      "display_name": "John K. Ousterhout"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2104237724",
+   "doi": "https://doi.org/10.1002/wcm.1203",
+   "title": "A survey of mobile cloud computing: architecture, applications, and approaches",
+   "display_name": "A survey of mobile cloud computing: architecture, applications, and approaches",
+   "publication_year": 2011,
+   "publication_date": "2011-10-11",
+   "ids": {
+    "openalex": "https://openalex.org/W2104237724",
+    "doi": "https://doi.org/10.1002/wcm.1203",
+    "mag": "2104237724"
+   },
+   "cited_by_count": 2791,
+   "referenced_works": [
+    "https://openalex.org/W85640660",
+    "https://openalex.org/W97539848",
+    "https://openalex.org/W1492832934",
+    "https://openalex.org/W1494888178",
+    "https://openalex.org/W1509972412",
+    "https://openalex.org/W1537270317",
+    "https://openalex.org/W1540835870",
+    "https://openalex.org/W1549692737",
+    "https://openalex.org/W1654455776",
+    "https://openalex.org/W1835684058",
+    "https://openalex.org/W1967051149",
+    "https://openalex.org/W1971126744",
+    "https://openalex.org/W1972448121",
+    "https://openalex.org/W1973371066",
+    "https://openalex.org/W1977367431",
+    "https://openalex.org/W1977560620",
+    "https://openalex.org/W1979063331",
+    "https://openalex.org/W1979081527",
+    "https://openalex.org/W1982091206",
+    "https://openalex.org/W1983175598",
+    "https://openalex.org/W1985371230",
+    "https://openalex.org/W1986056303",
+    "https://openalex.org/W1986293551",
+    "https://openalex.org/W1988449232",
+    "https://openalex.org/W1990214904",
+    "https://openalex.org/W1996724748",
+    "https://openalex.org/W2002592117",
+    "https://openalex.org/W2003180649",
+    "https://openalex.org/W2005514800",
+    "https://openalex.org/W2006273333",
+    "https://openalex.org/W2012423440",
+    "https://openalex.org/W2013504465",
+    "https://openalex.org/W2021826649",
+    "https://openalex.org/W2023380813",
+    "https://openalex.org/W2037545451",
+    "https://openalex.org/W2040083802",
+    "https://openalex.org/W2043152689",
+    "https://openalex.org/W2048169585",
+    "https://openalex.org/W2053537663",
+    "https://openalex.org/W2056001626",
+    "https://openalex.org/W2057824177",
+    "https://openalex.org/W2058487224",
+    "https://openalex.org/W2060782570",
+    "https://openalex.org/W2062326107",
+    "https://openalex.org/W2064929652",
+    "https://openalex.org/W2069607022",
+    "https://openalex.org/W2069780222",
+    "https://openalex.org/W2071051316",
+    "https://openalex.org/W2071875983",
+    "https://openalex.org/W2073017934",
+    "https://openalex.org/W2073777289",
+    "https://openalex.org/W2085011707",
+    "https://openalex.org/W2085588453",
+    "https://openalex.org/W2088463273",
+    "https://openalex.org/W2091440811",
+    "https://openalex.org/W2091962343",
+    "https://openalex.org/W2092532187",
+    "https://openalex.org/W2098865630",
+    "https://openalex.org/W2101788345",
+    "https://openalex.org/W2101840010",
+    "https://openalex.org/W2106911699",
+    "https://openalex.org/W2108012626",
+    "https://openalex.org/W2108183412",
+    "https://openalex.org/W2116436884",
+    "https://openalex.org/W2116568339",
+    "https://openalex.org/W2116913597",
+    "https://openalex.org/W2121828611",
+    "https://openalex.org/W2128970445",
+    "https://openalex.org/W2132356580",
+    "https://openalex.org/W2135099885",
+    "https://openalex.org/W2136986309",
+    "https://openalex.org/W2139091702",
+    "https://openalex.org/W2141963603",
+    "https://openalex.org/W2148602643",
+    "https://openalex.org/W2149337567",
+    "https://openalex.org/W2150757220",
+    "https://openalex.org/W2151934360",
+    "https://openalex.org/W2154158105",
+    "https://openalex.org/W2154463734",
+    "https://openalex.org/W2156790209",
+    "https://openalex.org/W2159024459",
+    "https://openalex.org/W2159062272",
+    "https://openalex.org/W2162481210",
+    "https://openalex.org/W2163898906",
+    "https://openalex.org/W2165803717",
+    "https://openalex.org/W2166087006",
+    "https://openalex.org/W2169660680",
+    "https://openalex.org/W2170610798",
+    "https://openalex.org/W2171651825",
+    "https://openalex.org/W2294516480",
+    "https://openalex.org/W2296381359",
+    "https://openalex.org/W2545178091",
+    "https://openalex.org/W2548506940",
+    "https://openalex.org/W2622005089",
+    "https://openalex.org/W2914074464",
+    "https://openalex.org/W3147867926",
+    "https://openalex.org/W4241070259",
+    "https://openalex.org/W7028456792"
+   ],
+   "abstract_inverted_index": {
+    "Together": [
+     0
+    ],
+    "with": [
+     1
+    ],
+    "an": [
+     2,
+     80
+    ],
+    "explosive": [
+     3
+    ],
+    "growth": [
+     4
+    ],
+    "of": [
+     5,
+     11,
+     73,
+     82,
+     105
+    ],
+    "the": [
+     6,
+     32,
+     36,
+     44,
+     83,
+     86,
+     101
+    ],
+    "mobile": [
+     7,
+     15,
+     28,
+     37,
+     66
+    ],
+    "applications": [
+     8
+    ],
+    "and": [
+     9,
+     39,
+     50,
+     56,
+     58,
+     62,
+     89,
+     95
+    ],
+    "emerging": [
+     10
+    ],
+    "cloud": [
+     12,
+     16,
+     33
+    ],
+    "computing": [
+     13,
+     17,
+     34
+    ],
+    "concept,": [
+     14
+    ],
+    "(MCC)": [
+     18
+    ],
+    "has": [
+     19
+    ],
+    "been": [
+     20
+    ],
+    "introduced": [
+     21
+    ],
+    "to": [
+     22,
+     43
+    ],
+    "be": [
+     23
+    ],
+    "a": [
+     24,
+     71
+    ],
+    "potential": [
+     25
+    ],
+    "technology": [
+     26
+    ],
+    "for": [
+     27
+    ],
+    "services.": [
+     29
+    ],
+    "MCC": [
+     30,
+     84,
+     106
+    ],
+    "integrates": [
+     31
+    ],
+    "into": [
+     35
+    ],
+    "environment": [
+     38,
+     52
+    ],
+    "overcomes": [
+     40
+    ],
+    "obstacles": [
+     41
+    ],
+    "related": [
+     42
+    ],
+    "performance": [
+     45
+    ],
+    "(e.g.,": [
+     46,
+     53,
+     60
+    ],
+    "battery": [
+     47
+    ],
+    "life,": [
+     48
+    ],
+    "storage,": [
+     49
+    ],
+    "bandwidth),": [
+     51
+    ],
+    "heterogeneity,": [
+     54
+    ],
+    "scalability,": [
+     55
+    ],
+    "availability),": [
+     57
+    ],
+    "security": [
+     59
+    ],
+    "reliability": [
+     61
+    ],
+    "privacy)": [
+     63
+    ],
+    "discussed": [
+     64
+    ],
+    "in": [
+     65
+    ],
+    "computing.": [
+     67
+    ],
+    "This": [
+     68
+    ],
+    "paper": [
+     69
+    ],
+    "gives": [
+     70
+    ],
+    "survey": [
+     72
+    ],
+    "MCC,": [
+     74
+    ],
+    "which": [
+     75
+    ],
+    "helps": [
+     76
+    ],
+    "general": [
+     77
+    ],
+    "readers": [
+     78
+    ],
+    "have": [
+     79
+    ],
+    "overview": [
+     81
+    ],
+    "including": [
+     85
+    ],
+    "definition,": [
+     87
+    ],
+    "architecture,": [
+     88
+    ],
+    "applications.": [
+     90
+    ],
+    "The": [
+     91
+    ],
+    "issues,": [
+     92
+    ],
+    "existing": [
+     93
+    ],
+    "solutions,": [
+     94
+    ],
+    "approaches": [
+     96
+    ],
+    "are": [
+     97,
+     107
+    ],
+    "presented.": [
+     98
+    ],
+    "In": [
+     99
+    ],
+    "addition,": [
+     100
+    ],
+    "future": [
+     102
+    ],
+    "research": [
+     103
+    ],
+    "directions": [
+     104
+    ],
+    "discussed.": [
+     108
+    ],
+    "Copyright": [
+     109
+    ],
+    "\u00a9": [
+     110
+    ],
+    "2011": [
+     111
+    ],
+    "John": [
+     112
+    ],
+    "Wiley": [
+     113
+    ],
+    "&": [
+     114
+    ],
+    "Sons,": [
+     115
+    ],
+    "Ltd.": [
+     116
+    ]
+   },
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1002/wcm.1203",
+    "source": {
+     "id": "https://openalex.org/S235346",
+     "display_name": "Wireless Communications and Mobile Computing",
+     "type": "journal"
+    }
+   },
+   "locations": [
+    {
+     "landing_page_url": "https://doi.org/10.1002/wcm.1203",
+     "source": {
+      "display_name": "Wireless Communications and Mobile Computing",
+      "type": "journal"
+     }
+    }
+   ],
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Hoang T. Dinh"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Chonho Lee"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dusit Tao Niyato"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ping Wang"
+     }
+    }
+   ]
+  }
+ ]
+}

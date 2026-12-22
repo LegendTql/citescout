@@ -1,0 +1,1645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CiteScout result format",
+  "x-schema-version": "1",
+  "$defs": {
+    "CancelResult": {
+      "properties": {
+        "cancelled": {
+          "title": "Cancelled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "cancelled"
+      ],
+      "title": "CancelResult",
+      "type": "object"
+    },
+    "Candidate": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "authors": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Authors",
+          "type": "array"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        },
+        "venue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Venue"
+        },
+        "ccf_tier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ccf Tier"
+        },
+        "tier": {
+          "enum": [
+            "ccf",
+            "workshop",
+            "preprint",
+            "external"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "doi": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Doi"
+        },
+        "arxiv_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arxiv Id"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node"
+        },
+        "cite_key": {
+          "title": "Cite Key",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "strong",
+            "weak"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "bibtex": {
+          "title": "Bibtex",
+          "type": "string"
+        },
+        "existing_bib_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Existing Bib Key"
+        },
+        "identity": {
+          "anyOf": [
+            {
+              "enum": [
+                "verified",
+                "unverified"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identity"
+        },
+        "property_confirmed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Property Confirmed"
+        },
+        "own_work": {
+          "default": false,
+          "title": "Own Work",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "authors",
+        "year",
+        "venue",
+        "ccf_tier",
+        "tier",
+        "doi",
+        "arxiv_id",
+        "url",
+        "node",
+        "cite_key",
+        "verdict",
+        "evidence",
+        "score",
+        "bibtex",
+        "existing_bib_key",
+        "identity",
+        "property_confirmed",
+        "own_work"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Cost": {
+      "properties": {
+        "tokens": {
+          "title": "Tokens",
+          "type": "integer"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "tokens",
+        "seconds"
+      ],
+      "title": "Cost",
+      "type": "object"
+    },
+    "ErrorInfo": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ErrorInfo",
+      "type": "object"
+    },
+    "ErrorResponse": {
+      "description": "The body of every HTTP error response.",
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/ErrorInfo"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "title": "ErrorResponse",
+      "type": "object"
+    },
+    "Evidence": {
+      "properties": {
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "where": {
+          "enum": [
+            "title",
+            "abstract",
+            "fulltext"
+          ],
+          "title": "Where",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "quote",
+        "where",
+        "url"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Feedback": {
+      "properties": {
+        "request_id": {
+          "maxLength": 200,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "slot_id": {
+          "maxLength": 200,
+          "title": "Slot Id",
+          "type": "string"
+        },
+        "candidate_key": {
+          "maxLength": 200,
+          "title": "Candidate Key",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "accept",
+            "reject",
+            "insert"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "client": {
+          "enum": [
+            "vscode",
+            "overleaf",
+            "mcp",
+            "cli"
+          ],
+          "title": "Client",
+          "type": "string"
+        },
+        "ts": {
+          "maxLength": 64,
+          "title": "Ts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "slot_id",
+        "candidate_key",
+        "action",
+        "client"
+      ],
+      "title": "Feedback",
+      "type": "object"
+    },
+    "FindRequest": {
+      "properties": {
+        "sentence": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "title": "Sentence",
+          "type": "string"
+        },
+        "project_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Id"
+        },
+        "k": {
+          "default": 5,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "K",
+          "type": "integer"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "pipeline",
+                "agent",
+                "slots"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "paper": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Paper"
+        },
+        "preferences": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preferences"
+        },
+        "preference_preset": {
+          "anyOf": [
+            {
+              "enum": [
+                "default",
+                "recent_top",
+                "classic",
+                "custom"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preference Preset"
+        },
+        "preference_order": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "co_cited",
+                  "ccf_a",
+                  "cited",
+                  "recent",
+                  "classic"
+                ],
+                "type": "string"
+              },
+              "maxItems": 5,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preference Order"
+        }
+      },
+      "required": [
+        "sentence"
+      ],
+      "title": "FindRequest",
+      "type": "object"
+    },
+    "FindResult": {
+      "properties": {
+        "schema_version": {
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "sentence": {
+          "title": "Sentence",
+          "type": "string"
+        },
+        "slots": {
+          "items": {
+            "$ref": "#/$defs/Slot"
+          },
+          "title": "Slots",
+          "type": "array"
+        },
+        "cite_command": {
+          "title": "Cite Command",
+          "type": "string"
+        },
+        "cost": {
+          "$ref": "#/$defs/Cost"
+        },
+        "degraded": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Degraded",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "sentence",
+        "slots",
+        "cite_command",
+        "cost",
+        "degraded"
+      ],
+      "title": "FindResult",
+      "type": "object"
+    },
+    "Health": {
+      "properties": {
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "index_ready": {
+          "title": "Index Ready",
+          "type": "boolean"
+        },
+        "per_claim_usd": {
+          "title": "Per Claim Usd",
+          "type": "number"
+        },
+        "per_audit_usd": {
+          "title": "Per Audit Usd",
+          "type": "number"
+        },
+        "proof": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proof"
+        }
+      },
+      "required": [
+        "ok",
+        "version",
+        "schema_version",
+        "index_ready",
+        "per_claim_usd",
+        "per_audit_usd",
+        "proof"
+      ],
+      "title": "Health",
+      "type": "object"
+    },
+    "JobRef": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "JobRef",
+      "type": "object"
+    },
+    "JobStatus": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "find",
+            "scan"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "done",
+            "failed",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "progress": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Progress"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "partial": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FindResult"
+            },
+            {
+              "$ref": "#/$defs/ScanResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Partial"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FindResult"
+            },
+            {
+              "$ref": "#/$defs/ScanResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "job_id",
+        "kind",
+        "status",
+        "progress",
+        "partial",
+        "result",
+        "error"
+      ],
+      "title": "JobStatus",
+      "type": "object"
+    },
+    "PageSuggestion": {
+      "description": "A web page (not a paper) that is usually cited for a thing.",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "raw_reference": {
+          "title": "Raw Reference",
+          "type": "string"
+        },
+        "times_cited": {
+          "title": "Times Cited",
+          "type": "integer"
+        },
+        "bibtex": {
+          "title": "Bibtex",
+          "type": "string"
+        },
+        "cite_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cite Key"
+        }
+      },
+      "required": [
+        "title",
+        "url",
+        "raw_reference",
+        "times_cited",
+        "bibtex",
+        "cite_key"
+      ],
+      "title": "PageSuggestion",
+      "type": "object"
+    },
+    "PaperRef": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "authors": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Authors",
+          "type": "array"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        },
+        "venue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Venue"
+        },
+        "ccf_tier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ccf Tier"
+        },
+        "tier": {
+          "enum": [
+            "ccf",
+            "workshop",
+            "preprint",
+            "external"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "doi": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Doi"
+        },
+        "arxiv_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arxiv Id"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "authors",
+        "year",
+        "venue",
+        "ccf_tier",
+        "tier",
+        "doi",
+        "arxiv_id",
+        "url",
+        "node"
+      ],
+      "title": "PaperRef",
+      "type": "object"
+    },
+    "Progress": {
+      "properties": {
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "done": {
+          "title": "Done",
+          "type": "integer"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "stage",
+        "done",
+        "total"
+      ],
+      "title": "Progress",
+      "type": "object"
+    },
+    "ProjectFiles": {
+      "properties": {
+        "files": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "object"
+        },
+        "main": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Main"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "title": "ProjectFiles",
+      "type": "object"
+    },
+    "ProjectInfo": {
+      "properties": {
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "main": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Main"
+        },
+        "tex_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tex Files",
+          "type": "array"
+        },
+        "bib_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Bib Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "main",
+        "tex_files",
+        "bib_files"
+      ],
+      "title": "ProjectInfo",
+      "type": "object"
+    },
+    "ScanIssue": {
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "section": {
+          "title": "Section",
+          "type": "string"
+        },
+        "sentence": {
+          "title": "Sentence",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "missing_citation",
+            "cite_not_found",
+            "cite_metadata_mismatch",
+            "cite_unsupported",
+            "cite_unverified",
+            "cite_not_a_paper"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "cite_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cite Key"
+        },
+        "details": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Details",
+          "type": "array"
+        },
+        "slots": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Slot"
+          },
+          "title": "Slots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "section",
+        "sentence",
+        "kind",
+        "cite_key",
+        "details",
+        "slots"
+      ],
+      "title": "ScanIssue",
+      "type": "object"
+    },
+    "ScanRequest": {
+      "properties": {
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "max_claims": {
+          "default": 20,
+          "maximum": 200,
+          "minimum": 0,
+          "title": "Max Claims",
+          "type": "integer"
+        },
+        "max_audit": {
+          "default": 50,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Max Audit",
+          "type": "integer"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "pipeline",
+                "agent",
+                "slots"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode"
+        },
+        "only": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Only"
+        },
+        "paper": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Paper"
+        },
+        "auto_cite": {
+          "default": false,
+          "title": "Auto Cite",
+          "type": "boolean"
+        },
+        "fresh": {
+          "default": false,
+          "title": "Fresh",
+          "type": "boolean"
+        },
+        "max_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Usd"
+        },
+        "preferences": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preferences"
+        },
+        "preference_preset": {
+          "anyOf": [
+            {
+              "enum": [
+                "default",
+                "recent_top",
+                "classic",
+                "custom"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preference Preset"
+        },
+        "preference_order": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "co_cited",
+                  "ccf_a",
+                  "cited",
+                  "recent",
+                  "classic"
+                ],
+                "type": "string"
+              },
+              "maxItems": 5,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preference Order"
+        }
+      },
+      "required": [
+        "project_id"
+      ],
+      "title": "ScanRequest",
+      "type": "object"
+    },
+    "ScanResult": {
+      "properties": {
+        "schema_version": {
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ScanIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "summary": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Summary",
+          "type": "object"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "cost": {
+          "$ref": "#/$defs/Cost"
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "issues",
+        "summary",
+        "notes",
+        "cost"
+      ],
+      "title": "ScanResult",
+      "type": "object"
+    },
+    "SearchRequest": {
+      "properties": {
+        "query": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "k": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "K",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "SearchRequest",
+      "type": "object"
+    },
+    "SearchResult": {
+      "properties": {
+        "schema_version": {
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "hits": {
+          "items": {
+            "$ref": "#/$defs/PaperRef"
+          },
+          "title": "Hits",
+          "type": "array"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "query",
+        "hits",
+        "note"
+      ],
+      "title": "SearchResult",
+      "type": "object"
+    },
+    "Slot": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "anchor_text": {
+          "title": "Anchor Text",
+          "type": "string"
+        },
+        "span": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Span",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "entity",
+            "technique",
+            "claim",
+            "topic",
+            "term",
+            "fact"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "need_min": {
+          "title": "Need Min",
+          "type": "integer"
+        },
+        "need_max": {
+          "title": "Need Max",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "found",
+            "check_needed",
+            "none_found",
+            "needs_full_text",
+            "needs_non_paper_source",
+            "reuse_existing",
+            "author_must_supply",
+            "none_needed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "candidates": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "designated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Designated"
+        },
+        "attaches_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attaches To"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "thing": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thing"
+        },
+        "property": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Property"
+        },
+        "form": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Form"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "page_suggestions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PageSuggestion"
+          },
+          "title": "Page Suggestions",
+          "type": "array"
+        },
+        "refining": {
+          "default": false,
+          "title": "Refining",
+          "type": "boolean"
+        },
+        "auto_keys": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Auto Keys",
+          "type": "array"
+        },
+        "auto_reason": {
+          "default": "",
+          "title": "Auto Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "anchor_text",
+        "span",
+        "kind",
+        "need_min",
+        "need_max",
+        "status",
+        "candidates",
+        "designated",
+        "attaches_to",
+        "role",
+        "thing",
+        "property",
+        "form",
+        "notes",
+        "page_suggestions",
+        "refining",
+        "auto_keys",
+        "auto_reason"
+      ],
+      "title": "Slot",
+      "type": "object"
+    },
+    "VerifyRequest": {
+      "properties": {
+        "bibtex": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bibtex"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "authors": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Authors",
+          "type": "array"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        },
+        "venue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Venue"
+        },
+        "doi": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Doi"
+        }
+      },
+      "title": "VerifyRequest",
+      "type": "object"
+    },
+    "VerifyResult": {
+      "properties": {
+        "schema_version": {
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "exists",
+            "mismatch",
+            "not_found",
+            "unverified"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "matched": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaperRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "bibtex": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bibtex"
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "status",
+        "notes",
+        "matched",
+        "bibtex"
+      ],
+      "title": "VerifyResult",
+      "type": "object"
+    }
+  }
+}

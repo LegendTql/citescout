@@ -1,0 +1,28 @@
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+<teiHeader/>
+<text>
+<body>
+<div><head>Introduction</head>
+<p><s>Systems such as Open vSwitch <ref type="bibr" target="#b0">[1]</ref>, Ceph <ref type="bibr" target="#b1">[2]</ref> and Kafka <ref type="bibr" target="#b2">[3]</ref> are widely deployed.</s>
+<s>Storage backends like RocksDB <ref type="bibr" target="#b3">[4,</ref><ref type="bibr" target="#b1">5]</ref> need tuning.</s>
+<s>Intervals <ref type="bibr">[2,3)</ref> are half open and Eq. <ref type="bibr" target="#b0">3</ref> holds.</s>
+<s>We serve static content with Nginx <ref type="bibr" target="#b4">[6]</ref>.</s>
+<s><ref type="bibr" target="#b1">[7]</ref> showed that placement matters.</s>
+<s>Raft <ref type="bibr" target="#b2">[8]</ref> is simple and a bare reference <ref type="bibr" target="#b5">[9]</ref> is empty.</s></p></div>
+</body>
+<back><div><listBibl>
+<biblStruct xml:id="b0"><analytic><title level="a" type="main">The Design and Implementation of Open vSwitch</title><idno type="DOI">10.1000/ovs</idno></analytic>
+<monogr><title level="m">NSDI</title><imprint><date type="published" when="2015">2015</date></imprint></monogr>
+<note type="raw_reference">Pfaff et al. The Design and Implementation of Open vSwitch. NSDI 2015.</note></biblStruct>
+<biblStruct xml:id="b1"><analytic><title level="a" type="main">Ceph: A Scalable, High-Performance Distributed File System</title></analytic>
+<monogr><title level="m">OSDI</title><imprint><date type="published" when="2006">2006</date></imprint></monogr></biblStruct>
+<biblStruct xml:id="b2"><analytic><title level="a" type="main">Kafka: a distributed messaging system for log processing</title></analytic>
+<monogr><title level="m">NetDB</title><imprint><date type="published" when="2011">2011</date></imprint></monogr></biblStruct>
+<biblStruct xml:id="b3"><analytic><title level="a" type="main">RocksDB: Evolution of Development Priorities in a Key-value Store</title></analytic>
+<monogr><title level="m">FAST</title><imprint><date type="published" when="2021">2021</date></imprint></monogr></biblStruct>
+<biblStruct xml:id="b4"><monogr><title level="m">Nginx web server</title><ptr target="https://nginx.org"/><imprint><date type="published" when="2020">2020</date></imprint></monogr>
+<note type="raw_reference">Nginx web server. https://nginx.org, 2020.</note></biblStruct>
+<biblStruct xml:id="b5"><monogr><title/><imprint/></monogr></biblStruct>
+</listBibl></div></back>
+</text>
+</TEI>

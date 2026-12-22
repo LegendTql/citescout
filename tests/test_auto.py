@@ -1,0 +1,242 @@
+import pytest
+
+from citescout.models import Paper, Recommendation, ScoreBreakdown
+from citescout.pipeline.auto import auto_nodes, auto_pick, mark_auto, page_key
+from citescout.slot_models import CiteSlot, PageSuggestion, SlotCandidate, SlotResult
+
+ZERO = ScoreBreakdown(
+    recency=0, venue_kind=0, ccf_tier=0, citations=0, local_citations=0, total=0
+)
+
+
+def slot(attaches_to="class", form="examples", role="background"):
+    return CiteSlot(
+        id="s1",
+        anchor_text="x",
+        span=(0, 1),
+        attaches_to=attaches_to,
+        role=role,
+        form=form,
+    )
+
+
+def cand(key, verdict="supports", identity=None, confirmed=None, bib=None, node=None):
+    rec = Recommendation(
+        paper=Paper(title=f"T {key}", year=2020, index_id=node),
+        cite_key=key,
+        bibtex="@x{}",
+        verdict=verdict,
+        reason="",
+        evidence="",
+        depth="abstract",
+        score=ZERO,
+    )
+    return SlotCandidate(
+        rec=rec, identity=identity, property_confirmed=confirmed, existing_bib_key=bib
+    )
+
+
+def res(status="found", cands=(), **kw):
+    return SlotResult(
+        slot=kw.pop("slot", slot()), status=status, candidates=list(cands), **kw
+    )
+
+
+def test_off_and_refining_choose_nothing():
+    r = res(cands=[cand("a")])
+    assert auto_pick(r, False) == ([], "")
+    assert auto_pick(res(cands=[cand("a")], refining=True)) == ([], "")
+
+
+def test_a_key_already_in_the_bib_is_certain():
+    r = res("reuse_existing", [cand("new", bib="mine")], existing_key="mine")
+    assert auto_pick(r) == (["mine"], "certain")
+
+
+def test_a_named_thing_is_written_only_when_the_judge_chose_its_paper():
+    name = slot("name", "single", "use")
+
+    def chosen(key, origin, **kw):
+        c = cand(key, identity="verified", **kw)
+        c.origin = origin
+        return c
+
+    ok = res(cands=[chosen("raft", True), cand("other")], slot=name)
+    assert auto_pick(ok) == (["raft"], "certain")
+    for bad in (
+        chosen("raft", None),  # verified in code only: the name is in its title
+        chosen("raft", False),  # the judge looked at it and said no
+        chosen("raft", True, confirmed=False),
+    ):
+        assert auto_pick(res(cands=[bad], slot=name)) == ([], "")
+    # a `check_needed` result is never written, whatever its candidates say
+    assert auto_pick(res("check_needed", [chosen("raft", True)], slot=name)) == ([], "")
+
+
+def test_with_the_origin_check_off_a_verified_identity_is_enough():
+    name = slot("name", "single", "use")
+    ok = res(cands=[cand("raft", identity="verified"), cand("other")], slot=name)
+    assert auto_pick(ok, origin=False) == (["raft"], "certain")
+    assert mark_auto(ok, True, False).auto_keys == ["raft"]
+    for bad in (
+        cand("raft", identity="unverified"),
+        cand("raft"),
+        cand("raft", identity="verified", confirmed=False),
+    ):
+        assert auto_pick(res(cands=[bad], slot=name), origin=False) == ([], "")
+
+
+def test_an_open_claim_gets_every_paper_rated_as_supporting():
+    r = res(
+        cands=[cand("a"), cand("b", verdict="partial"), cand("c"), cand("d"), cand("e")]
+    )
+    assert auto_pick(r) == (["a", "c", "d", "e"], "likely")  # every supporting one
+    # at most what the spot asks for: 5 examples of a class, 3 for a claim that
+    # needs support; "all well-known ones" stops at the limit of 7
+    many = res(cands=[cand(f"k{i}") for i in range(14)])
+    assert auto_pick(many) == ([f"k{i}" for i in range(5)], "likely")
+    claim = res(
+        cands=[cand(f"k{i}") for i in range(14)],
+        slot=slot("claim", "support", "support"),
+    )
+    assert auto_pick(claim) == (["k0", "k1", "k2"], "likely")
+    every = res(
+        cands=[cand(f"k{i}") for i in range(14)], slot=slot("class", "exhaustive")
+    )
+    assert auto_pick(every) == ([f"k{i}" for i in range(7)], "likely")
+    # a class named through its role ("prior systems", compared with) is an open
+    # claim too: the judge's "supports" writes it, no identity is asked for
+    role = res(
+        cands=[cand("a"), cand("b", verdict="partial")],
+        slot=slot("class", "examples", "compare"),
+    )
+    assert auto_pick(role) == (["a"], "likely")
+    assert auto_pick(res(cands=[cand("b", verdict="partial")])) == ([], "")
+    assert auto_pick(res(cands=[cand("a", confirmed=False)])) == ([], "")
+    assert auto_pick(res(cands=[cand("a", bib="mine")])) == (["mine"], "likely")
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        "check_needed",
+        "needs_full_text",
+        "none_found",
+        "author_must_supply",
+        "none_needed",
+    ],
+)
+def test_uncertain_results_are_never_chosen(status):
+    assert auto_pick(res(status, [cand("a", identity="verified")]), True) == (
+        [],
+        "",
+    )
+
+
+def test_a_tool_page_is_chosen():
+    page = PageSuggestion(
+        title="Git LFS",
+        url="https://git-lfs.com",
+        raw_reference="",
+        times_cited=0,
+        bibtex="@misc{gitlfs,\n  title = {Git LFS},\n  howpublished = {\\url{https://git-lfs.com}}\n}",
+    )
+    assert page_key(page) == "gitlfs"
+    r = res("needs_non_paper_source", pages=[page])
+    assert auto_pick(r) == (["gitlfs"], "tool page")
+
+
+def test_mark_auto_and_the_index_papers_of_the_choice():
+    r = mark_auto(
+        res(
+            cands=[
+                cand("a", node=5),
+                cand("b", node=None),
+                cand("c", verdict="partial", node=7),
+            ]
+        ),
+        True,
+    )
+    assert r.auto_keys == ["a", "b"] and r.auto_reason == "likely"
+    assert auto_nodes(r) == [("p:5", "a", "T a")]
+
+
+def test_a_web_search_page_is_written_only_when_it_was_confirmed():
+    def page(verified):
+        return PageSuggestion(
+            title="Git LFS",
+            url="https://git-lfs.com",
+            raw_reference="web search: official site",
+            times_cited=0,
+            bibtex="@misc{gitlfspage,\n  title = {Git LFS}\n}",
+            found_by="web search",
+            verified=verified,
+        )
+
+    assert auto_pick(res("needs_non_paper_source", pages=[page(True)])) == (
+        ["gitlfspage"],
+        "tool page",
+    )
+    # nothing confirmed it: the author decides, one-click citing writes nothing
+    assert auto_pick(res("needs_non_paper_source", pages=[page(False)])) == ([], "")
+
+
+def _picked(reason, keys):
+    r = res(cands=[cand(k) for k in keys])
+    r.auto_keys, r.auto_reason = list(keys), reason
+    return r
+
+
+def test_a_sentence_keeps_named_things_first_then_claims_rank_by_rank():
+    from citescout.pipeline.auto import MAX_PER_SENTENCE, sentence_picks
+
+    assert MAX_PER_SENTENCE == 15
+    a = _picked("likely", [f"a{i}" for i in range(7)])
+    name = _picked("certain", ["raft"])
+    b = _picked("likely", [f"b{i}" for i in range(7)])
+    page = _picked("tool page", ["etcdpage"])
+    keep, cut = sentence_picks([a, name, b, page], 15)
+    assert keep[id(name)] == ["raft"] and keep[id(page)] == ["etcdpage"]
+    # 13 left for the two claims: rank by rank, so 7 and 6
+    assert keep[id(a)] == [f"a{i}" for i in range(7)]
+    assert keep[id(b)] == [f"b{i}" for i in range(6)]
+    assert [(r is b, keys) for r, keys in cut] == [(True, ["b6"])]
+
+
+def test_a_sentence_with_little_room_and_shared_keys():
+    from citescout.pipeline.auto import sentence_picks
+
+    a = _picked("likely", ["x", "a1", "a2"])
+    b = _picked("likely", ["x", "b1", "b2"])
+    keep, cut = sentence_picks([a, b], 3)  # the sentence already has 12
+    assert keep[id(a)] == ["x", "a1"] and keep[id(b)] == ["b1"]  # x counts once
+    assert [keys for _, keys in cut] == [["a2"], ["b2"]]
+    keep, cut = sentence_picks([a, b], 0)
+    assert keep[id(a)] == [] and keep[id(b)] == []
+    assert [keys for _, keys in cut] == [["x", "a1", "a2"], ["x", "b1", "b2"]]
+    keep, cut = sentence_picks([a, b], 15)
+    assert cut == []
+
+
+def test_a_claim_is_written_only_when_the_quote_says_what_the_claim_says():
+    from citescout.pipeline.auto import quote_states_claim
+
+    claim = slot("claim", "support", "support")
+    claim.property = "choosing which tensors serve as bases is NP-hard"
+    off = cand("deepsketch")
+    off.rec.evidence = "we propose DeepSketch, a new reference search technique"
+    on = cand("hard")
+    on.rec.evidence = "We show that choosing optimal bases is NP-hard"
+    r = res(cands=[off, on], slot=claim)
+    assert auto_pick(r) == (["hard"], "likely")
+    assert not quote_states_claim(off.rec.evidence, claim)
+    # a class is not checked this way (the measurement showed no separation there)
+    cls = slot("class", "examples")
+    cls.property = "choosing which tensors serve as bases is NP-hard"
+    assert auto_pick(res(cands=[off], slot=cls)) == (["deepsketch"], "likely")
+    # a claim with a single key word needs that one word; with none, no check
+    one = slot("claim", "support", "support")
+    one.property = "deduplication"
+    assert quote_states_claim("block deduplication saves space", one)
+    one.property = ""
+    assert quote_states_claim("anything", one)

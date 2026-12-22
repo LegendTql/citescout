@@ -1,0 +1,50 @@
+{
+  "input": "Replicated services rely on consensus protocols to agree on the order of operations.",
+  "k": 10,
+  "kind_hint": "topic",
+  "min_hits": 3,
+  "papers": [
+    {
+      "title": "The Part-Time Parliament",
+      "name": "Paxos",
+      "venue": "TOCS",
+      "year": 1998,
+      "external": false
+    },
+    {
+      "title": "Viewstamped Replication: A New Primary Copy Method to Support Highly-Available Distributed Systems",
+      "name": "Viewstamped Replication",
+      "venue": "PODC",
+      "year": 1988,
+      "external": false
+    },
+    {
+      "title": "The Chubby lock service for loosely-coupled distributed systems",
+      "name": "Chubby",
+      "venue": "OSDI",
+      "year": 2006,
+      "external": false
+    },
+    {
+      "title": "ZooKeeper: Wait-free Coordination for Internet-scale Systems",
+      "name": "ZooKeeper",
+      "venue": "ATC",
+      "year": 2010,
+      "external": false
+    },
+    {
+      "title": "There is more consensus in Egalitarian parliaments",
+      "name": "EPaxos",
+      "venue": "SOSP",
+      "year": 2013,
+      "external": false
+    },
+    {
+      "title": "In Search of an Understandable Consensus Algorithm",
+      "name": "Raft",
+      "venue": "ATC",
+      "year": 2014,
+      "external": false
+    }
+  ]
+}

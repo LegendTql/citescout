@@ -1,0 +1,50 @@
+{
+  "input": "Several file systems have been designed specifically for byte-addressable persistent memory.",
+  "k": 10,
+  "kind_hint": "topic",
+  "min_hits": 3,
+  "papers": [
+    {
+      "title": "Better I/O Through Byte-Addressable, Persistent Memory",
+      "name": "BPFS",
+      "venue": "SOSP",
+      "year": 2009,
+      "external": false
+    },
+    {
+      "title": "System Software for Persistent Memory",
+      "name": "PMFS",
+      "venue": "EuroSys",
+      "year": 2014,
+      "external": false
+    },
+    {
+      "title": "NOVA: A Log-structured File System for Hybrid Volatile/Non-volatile Main Memories",
+      "name": "NOVA",
+      "venue": "FAST",
+      "year": 2016,
+      "external": false
+    },
+    {
+      "title": "Strata: A Cross Media File System",
+      "name": "Strata",
+      "venue": "SOSP",
+      "year": 2017,
+      "external": false
+    },
+    {
+      "title": "SplitFS: Reducing Software Overhead in File Systems for Persistent Memory",
+      "name": "SplitFS",
+      "venue": "SOSP",
+      "year": 2019,
+      "external": false
+    },
+    {
+      "title": "Performance and Protection in the ZoFS User-space NVM File System",
+      "name": "ZoFS",
+      "venue": "SOSP",
+      "year": 2019,
+      "external": false
+    }
+  ]
+}

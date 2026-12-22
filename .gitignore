@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local config
+.env
+*.local.toml
+
+# Caches and data
+.cache/
+*.sqlite
+*.sqlite3
+data/raw/
+eval/runs/
+
+# Editors
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Superpowers scratch
+.superpowers/
+.worktrees/
+
+# Local data (DBLP dump, index, PDFs) — never committed
+/data/
+dist-e2e/
+
+# The configuration with the API keys (the example env/config.example.toml is committed)
+env/config.toml

@@ -1,0 +1,74 @@
+{
+  "total": 2,
+  "offset": 0,
+  "data": [
+    {
+      "paperId": "0f0a6a2d9f2d1a6b1b3a8a7c1b8e9c3d5a4e7f10",
+      "title": "The design and implementation of a log-structured file system",
+      "abstract": "This paper presents a new technique for disk storage management called a log-structured file system. A log-structured file system writes all modifications to disk sequentially in a log-like structure, thereby speeding up both file writing and crash recovery.",
+      "year": 1992,
+      "publicationDate": "1992-02-01",
+      "venue": "TOCS",
+      "publicationVenue": {
+        "id": "a1b2c3d4-0000-4000-8000-000000000001",
+        "name": "ACM Transactions on Computer Systems",
+        "type": "journal"
+      },
+      "externalIds": {
+        "DOI": "10.1145/146941.146943",
+        "MAG": "2108183412",
+        "CorpusId": 14274570
+      },
+      "citationCount": 3500,
+      "authors": [
+        {
+          "authorId": "1",
+          "name": "M. Rosenblum"
+        },
+        {
+          "authorId": "2",
+          "name": "J. Ousterhout"
+        }
+      ],
+      "publicationTypes": [
+        "JournalArticle"
+      ]
+    },
+    {
+      "paperId": "3c1b9d2e5f7a4b6c8d0e1f2a3b4c5d6e7f8a9b0c",
+      "title": "The Google file system",
+      "abstract": "We have designed and implemented the Google File System, a scalable distributed file system for large distributed data-intensive applications. It provides fault tolerance while running on inexpensive commodity hardware, and it delivers high aggregate performance to a large number of clients.",
+      "year": 2003,
+      "publicationDate": "2003-10-19",
+      "venue": "Symposium on Operating Systems Principles",
+      "publicationVenue": {
+        "id": "a1b2c3d4-0000-4000-8000-000000000002",
+        "name": "Symposium on Operating Systems Principles",
+        "type": "conference"
+      },
+      "externalIds": {
+        "DOI": "10.1145/945445.945450",
+        "ArXiv": null,
+        "CorpusId": 221234
+      },
+      "citationCount": 6000,
+      "authors": [
+        {
+          "authorId": "3",
+          "name": "S. Ghemawat"
+        },
+        {
+          "authorId": "4",
+          "name": "H. Gobioff"
+        },
+        {
+          "authorId": "5",
+          "name": "Shun-Tak Leung"
+        }
+      ],
+      "publicationTypes": [
+        "Conference"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "input": "RDMA has been used to build fast in-memory key-value stores and transactional systems.",
+  "k": 10,
+  "kind_hint": "topic",
+  "min_hits": 3,
+  "papers": [
+    {
+      "title": "Using One-Sided RDMA Reads to Build a Fast, CPU-Efficient Key-Value Store",
+      "name": "Pilaf",
+      "venue": "ATC",
+      "year": 2013,
+      "external": false
+    },
+    {
+      "title": "FaRM: Fast Remote Memory",
+      "name": "FaRM",
+      "venue": "NSDI",
+      "year": 2014,
+      "external": false
+    },
+    {
+      "title": "Using RDMA Efficiently for Key-Value Services",
+      "name": "HERD",
+      "venue": "SIGCOMM",
+      "year": 2014,
+      "external": false
+    },
+    {
+      "title": "Fast In-memory Transaction Processing using RDMA and HTM",
+      "name": "DrTM",
+      "venue": "SOSP",
+      "year": 2015,
+      "external": false
+    },
+    {
+      "title": "FaSST: Fast, Scalable and Simple Distributed Transactions with Two-Sided (RDMA) Datagram RPCs",
+      "name": "FaSST",
+      "venue": "OSDI",
+      "year": 2016,
+      "external": false
+    },
+    {
+      "title": "Datacenter RPCs can be General and Fast",
+      "name": "eRPC",
+      "venue": "NSDI",
+      "year": 2019,
+      "external": false
+    }
+  ]
+}

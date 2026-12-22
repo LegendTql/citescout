@@ -1,0 +1,41 @@
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:xlink="http://www.w3.org/1999/xlink" 
+ xmlns:mml="http://www.w3.org/1998/Math/MathML">
+	<teiHeader/>
+	<text>
+		<front/>
+		<body/>
+		<back>
+			<div>
+				<listBibl>
+<biblStruct status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Slicer: Auto-Sharding for datacenter applications</title>
+		<author><persName><forename type="first">Atul</forename><surname>Adya</surname></persName></author>
+		<author><persName><forename type="first">Daniel</forename><surname>Myers</surname></persName></author>
+		<author><persName><forename type="first">Jon</forename><surname>Howell</surname></persName></author>
+		<idno type="DOI">10.1145/ABC.123</idno>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of USENIX OSDI</title>
+		<imprint>
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b1">
+	<monogr>
+		<title/>
+		<author><persName><surname>Apache</surname></persName></author>
+		<author><persName><surname>Cassandra</surname></persName></author>
+		<ptr target="https://cassandra.apache.org/" />
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

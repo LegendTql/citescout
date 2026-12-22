@@ -1,0 +1,20 @@
+citation instances: 1403 | references: 839
+
+## Sentence level
+cites per sentence (instances): {1: 302, 2: 270, 3: 159, 4: 144, 5: 105, '6+': 423}
+in a group of adjacent markers: 1024 (73%)
+marker right after a capitalised name/acronym (named-entity proxy): 382 (27%)
+cue words in the 10 words before the marker: {'e.g.': 161, 'systems': 76, 'such as': 61, 'studies': 21, 'prior work': 20, 'including': 15, 'we use': 15, 'previous work': 12, 'based on': 11, 'similar to': 10, 'proposed': 10, 'following': 7, 'according to': 6, 'reported': 6, 'unlike': 4, 'work on': 3, 'recent work': 3}
+section: {'design/impl/other': '933 (67%)', 'intro': '224 (16%)', 'related': '206 (15%)', 'background': '30 (2%)', 'eval': '10 (1%)'}
+
+## What gets cited (reference level)
+references cited at least once in body: 754 | cited >1 time: 262 (35%)
+age at citing time: median 7 | p10..p90 [2, 3, 4, 5, 7, 9, 13, 17, 26]
+age buckets: {'0-2y': '112 (16%)', '3-5y': '171 (25%)', '6-10y': '159 (23%)', '11-20y': '150 (22%)', '>20y': '105 (15%)'}
+cited reference kind: {'CCF-A (in index)': '338 (45%)', 'other paper/book (not in index)': '139 (18%)', 'CCF-B (in index)': '107 (14%)', 'web/docs/software (not in index)': '91 (12%)', 'arXiv preprint (in index)': '33 (4%)', 'arXiv (not matched)': '23 (3%)', 'CCF-C (in index)': '20 (3%)', 'workshop (in index)': '3 (0%)'}
+citation count of cited works in index: median 143.0 | p25/p75 [61, 406]
+   median cites, age 0-2y: 76 (n=59)
+   median cites, age 3-5y: 84.0 (n=126)
+   median cites, age 6-10y: 138.0 (n=122)
+   median cites, age 11-200y: 269.5 (n=172)
+abstract available in index for cited works: 471 (62%)

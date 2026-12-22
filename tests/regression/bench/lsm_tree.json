@@ -1,0 +1,64 @@
+{
+  "input": "Log-structured merge trees are the dominant storage structure in modern key-value stores.",
+  "k": 10,
+  "kind_hint": "topic",
+  "min_hits": 4,
+  "papers": [
+    {
+      "title": "The log-structured merge-tree (LSM-tree)",
+      "name": "LSM-tree",
+      "venue": "Acta Informatica",
+      "year": 1996,
+      "external": false
+    },
+    {
+      "title": "bLSM: A General Purpose Log Structured Merge Tree",
+      "name": "bLSM",
+      "venue": "SIGMOD",
+      "year": 2012,
+      "external": false
+    },
+    {
+      "title": "LSM-trie: An LSM-tree-based Ultra-Large Key-Value Store for Small Data Items",
+      "name": "LSM-trie",
+      "venue": "ATC",
+      "year": 2015,
+      "external": false
+    },
+    {
+      "title": "WiscKey: Separating Keys from Values in SSD-conscious Storage",
+      "name": "WiscKey",
+      "venue": "FAST",
+      "year": 2016,
+      "external": false
+    },
+    {
+      "title": "PebblesDB: Building Key-Value Stores using Fragmented Log-Structured Merge Trees",
+      "name": "PebblesDB",
+      "venue": "SOSP",
+      "year": 2017,
+      "external": false
+    },
+    {
+      "title": "Monkey: Optimal Navigable Key-Value Store",
+      "name": "Monkey",
+      "venue": "SIGMOD",
+      "year": 2017,
+      "external": false
+    },
+    {
+      "title": "Dostoevsky: Better Space-Time Trade-Offs for LSM-Tree Based Key-Value Stores via Adaptive Removal of Superfluous Merging",
+      "name": "Dostoevsky",
+      "venue": "SIGMOD",
+      "year": 2018,
+      "external": false
+    },
+    {
+      "title": "SILK: Preventing Latency Spikes in Log-Structured Merge Key-Value Stores",
+      "name": "SILK",
+      "venue": "ATC",
+      "year": 2019,
+      "external": false
+    }
+  ]
+}

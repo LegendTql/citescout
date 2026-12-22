@@ -1,0 +1,233 @@
+# CiteScout configuration: the example of env/config.toml, the one configuration file.
+#
+#   citescout config init     copies this file to env/config.toml (git-ignored, mode 600)
+#   citescout config check    shows which APIs are set and answer (never prints a key)
+#
+# Lookup order: --config PATH, then env/config.toml, then ~/.config/citescout/config.toml.
+# Every value shown is the default unless noted; relative paths are taken from the
+# config file's folder.
+
+# Contact email for polite API pools (OpenAlex, Crossref). Not set by default.
+# The CITESCOUT_EMAIL environment variable overrides this value.
+# contact_email = "you@example.org"
+
+# Environment variable holding the Semantic Scholar API key (optional).
+s2_api_key_env = "S2_API_KEY"
+
+# SQLite cache location.
+cache_path = "~/.cache/citescout/cache.sqlite"
+
+# Reuse LLM answers across runs (identical prompts cost nothing). CLI: --no-llm-cache.
+llm_cache = true
+
+# References per claim in every mode (overrides [ranking] k and the per-kind k when
+# set). CLI: --k.
+# k = 10
+
+# API keys. Fill them in env/config.toml only (never in this example). Each
+# `api_key_env` below names one of these; a variable already set in the environment
+# wins. Leave a key empty when you do not use that service.
+[keys]
+DEEPSEEK_API_KEY = ""      # LLMs and web search (https://platform.deepseek.com)
+TAVILY_API_KEY = ""        # optional: a second web search provider (see [web_search])
+SILICONFLOW_API_KEY = ""   # embeddings / reranker from a provider instead of a GPU server
+S2_API_KEY = ""            # Semantic Scholar, optional: higher rate limits
+OPENALEX_API_KEY = ""      # index building: abstracts, reference lists, PDF links
+CITESCOUT_EMAIL = ""       # contact email for the polite pools of OpenAlex and Crossref
+
+# Cheap LLM for query planning and claim extraction (OpenAI-compatible API).
+[fast_llm]
+base_url = "https://api.deepseek.com"
+model = "deepseek-flash"
+api_key_env = "DEEPSEEK_API_KEY"
+
+# LLM for relevance judgments.
+[judge_llm]
+base_url = "https://api.deepseek.com"
+model = "deepseek-flash"
+api_key_env = "DEEPSEEK_API_KEY"
+
+# Embedding model: turns a search query (and, when the index is built, each paper)
+# into a vector. A query must be embedded by the model that built the index's vectors
+# (data/index/vectors*/manifest.json names it), or vector search finds nothing useful.
+[embedding]
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+model = "text-embedding-v3"
+api_key_env = "DASHSCOPE_API_KEY"
+# For an index built with Qwen3-Embedding-8B at 1,024 numbers per vector, served by a
+# provider instead of your own GPU server (SiliconFlow shown; any OpenAI-style
+# embeddings API that serves the same model will do):
+# base_url = "https://api.siliconflow.com/v1"
+# model = "Qwen/Qwen3-Embedding-8B"
+# api_key_env = "SILICONFLOW_API_KEY"
+# dimensions = 1024     # the provider returns 4,096 numbers unless asked for fewer
+# query_prefix = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+
+# A second place to embed search queries, used only while [embedding] cannot be reached
+# (your GPU server is down or taken): a provider's API serving the SAME model. The
+# first is tried again every minute and used again as soon as it answers. Papers are
+# never embedded here. Uncomment and adapt:
+# [embedding_fallback]
+# base_url = "https://api.siliconflow.com/v1"
+# model = "Qwen/Qwen3-Embedding-8B"
+# api_key_env = "SILICONFLOW_API_KEY"
+# dimensions = 1024
+# query_prefix = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+
+# Search budget per claim.
+[budget]
+max_queries = 4          # queries generated per claim
+seeds_per_query = 10     # search results kept per query
+hops = 1                 # citation-graph expansion depth
+expand_top = 5           # seeds expanded per hop
+neighbors_per_seed = 20  # references/citations fetched per direction per seed
+max_candidates = 50      # hard cap on candidates
+prefilter_top = 20       # candidates kept after embedding prefilter
+judge_batch = 10         # papers per LLM judging call
+
+# Ranking weights and parameters.
+[ranking]
+recency = 0.30
+venue_kind = 0.20
+ccf_tier = 0.20
+citations = 0.15
+local_citations = 0.15
+k = 5                        # recommendations per claim
+recency_horizon_years = 10
+
+# Local index (workflow B; build it with `citescout index ...`, see the README).
+[index]
+path = "data/index/papers.sqlite"
+vectors = "data/index/vectors"
+snapshots = "data/index/snapshots"
+
+# Reranker: a cross-encoder over the best ~80 candidates of a spot. Disabled = order
+# by hybrid score.
+[reranker]
+enabled = true
+model = "BAAI/bge-reranker-base"   # the CPU model (fallback) and the default API model
+# "api": POST {query, documents} to a /rerank endpoint (Jina / Cohere style), the CPU
+# model answering when it fails; "local": the CPU model only.
+backend = "api"
+# The endpoint: unset = the [embedding] base_url (our GPU server serves /v1/rerank).
+# api_base_url = "https://api.siliconflow.cn/v1"
+# api_key_env = "SILICONFLOW_API_KEY"
+# api_model = "BAAI/bge-reranker-base"
+api_timeout = 10.0
+max_candidates = 50           # sent on to the judge
+rerank_pool_topic = 80        # class-of-work spots: cross-encoded before the best 50 go on
+consensus_reserve = 20
+bib_reserve = 20
+
+# A reader's ranking preference among papers that fit (off by default; the Overleaf
+# and VS Code extensions can switch it per request).
+[preferences]
+enabled = false
+preset = "default"            # default | recent_top | classic | custom
+# order = ["co_cited", "ccf_a", "recent", "cited"]   # preset "custom", most important first
+ccf_tiers = ["A"]
+recent_years = 3
+
+# Crawler agent budgets per claim (rounds and self-check together).
+[agent]
+max_steps = 8
+max_candidates = 200
+max_seconds = 60.0
+max_tokens = 30000
+low_score = 0.3          # corrective rule: best rerank score below this forces new queries
+
+# Citation closure (topic claims, pipeline and agent): after judging, the works
+# co-cited by up to max_accepted accepted papers (top k) are judged and ranked too.
+[closure]
+enabled = true
+max_accepted = 15
+k = 10
+
+# Ablation switches for evaluation runs.
+[ablation]
+use_vectors = true
+use_graph = true
+use_reranker = true
+use_claim_types = true
+use_selfcheck = true
+use_closure = true
+
+# Local GPU server via Ollama (free), reached through an SSH tunnel:
+#   ssh -N -L 11434:127.0.0.1:11434 <user>@<gpu-host>
+# Replace the [fast_llm], [judge_llm] and [embedding] sections above with:
+# [fast_llm]
+# base_url = "http://127.0.0.1:11434/v1"
+# model = "qwen2.5:14b-instruct"
+# api_key_env = ""          # local server, no key
+# [judge_llm]
+# base_url = "http://127.0.0.1:11434/v1"
+# model = "qwen2.5:14b-instruct"
+# api_key_env = ""
+# [embedding]
+# base_url = "http://127.0.0.1:11434/v1"
+# model = "bge-m3"          # must match the model used by `citescout index embed`
+# api_key_env = ""
+# For CPU embeddings without Ollama use provider "local" (pip install 'citescout[local]').
+#
+# Index building reads the environment variables OPENALEX_API_KEY (needed for the
+# enrich, link and external steps) and S2_API_KEY (optional); keep secrets out of this file.
+
+# ---------------------------------------------------------------------------------
+# Embeddings and reranking on a GPU server or a provider API (the index vectors fix
+# the query model: Qwen3-Embedding-8B, 1024 dimensions, for the released index).
+# ---------------------------------------------------------------------------------
+# Our GPU server (scripts/index/emb_server.py, /v1/embeddings and /v1/rerank) through
+# an SSH tunnel:  ssh -N -L 127.0.0.1:8090:127.0.0.1:8090 -p <port> <user>@<gpu-host>
+# [embedding]
+# base_url = "http://127.0.0.1:8090/v1"
+# model = "qwen3-embedding-8b"
+# query_model = "qwen3-embedding-8b-query"   # the server adds Qwen3's query instruction
+# api_key_env = ""
+#
+# A provider serving the same model (no GPU):
+# [embedding]
+# base_url = "https://api.siliconflow.cn/v1"
+# model = "Qwen/Qwen3-Embedding-8B"
+# api_key_env = "SILICONFLOW_API_KEY"
+# query_prefix = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+#
+# Keys: in the [keys] table at the top of env/config.toml.
+
+# The search agent (the step that takes over the citation spots the fixed workflow
+# could not fill).
+[slots]
+# When the agent uses up its turns, tokens or time with results on its table, give it
+# one last turn in which only "answer" and "give_up" run, instead of dropping what it
+# found. What it answers is checked like any other answer (the paper must exist and
+# the judge must find that it supports the sentence). false: the old behaviour.
+agent_last_step = true
+# Keep the paper's context at the start of every prompt as the text first sent for
+# this paper, and put later bibliography changes at the end of the system prompt.
+# An inserted reference then costs a few lines instead of making the provider's
+# prompt cache miss. false: the context is written anew every time.
+freeze_prefix = true
+# One-click citing (`citescout cite`): a named system, tool or term is written only
+# when the judge chose its paper as THE reference for it among the top candidates
+# (one small model call per named spot). It stops papers that merely use or extend
+# the thing, or another thing of the same name, from being written as "certain".
+# false: the name standing in the paper's title or abstract is enough.
+origin_check = true
+
+# General web search: finds the official page of a named tool, dataset or
+# documentation when Wikidata and GitHub know none (it is cited as a web page), and
+# gives the agent a search for pages that are not papers (a blog post, a model card).
+# Only the name of the thing, or the agent's short keyword query, is sent out; never
+# your sentence. A search engine always returns something, so no result is trusted
+# as it comes: a model chooses one page or none, says whether it is exactly that
+# thing on its makers' main site, and the name is checked against the page's title
+# and address. One-click citing writes a page only when all of that holds.
+#   "deepseek": DeepSeek's Search API, with the DEEPSEEK_API_KEY above
+#               ($0.75 per 1,000 searches; about one search per named tool)
+#   "tavily":   Tavily's Search API, with TAVILY_API_KEY (its price depends on your plan)
+#   "off":      no web search
+[web_search]
+provider = "deepseek"
+# Providers that take over, in this order, when the one before cannot answer (rate
+# limit, used-up quota, outage, refused key): "tavily" (needs TAVILY_API_KEY) or
+# "deepseek". Example: fallback = ["tavily"]. A provider without a key is left out.
+fallback = []

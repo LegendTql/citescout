@@ -1,0 +1,76 @@
+digraph CiteScout {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=22, labelloc=t, nodesep=0.35, ranksep=0.55, newrank=true,
+         label="CiteScout: overall design (drawn 2026-12-14; interfaces updated 2026-12-21;\nthe engine box shows the first engine, see docs/README.md for the current one)\n "];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, fillcolor="#ffffff", color="#5f6b7a", margin="0.15,0.08"];
+  edge  [color="#5f6b7a", arrowsize=0.7, fontname="Helvetica", fontsize=10];
+
+  subgraph cluster_ui {
+    label="4  Interfaces: where the writer works"; style="rounded,filled"; fillcolor="#f3eefb"; color="#b9a6d8"; fontsize=14;
+    cli [label="CLI\ncitescout find \"sentence\"\ncitescout scan paper.tex\ncitescout cite paper/sec.tex\n(find, write \\cite + .bib, report, undo)"];
+    mcp [label="MCP server\nClaude Code · Cursor · VS Code agents"];
+    vsc [label="VS Code extension\n(built)"];
+    ovl [label="Overleaf browser extension\n(built)"];
+  }
+
+  subgraph cluster_eng {
+    label="3  Engine: runs for each sentence that needs a citation"; style="rounded,filled"; fillcolor="#fff6e8"; color="#e0bf86"; fontsize=14;
+    engine [shape=plain, fillcolor="#fff6e8", label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" STYLE="rounded" BGCOLOR="#ffffff" COLOR="#5f6b7a">
+        <TR>
+          <TD PORT="claim"><B>① claim analysis</B><BR/>(DeepSeek)<BR/>kind · topic · synonyms<BR/>queries · imagined abstract</TD>
+          <TD BORDER="0">→</TD>
+          <TD PORT="tools"><B>② retrieval tools</B><BR/>hybrid search (BM25 + vectors)<BR/>graph: refs · cited-by · co-citation<BR/>verified LLM suggestions<BR/>web fallback</TD>
+          <TD BORDER="0">→</TD>
+          <TD PORT="mode"><B>③ control</B><BR/>pipeline (fixed steps)<BR/>or agent (tool loop, budget,<BR/>self-check, second round)</TD>
+          <TD BORDER="0">→</TD>
+          <TD PORT="tail"><B>④ judge + rank</B><BR/>cross-encoder rerank<BR/>LLM judge + verbatim quote<BR/>citation closure<BR/>ranking: CCF tier · recency ·<BR/>in-field citations · co-citation</TD>
+          <TD BORDER="0">→</TD>
+          <TD PORT="gate" BGCOLOR="#fde9e7"><B>⑤ verification</B><BR/>existence gate: index →<BR/>DBLP/arXiv titles → Crossref<BR/>quote must appear in the record<BR/>BibTeX from the record</TD>
+        </TR>
+      </TABLE>>];
+  }
+
+  subgraph cluster_idx {
+    label="2  Local knowledge base (SQLite + vectors, on disk)"; style="rounded,filled"; fillcolor="#eef8f0"; color="#9cc9a6"; fontsize=14;
+    papers [label="papers ≈3.2M searchable\nCCF 2.44M · workshop 1k · arXiv 765k\nabstracts ≈2.0M"];
+    fts    [label="keyword index\nSQLite FTS5 (BM25)"];
+    vec    [label="vector index\nQwen3-Embedding-8B\n(served on GPU 1)"];
+    graphn [label="citation graph\n15.5M references, 68% linked\nin-field counts · PageRank"];
+    titles [label="title table 8.35M\n(DBLP + arXiv)"];
+    { rank=same; papers; fts; vec; graphn; titles; }
+  }
+
+  subgraph cluster_src {
+    label="1  Data sources (offline build, refreshable)"; style="rounded,filled"; fillcolor="#eef3fb"; color="#9fb3d1"; fontsize=14;
+    dblp [label="DBLP dump\n+ CCF list (10 areas)\n+ PACM venues, workshops"];
+    oa   [label="OpenAlex\nabstracts · references\ncitation counts"];
+    s2   [label="Semantic Scholar bulk\nabstracts · counts"];
+    arx  [label="arXiv OAI (CS)\n1.08M records"];
+    usx  [label="usenix.org + GROBID\nPDF → abstracts, references"];
+    { rank=same; dblp; oa; s2; arx; usx; }
+  }
+
+  subgraph cluster_eval {
+    label="5  Evaluation (same engine, measured)"; style="rounded,filled"; fillcolor="#f2f2f2"; color="#b5b5b5"; fontsize=14;
+    data [label="datasets\nSOSP '26 / OSDI '26 curated\narXiv LaTeX sentences\npaper-level · topics"];
+    run  [label="runner + presets\nkeyword → +vectors → +graph\n→ +rerank → pipeline → agent\n± suggestions · ± new tiers"];
+    met  [label="metrics\nRecall@10 · MRR\nhuman-checked precision\nfabricated references\ntokens · $ · seconds"];
+    hum  [label="your labels\njudge calibration (κ)\nanswer-key checks"];
+  }
+
+  // interfaces -> engine
+  vsc -> mcp [style=dashed]; ovl -> cli [style=dashed, label=" local server"];
+  cli -> engine:claim:n; mcp -> engine:claim:n;
+  engine:gate:n -> cli [label="  verified references\n  + quotes + BibTeX", color="#c0504d", fontcolor="#c0504d", constraint=false];
+
+  // knowledge base -> engine
+  engine:tools:s -> fts [dir=back]; engine:tools:s -> vec [dir=back]; engine:tools:s -> graphn [dir=back]; engine:tail:s -> graphn [dir=back, label=" ranking\n signals"];
+  engine:gate:s -> titles [dir=back]; engine:gate:s -> papers [dir=back, label=" records"];
+  papers -> fts [style=dotted, arrowhead=none]; papers -> vec [style=dotted, arrowhead=none];
+
+  // sources -> knowledge base
+  dblp -> papers; dblp -> titles; arx -> papers; arx -> titles; oa -> papers; oa -> graphn; s2 -> papers; usx -> papers; usx -> graphn;
+
+  // evaluation
+  data -> run -> met; hum -> met; run -> engine:claim [style=dashed, label=" drives", constraint=false];
+}

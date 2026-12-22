@@ -1,0 +1,25 @@
+import { launch, shot, openProject, openFile } from "./lib.mjs";
+const { ctx } = await launch();
+const dash = await ctx.newPage();
+await dash.goto("https://www.overleaf.com/project", { waitUntil: "domcontentloaded", timeout: 60000 });
+await dash.waitForTimeout(3500);
+console.log("dashboard buttons:", JSON.stringify((await dash.getByRole("button").allInnerTexts()).map((t) => t.trim()).filter(Boolean).slice(0, 14)));
+await dash.getByRole("button", { name: /new project/i }).first().click().catch((e) => console.log("no New project button:", e.message.split("\n")[0]));
+await dash.waitForTimeout(700);
+console.log("menu items:", JSON.stringify((await dash.getByRole("menuitem").allInnerTexts()).slice(0, 8)));
+await shot(dash, "dash-menu");
+await dash.close();
+const page = await openProject(ctx);
+await openFile(page, "HPCA26/sections/10_related.tex");
+const facts = () => page.evaluate(() => {
+  const ed = document.querySelector(".cm-editor"), c = document.querySelector(".cm-content");
+  const tog = [...document.querySelectorAll("input[type=radio], [role=switch], .toggle-switch input")].map((i) => `${i.id || i.name}|checked=${i.checked}|aria=${i.getAttribute("aria-checked")}|label=${i.getAttribute("aria-label") ?? i.closest("label")?.textContent?.trim() ?? ""}`).slice(0, 6);
+  return { editorClasses: ed?.className, contentClasses: c?.className, toggles: tog, firstLine: document.querySelector(".cm-line")?.textContent?.slice(0, 50), sampleLine: [...document.querySelectorAll(".cm-line")].find((l) => l.textContent.includes("Google File System"))?.innerHTML.slice(0, 400) };
+});
+console.log("CODE mode:", JSON.stringify(await facts()));
+await page.getByText("Visual", { exact: true }).first().click();
+await page.waitForTimeout(2500);
+console.log("VISUAL mode:", JSON.stringify(await facts()));
+await page.getByText("Code", { exact: true }).first().click();
+await page.waitForTimeout(1500);
+await ctx.close();

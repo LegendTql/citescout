@@ -1,0 +1,37 @@
+// Walkthrough 2: Find on a sentence, pick the .bib, Insert, then check the saved files.
+import { launch, shot, openProject, openFile, selectLine, panel, menuButton, resultReady, toasts, idle, projectFiles, fixtureFiles, changed } from "./lib.mjs";
+import { configure } from "./setup_ext.mjs";
+const log = (...a) => console.log(...a);
+const { ctx, extId } = await launch();
+log("options:", await configure(ctx, extId));
+const page = await openProject(ctx);
+const TEX = "Ppopp26/sections/01_introduction.tex";
+await openFile(page, TEX);
+await selectLine(page, "Paxos is the classic protocol");
+await menuButton(page).click({ timeout: 10000 });
+const t0 = Date.now();
+await resultReady(page);
+log("find took", Math.round((Date.now() - t0) / 1000), "s");
+await shot(page, "w2-result");
+const P = "[data-citescout-e2e] ";
+log("cards:", await page.locator(P + ".slot-head").count(), "| header texts:", (await page.locator(P + ".slot-head").allInnerTexts()).map((t) => t.replace(/\n+/g, " / ").slice(0, 90)));
+log("bib selector:", (await page.locator(P + ".bibsel").innerText().catch(() => "(none)")).replace(/\n+/g, " / "));
+const insert = page.locator(P + ".cand .primary").first();
+log("insert enabled before choosing a .bib:", await insert.isEnabled().catch(() => "no insert button"));
+const pill = page.locator(P + ".bibsel .pill", { hasText: "refs.bib" }).first();
+if (await pill.count()) { await pill.click(); await page.waitForTimeout(500); }
+log("first candidate:", (await page.locator(P + ".cand .title, " + P + ".cand a").first().innerText().catch(() => "?")).slice(0, 80));
+await insert.click({ timeout: 10000 });
+const t1 = Date.now();
+await idle(page, 60000);
+log("insert took", Math.round((Date.now() - t1) / 1000), "s | toasts:", await toasts(page));
+await shot(page, "w2-after-insert");
+log("open file after insert:", await page.locator('li[role="treeitem"][aria-selected="true"]').getAttribute("aria-label"));
+const files = await projectFiles(page);
+const base = fixtureFiles();
+log("files changed:", changed(base, files));
+const line = (files[TEX] ?? "").split("\n").find((l) => l.includes("Paxos")) ?? "";
+log("the sentence now:", line.slice(0, 200));
+const bib = files["Ppopp26/refs.bib"] ?? "";
+log("refs.bib grew by", bib.length - base["Ppopp26/refs.bib"].length, "chars | tail:", JSON.stringify(bib.slice(-260)));
+await ctx.close();

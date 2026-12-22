@@ -1,0 +1,9 @@
+dblp_prefix,abbr,name,tier,kind,area,aliases
+conf/hotstorage,HotStorage,ACM Workshop on Hot Topics in Storage and File Systems,,workshop,arch,
+conf/hotcloud,HotCloud,USENIX Workshop on Hot Topics in Cloud Computing,,workshop,arch,
+conf/apsys,APSys,ACM SIGOPS Asia-Pacific Workshop on Systems,,workshop,arch,
+conf/hotedge,HotEdge,USENIX Workshop on Hot Topics in Edge Computing,,workshop,arch,
+conf/ebpf,eBPF,ACM Workshop on eBPF and Kernel Extensions,,workshop,arch,
+conf/plos,PLOS,Workshop on Programming Languages and Operating Systems,,workshop,arch,
+conf/hotcarbon,HotCarbon,Workshop on Sustainable Computer Systems,,workshop,arch,
+conf/hotpower,HotPower,Workshop on Power-Aware Computing and Systems,,workshop,arch,

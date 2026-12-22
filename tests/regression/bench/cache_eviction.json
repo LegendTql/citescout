@@ -1,0 +1,79 @@
+{
+  "input": "Extensive literature have explored this field of cache eviction",
+  "k": 10,
+  "min_hits": 8,
+  "papers": [
+    {
+      "title": "A study of replacement algorithms for a virtual-storage computer",
+      "venue": "IBM Systems Journal",
+      "year": 1966,
+      "external": true
+    },
+    {
+      "title": "The LRU-K page replacement algorithm for database disk buffering",
+      "venue": "SIGMOD",
+      "year": 1993,
+      "external": false
+    },
+    {
+      "title": "2Q: A Low Overhead High Performance Buffer Management Replacement Algorithm",
+      "venue": "VLDB",
+      "year": 1994,
+      "external": false
+    },
+    {
+      "title": "LIRS: an efficient low inter-reference recency set replacement policy to improve buffer cache performance",
+      "venue": "SIGMETRICS",
+      "year": 2002,
+      "external": false
+    },
+    {
+      "title": "ARC: A Self-Tuning, Low Overhead Replacement Cache",
+      "venue": "FAST",
+      "year": 2003,
+      "external": false
+    },
+    {
+      "title": "CLOCK-Pro: An Effective Improvement of the CLOCK Replacement",
+      "venue": "USENIX ATC",
+      "year": 2005,
+      "external": false
+    },
+    {
+      "title": "TinyLFU: A Highly Efficient Cache Admission Policy",
+      "venue": "TOS",
+      "year": 2017,
+      "external": false
+    },
+    {
+      "title": "LHD: Improving Cache Hit Rate by Maximizing Hit Density",
+      "venue": "NSDI",
+      "year": 2018,
+      "external": false
+    },
+    {
+      "title": "Learning Relaxed Belady for Content Distribution Network Caching",
+      "venue": "NSDI",
+      "year": 2020,
+      "external": false
+    },
+    {
+      "title": "Learning Cache Replacement with CACHEUS",
+      "venue": "FAST",
+      "year": 2021,
+      "external": false
+    },
+    {
+      "title": "FIFO queues are all you need for cache eviction",
+      "venue": "SOSP",
+      "year": 2023,
+      "external": false
+    },
+    {
+      "title": "SIEVE is Simpler than LRU: an Efficient Turn-Key Eviction Algorithm for Web Caches",
+      "venue": "NSDI",
+      "year": 2024,
+      "external": false
+    }
+  ]
+}

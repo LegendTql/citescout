@@ -1,0 +1,223 @@
+{
+ "_format": "insertion_point: text with the span in ⟦⟧ and the expected point at ▮. cite_edit: text with the point at ▮, a key, and the expected text (null: already cited there). locate: text, the cleaned sentence, a 1-based line, and the exact source the span must cover (null: not found).",
+ "insertion_point": [
+  {
+   "name": "before the full stop",
+   "text": "⟦We use Raft▮.⟧ Next sentence."
+  },
+  {
+   "name": "question mark",
+   "text": "⟦Is it fast▮?⟧"
+  },
+  {
+   "name": "no terminal: end of last word",
+   "text": "⟦We use Raft▮⟧ and more"
+  },
+  {
+   "name": "abbreviation is not the end",
+   "text": "⟦Systems, e.g. Raft, are used▮.⟧"
+  },
+  {
+   "name": "decimal number",
+   "text": "⟦It is 3.5 times faster▮.⟧"
+  },
+  {
+   "name": "closing brace of emphasis",
+   "text": "⟦We use \\emph{Raft}▮.⟧"
+  },
+  {
+   "name": "terminal inside braces does not count",
+   "text": "⟦We use \\textbf{Raft.}▮⟧"
+  },
+  {
+   "name": "inline math at the end",
+   "text": "⟦The cost is $O(n)$▮.⟧"
+  },
+  {
+   "name": "trailing comment is ignored",
+   "text": "⟦We use Raft▮. % a note⟧\nNext."
+  },
+  {
+   "name": "quote after the stop",
+   "text": "⟦He said ``fast▮.''⟧"
+  },
+  {
+   "name": "words after the stop: end of content",
+   "text": "⟦We use v1.2 of Raft here▮⟧"
+  },
+  {
+   "name": "ellipsis",
+   "text": "⟦And so on▮...⟧"
+  },
+  {
+   "name": "stops before the next block",
+   "text": "⟦We use Raft▮\n\\begin{itemize}⟧\n\\item x\\end{itemize}"
+  },
+  {
+   "name": "existing cite before the stop",
+   "text": "⟦We use Raft~\\cite{raft}▮.⟧"
+  },
+  {
+   "name": "line break command",
+   "text": "⟦We use Raft▮ \\\\⟧"
+  },
+  {
+   "name": "a heading macro in front of the sentence",
+   "text": "\\phead{⟦Improvements from arrivals .} Greedy assignment picks the best base▮.⟧ Next."
+  },
+  {
+   "name": "a heading macro in front, emphasis at the end",
+   "text": "\\phead{⟦Improvements .}\nGreedy assignment picks the base \\emph{available at ingestion}▮.⟧ Next."
+  },
+  {
+   "name": "only the heading group in the span",
+   "text": "\\phead{⟦Improvements from arrivals}▮⟧ and more"
+  }
+ ],
+ "cite_edit": [
+  {
+   "name": "plain insert",
+   "text": "We use Raft▮. Next.",
+   "key": "raft",
+   "expect": "We use Raft~\\cite{raft}. Next."
+  },
+  {
+   "name": "point after the stop moves before it",
+   "text": "We use Raft.▮ Next.",
+   "key": "raft",
+   "expect": "We use Raft~\\cite{raft}. Next."
+  },
+  {
+   "name": "point after a comma",
+   "text": "We use Raft,▮ and Paxos.",
+   "key": "raft",
+   "expect": "We use Raft~\\cite{raft}, and Paxos."
+  },
+  {
+   "name": "abbreviation dot is kept",
+   "text": "Ongaro et al.▮ show it.",
+   "key": "raft",
+   "expect": "Ongaro et al.~\\cite{raft} show it."
+  },
+  {
+   "name": "joins a cite before",
+   "text": "We use Raft~\\cite{a}▮.",
+   "key": "b",
+   "expect": "We use Raft~\\cite{a,b}."
+  },
+  {
+   "name": "joins a cite before, point after the stop",
+   "text": "We use Raft~\\cite{a}.▮",
+   "key": "b",
+   "expect": "We use Raft~\\cite{a,b}."
+  },
+  {
+   "name": "joins a cite after",
+   "text": "We use Raft▮~\\cite{a}.",
+   "key": "b",
+   "expect": "We use Raft~\\cite{a,b}."
+  },
+  {
+   "name": "joins citep with an optional argument",
+   "text": "We use Raft \\citep[p.~3]{a}▮.",
+   "key": "b",
+   "expect": "We use Raft \\citep[p.~3]{a,b}."
+  },
+  {
+   "name": "already cited before",
+   "text": "We use Raft~\\cite{a, b}▮.",
+   "key": "b",
+   "expect": null
+  },
+  {
+   "name": "already cited after",
+   "text": "We use Raft▮ \\cite{b}.",
+   "key": "b",
+   "expect": null
+  },
+  {
+   "name": "empty cite takes the key",
+   "text": "We use Raft~\\cite{}▮.",
+   "key": "b",
+   "expect": "We use Raft~\\cite{b}."
+  },
+  {
+   "name": "a cite two words away is left alone",
+   "text": "Raft~\\cite{a} is used here▮.",
+   "key": "b",
+   "expect": "Raft~\\cite{a} is used here~\\cite{b}."
+  },
+  {
+   "name": "line break between cite and point",
+   "text": "We use Raft~\\cite{a}\n▮and more.",
+   "key": "b",
+   "expect": "We use Raft~\\cite{a,b}\nand more."
+  }
+ ],
+ "locate": [
+  {
+   "name": "exact, one line",
+   "text": "Intro text here.\nWe use Raft for consensus. Next one.\n",
+   "sentence": "We use Raft for consensus.",
+   "line": 2,
+   "expect": "We use Raft for consensus."
+  },
+  {
+   "name": "command names and braces are skipped",
+   "text": "We use \\emph{Raft} for \\textbf{consensus}. Next.\n",
+   "sentence": "We use Raft for consensus.",
+   "line": 1,
+   "expect": "We use \\emph{Raft} for \\textbf{consensus}."
+  },
+  {
+   "name": "existing cites and math are skipped",
+   "text": "We use Raft~\\cite{raft} with $n$ nodes. Next.\n",
+   "sentence": "We use Raft with nodes.",
+   "line": 1,
+   "expect": "We use Raft~\\cite{raft} with $n$ nodes."
+  },
+  {
+   "name": "sentence across lines",
+   "text": "We use Raft\nfor consensus\nin the system. Next.\n",
+   "sentence": "We use Raft for consensus in the system.",
+   "line": 1,
+   "expect": "We use Raft\nfor consensus\nin the system."
+  },
+  {
+   "name": "nearest to the line wins",
+   "text": "We use Raft.\n\nOther text.\n\nWe use Raft.\n",
+   "sentence": "We use Raft.",
+   "line": 5,
+   "expect_start_line": 5,
+   "expect": "We use Raft."
+  },
+  {
+   "name": "comment line inside",
+   "text": "We use Raft\n% todo: check\nfor consensus. Next.\n",
+   "sentence": "We use Raft for consensus.",
+   "line": 1,
+   "expect": "We use Raft\n% todo: check\nfor consensus."
+  },
+  {
+   "name": "a macro expanded by the scanner (fuzzy)",
+   "text": "\\sys stores every tensor in a compact form on disk. Next.\n",
+   "sentence": "Zorp stores every tensor in a compact form on disk.",
+   "line": 1,
+   "expect": "stores every tensor in a compact form on disk."
+  },
+  {
+   "name": "not there",
+   "text": "Completely different words are written in this file.\n",
+   "sentence": "We use Raft for consensus in the system.",
+   "line": 1,
+   "expect": null
+  },
+  {
+   "name": "accent macro",
+   "text": "The caf\\'e problem is hard. Next.\n",
+   "sentence": "The café problem is hard.",
+   "line": 1,
+   "expect": "The caf\\'e problem is hard."
+  }
+ ]
+}

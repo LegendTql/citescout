@@ -1,0 +1,32 @@
+# Phase 4 — rulings and deferred items (2026-12-13)
+
+Plan: docs/superpowers/plans/2026-12-13-phase4-suggest-scan-mcp.md. Branch data-index, commits 43b0590..c1f2ed9. Final review (opus) → fix wave W1–W6 (93a7a91..c1f2ed9) → re-review clean. Tests: 885 passed. Measurements: docs/superpowers/decisions/2026-12-13-suggest-results.md.
+
+## Rulings made on the user's behalf
+- Ruling R1: best_index_match takes a sqlite3 connection; Toolbox passes LocalIndex's connection — one matcher for evaluation and suggestions — cost if wrong: small adapter.
+- Ruling R2: L0-llm-only baseline unchanged this phase — past results must stay reproducible — cost if wrong: none.
+- Ruling: board insertion order made deterministic (promoted from Minor) — evaluation runs must be reproducible — cost if wrong: none.
+- Ruling: run.json records resolved mode + ablation per config — labels alone cannot distinguish old A6 (no suggest) from new A6 — cost if wrong: none.
+- Ruling R3: scan split into plan_scan (no LLM) + run_scan; paid cap checked on an upper bound of all LLM calls (detection chunks + min(audits, max_audit) + max_claims) before any call; max_audit default 100 — user's budget is limited — cost if wrong: conservative refusals on huge papers (raise the cap).
+- Ruling R4: AuditResult.status gains "unverified" (lookup failed / short uncorroborated) + notes field — a lookup failure is not evidence a paper is missing — cost if wrong: none.
+- Ruling R5: only year (>1, not for preprints) and first-author surname (normalised) drive metadata_mismatch; venue and fuzzy-title differences are notes — real .bib venues are abbreviated inconsistently — cost if wrong: a genuinely wrong venue is only a note.
+- Ruling R6: fix wave W1–W6 (final-review-findings.md) now — safety/honesty; the improvement work (suggest protection, cutoff-dated citations, funnel tracing, shared resolver, non-paper entries, bibliography discovery, self-exclusion + key mapping, unique-key summary, file:line map) goes to a Phase 4b plan — cost if wrong: suggestions stay off until 4b.
+- Ruling R7: use_suggest default False until Phase 4b re-measures — measured no gain at +2k tokens/claim — cost if wrong: none (presets A7-suggest / B-agent-suggest measure it).
+
+## Deferred minor findings
+- Task 1: review (a322e5d0728f4122e): Important — best_index_match not exact-before-fuzzy → fix round 1/5 (resume a3368affef51dcfde, FIX_BASE 43b0590). Minor (deferred): Judge.__call__ untyped; IndexCand.where values from evaluation; no external-work year-mismatch test.
+- Task 1: fix round 1/5 (1 addressed; commits 43b0590..7e64750). Task 1: complete (commits 9129dca..7e64750, review clean). Minor (deferred): fabrication.py keeps a local _index_candidates wrapper alongside match.index_candidates.
+- Task 2: review (a9b69281375c9a08e): approved with fixes — Important: unlocked shared DB connection; empty SearchFilters divergence; no dedupe before matching (stats don't add up) → fix round 1/5 (resume a35e24838d8bb398f, FIX_BASE d31a096). Minor (deferred): no tests for twin/DOI-only twin/tier-area filters; twin with different title key and no DOI slips through every tool (pre-existing, all tools).
+- Task 2: fix round 1/5 (3 addressed; commits d31a096..b8cf1e8). Task 2: complete (commits 7e64750..b8cf1e8, review clean). Minor (deferred): a matched node whose idx.get returns None is neither matched nor dropped (stats identity edge case).
+- Task 3: minor (deferred): A1–A5 traces now show a 'suggest_papers disabled' tool-call entry (cosmetic); agent may call suggest_papers repeatedly (budget-bounded); no test of a classic unreachable by search.
+- Task 3: fix round 1/5 (3 addressed; commits ea3e2b0..7e113e8). Task 3: complete (commits b8cf1e8..7e113e8, review clean). Minor (deferred): determinism test does not fail on pre-fix code; doc's 15-35k tokens/claim predates suggest; suggest latency now serial after searches (trade-off for determinism).
+- Task 4: complete (commits 7e113e8..77a2175, review clean). Minor (deferred): FakeEmbedder.query_calls created lazily via __dict__.
+- Task 5: minor (deferred): line numbers refer to the flattened document (no map back to \input files); missing tests for bbl-only entries and multi-file .bib.
+- Task 5: fix round 1/5 (6 addressed; commits 5a2c4d4..f13b4bd). Task 5: complete (commits 77a2175..f13b4bd, review clean). Minor (carried into Task 6): cost bound counts one call per claim (real cost can exceed it) — CLI must word it as an estimate/lower bound per claim; PaidClaimsCapError message says "up to". Minor (deferred): full bound reserved in deps.paid_claims; one judge exception aborts the scan; key resolution sequential; no TimeoutError test.
+- Task 6: minor (deferred): Markdown escaping of LaTeX in sentences ($a_b$) not done; thin coverage for --no-audit/--suggest-cited; CliRunner mixes stderr/stdout in tests.
+- Task 6: fix round 1/5 (4 addressed; commits 7725ff3..f969bff); re-review (a8fe81f596144967d): Important regression — dangling symlink aborts scan; non-discriminating main-file test → fix round 2/5 (resume aaa09a7a41eefd92d, FIX_BASE f969bff). Minor (deferred): no tests for node_modules/__pycache__ skip, whitespace collapse, unknown-status icon.
+- Task 6: fix round 2/5 (3 addressed; commits f969bff..bc71e31). Task 6: complete (commits f13b4bd..bc71e31, review clean). Minor (deferred): "larger than 5 MB" text hardcoded instead of derived from MAX_FILE_BYTES.
+- Task 7: complete (commits bc71e31..6940236, review clean; real stdio smoke test: 4 tools listed, search_papers + verify_reference OK, concurrent calls OK, clean exit). Minor (deferred): deps closed via asyncio.run on a new loop after server.run (cosmetic); README silent on mcp<2 pin and on DEEPSEEK_API_KEY being required for index-only tools; by_doi not lowercased.
+
+## Carried to Phase 4b (from the final review)
+suggest eviction protection + always-judge; cutoff-dated citation counts (leak-proof: exclude the evaluated paper and its twins as citing sources); suggest funnel tracing in eval runs; one shared resolver (index DOI → index title → DBLP/arXiv titles → Crossref DOI → Crossref title); non-paper .bib entries (keep entry type/url/howpublished); \\bibliography discovery and bounded directory walk with --bib precedence; exclude the scanned paper and map suggestions to existing bib keys; summary by unique key; file:line map for flattened documents; external_works.doi index.

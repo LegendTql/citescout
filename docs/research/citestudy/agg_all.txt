@@ -1,0 +1,54 @@
+
+### round1: 1064 labelled, 1000 usable, papers=10
+  anchor_type: named_entity 34%, technique 21%, claim 19%, topic 17%, term 4%, fact_number 4%, other 1%
+  granularity: phrase 50%, word 28%, clause 20%, sentence 1%
+  role: example_in_list 34%, support_claim 27%, compare_contrast 12%, background 9%, use_or_build_on 9%, baseline_or_eval 6%, credit_origin 4%, other 0%
+  substitutable: some 47%, no 39%, yes 14%
+  abstract_sufficient: partial 40%, yes 39%, na 14%, no 7%
+  support_location: abstract 48%, title 20%, body_only 17%, not_a_paper 13%, unknown 1%
+  originator: na 48%, yes 36%, no 16%
+  findability: chained 25%, known_classic 24%, keyword_search 19%, name_lookup 17%, own_or_group_work 14%, unknown 0%
+  not_a_paper: 14%
+
+### round2: 1771 labelled, 1646 usable, papers=20
+  anchor_type: named_entity 28%, topic 26%, technique 18%, claim 17%, term 5%, other 3%, fact_number 3%
+  granularity: phrase 55%, clause 25%, word 20%, sentence 0%
+  role: example_in_list 28%, support_claim 24%, background 16%, compare_contrast 10%, use_or_build_on 9%, baseline_or_eval 8%, credit_origin 5%, other 0%
+  substitutable: some 54%, no 35%, yes 11%
+  abstract_sufficient: yes 41%, partial 36%, na 18%, no 5%
+  support_location: abstract 48%, title 22%, not_a_paper 18%, body_only 10%, unknown 2%
+  originator: na 62%, yes 23%, no 14%
+  findability: known_classic 26%, keyword_search 26%, name_lookup 24%, chained 16%, own_or_group_work 7%, unknown 1%
+  not_a_paper: 18%
+
+### all: 2835 labelled, 2646 usable, papers=30
+  anchor_type: named_entity 30%, topic 23%, technique 19%, claim 18%, term 5%, fact_number 3%, other 2%
+  granularity: phrase 53%, word 23%, clause 23%, sentence 1%
+  role: example_in_list 30%, support_claim 25%, background 13%, compare_contrast 11%, use_or_build_on 9%, baseline_or_eval 7%, credit_origin 5%, other 0%
+  substitutable: some 52%, no 37%, yes 12%
+  abstract_sufficient: yes 40%, partial 37%, na 17%, no 6%
+  support_location: abstract 48%, title 22%, not_a_paper 16%, body_only 12%, unknown 2%
+  originator: na 57%, yes 28%, no 15%
+  findability: known_classic 25%, keyword_search 23%, name_lookup 22%, chained 19%, own_or_group_work 10%, unknown 1%
+  not_a_paper: 16%
+
+### all: anchor_type cross-tab (n, subst no/some/yes %, abstract yes/partial/no/na %, originator yes %, not-a-paper %)
+  named_entity  n= 795 subst 88/12/1 | abstract 54/18/2/26 | orig 78 | non-paper 26
+  topic         n= 596 subst 3/71/26 | abstract 46/45/2/7 | orig 0 | non-paper 6
+  technique     n= 504 subst 15/80/5 | abstract 33/49/7/12 | orig 16 | non-paper 10
+  claim         n= 480 subst 11/67/22 | abstract 19/52/10/18 | orig 0 | non-paper 17
+  term          n= 120 subst 24/63/12 | abstract 44/31/9/16 | orig 30 | non-paper 14
+  fact_number   n=  88 subst 53/47/0 | abstract 15/25/27/33 | orig 2 | non-paper 33
+  other         n=  63 subst 90/8/2 | abstract 60/19/8/13 | orig 2 | non-paper 13
+
+### all: role x substitutable no %
+  example_in_list   n= 800 non-substitutable 29%  abstract-yes 40%
+  support_claim     n= 657 non-substitutable 16%  abstract-yes 21%
+  background        n= 351 non-substitutable 33%  abstract-yes 51%
+  compare_contrast  n= 281 non-substitutable 52%  abstract-yes 51%
+  use_or_build_on   n= 239 non-substitutable 59%  abstract-yes 41%
+  baseline_or_eval  n= 187 non-substitutable 76%  abstract-yes 55%
+  credit_origin     n= 121 non-substitutable 71%  abstract-yes 64%
+  other             n=  10 non-substitutable 50%  abstract-yes 20%
+
+### per-paper spread (30 papers): named_entity median 31% (min 8, max 81); not-a-paper median 11% (min 0, max 71)

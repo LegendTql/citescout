@@ -1,0 +1,8 @@
+\begin{thebibliography}{1}
+
+\bibitem{lirs}
+S.~Jiang and X.~Zhang.
+\newblock {LIRS}: An efficient low inter-reference recency set replacement policy to improve buffer cache performance.
+\newblock In {\em SIGMETRICS}, 2002.
+
+\end{thebibliography}

@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "citescout"
+version = "0.1.0"
+description = "Agent that finds and verifies references for LaTeX papers"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "httpx",
+    "pydantic>=2",
+    "openai",
+    "rapidfuzz",
+    "unidecode",
+    "typer",
+]
+
+[project.scripts]
+citescout = "citescout.cli:app"
+
+[project.optional-dependencies]
+local = [
+    "fastembed>=0.9.1",
+]
+index = ["lxml", "numpy", "faiss-cpu>=1.16"]
+mcp = [
+    "mcp>=1.2,<2",
+]
+serve = ["starlette>=0.40", "uvicorn>=0.30"]
+dataset = [
+    "pyarrow>=17",
+]
+
+[dependency-groups]
+dev = [
+    "fastembed>=0.9.1",
+    "lxml",
+    "numpy",
+    "faiss-cpu>=1.16",
+    "pytest",
+    "pytest-asyncio",
+    "respx",
+    "ruff",
+    "mcp>=1.2,<2",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/citescout"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["live: hits real APIs"]
+addopts = "-m 'not live'"

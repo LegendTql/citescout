@@ -1,0 +1,591 @@
+{
+ "json": {
+  "bibtex": [
+   "@misc{2022garbage,\n  title = {{garbage collection latency}},\n  year = {2022}\n}",
+   "@misc{2020scheduler,\n  title = {{scheduler fairness cpu}},\n  year = {2020}\n}",
+   "@misc{2020transaction,\n  title = {{transaction isolation database}},\n  year = {2020}\n}",
+   "@misc{2020memory,\n  title = {{memory allocator fragmentation}},\n  year = {2020}\n}"
+  ],
+  "file": "x",
+  "items": [
+   {
+    "bib_keys": {},
+    "cites": [
+     {
+      "key": "pr",
+      "matched": {
+       "abstract": "We study page replacement caching in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k1",
+       "doi": null,
+       "found_by": [],
+       "index_id": 1,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "page replacement caching",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "mismatches": [],
+      "notes": [],
+      "status": "exists",
+      "support": "supports",
+      "title": "page replacement caching"
+     }
+    ],
+    "file": "main.tex",
+    "line": 4,
+    "needs_citation": false,
+    "section": "intro",
+    "sentence": "Page replacement caching policies decide which pages stay in memory.",
+    "suggestions": []
+   },
+   {
+    "bib_keys": {
+     "2020page": "pr"
+    },
+    "cites": [],
+    "file": "main.tex",
+    "line": 6,
+    "needs_citation": true,
+    "section": "intro",
+    "sentence": "Garbage collection latency matters a lot for interactive services.",
+    "suggestions": [
+     {
+      "bibtex": "@misc{2022garbage,\n  title = {{garbage collection latency}},\n  year = {2022}\n}\n",
+      "cite_key": "2022garbage",
+      "depth": "abstract",
+      "evidence": "We study garbage collection latency in systems",
+      "paper": {
+       "abstract": "We study garbage collection latency in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k5",
+       "doi": null,
+       "found_by": [],
+       "index_id": 5,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "garbage collection latency",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2022
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.15,
+       "in_field": 0.20478185834579557,
+       "local_citations": 0.0,
+       "recency": 0.03,
+       "total": 0.3847818583457956,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     },
+     {
+      "bibtex": "@misc{2020scheduler,\n  title = {{scheduler fairness cpu}},\n  year = {2020}\n}\n",
+      "cite_key": "2020scheduler",
+      "depth": "abstract",
+      "evidence": "We study scheduler fairness cpu in systems",
+      "paper": {
+       "abstract": "We study scheduler fairness cpu in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k6",
+       "doi": null,
+       "found_by": [],
+       "index_id": 6,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "scheduler fairness cpu",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.075,
+       "in_field": 0.12920296742201792,
+       "local_citations": 0.0,
+       "recency": 0.020000000000000004,
+       "total": 0.22420296742201792,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     },
+     {
+      "bibtex": "@misc{2020page,\n  title = {{page replacement caching}},\n  year = {2020}\n}\n",
+      "cite_key": "2020page",
+      "depth": "abstract",
+      "evidence": "We study page replacement caching in systems",
+      "paper": {
+       "abstract": "We study page replacement caching in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k1",
+       "doi": null,
+       "found_by": [],
+       "index_id": 1,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "page replacement caching",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.0,
+       "in_field": 0.0,
+       "local_citations": 0.0,
+       "recency": 0.020000000000000004,
+       "total": 0.020000000000000004,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     },
+     {
+      "bibtex": "@misc{2020transaction,\n  title = {{transaction isolation database}},\n  year = {2020}\n}\n",
+      "cite_key": "2020transaction",
+      "depth": "abstract",
+      "evidence": "We study transaction isolation database in systems",
+      "paper": {
+       "abstract": "We study transaction isolation database in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k10",
+       "doi": null,
+       "found_by": [],
+       "index_id": 10,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "transaction isolation database",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.0,
+       "in_field": 0.0,
+       "local_citations": 0.0,
+       "recency": 0.020000000000000004,
+       "total": 0.020000000000000004,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     },
+     {
+      "bibtex": "@misc{2020memory,\n  title = {{memory allocator fragmentation}},\n  year = {2020}\n}\n",
+      "cite_key": "2020memory",
+      "depth": "abstract",
+      "evidence": "We study memory allocator fragmentation in systems",
+      "paper": {
+       "abstract": "We study memory allocator fragmentation in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k11",
+       "doi": null,
+       "found_by": [],
+       "index_id": 11,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "memory allocator fragmentation",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.0,
+       "in_field": 0.0,
+       "local_citations": 0.0,
+       "recency": 0.020000000000000004,
+       "total": 0.020000000000000004,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     }
+    ]
+   },
+   {
+    "bib_keys": {},
+    "cites": [
+     {
+      "key": "ghost",
+      "matched": null,
+      "mismatches": [],
+      "notes": [],
+      "status": "unresolved_key",
+      "support": "skipped",
+      "title": ""
+     }
+    ],
+    "file": "main.tex",
+    "line": 7,
+    "needs_citation": false,
+    "section": "intro",
+    "sentence": "We also cite a missing entry in this long sentence.",
+    "suggestions": []
+   }
+  ],
+  "keys": [
+   {
+    "key": "ghost",
+    "status": "unresolved_key",
+    "support": {},
+    "uses": 1,
+    "where": [
+     "main.tex:7"
+    ]
+   },
+   {
+    "key": "pr",
+    "status": "exists",
+    "support": {
+     "supports": 1
+    },
+    "uses": 1,
+    "where": [
+     "main.tex:4"
+    ]
+   }
+  ],
+  "line_numbers": "source file:line",
+  "notes": [],
+  "summary": {
+   "checked_citations": 2,
+   "checked_keys": 2,
+   "detection_chunks_skipped": 0,
+   "exists": 1,
+   "flagged": 1,
+   "keys_by_status": {
+    "exists": 1,
+    "unresolved_key": 1
+   },
+   "keys_doubtful_support": 0,
+   "keys_total": 2,
+   "not_a_paper": 0,
+   "planned_claims": 1,
+   "sentences": 3,
+   "sentences_with_suggestions": 1,
+   "skipped_audits": 0,
+   "skipped_claims": 0,
+   "suggestions": 5,
+   "support": {
+    "skipped": 1,
+    "supports": 1
+   },
+   "tokens": 60,
+   "unmapped_claims": 0,
+   "uses_by_status": {
+    "exists": 1,
+    "unresolved_key": 1
+   },
+   "uses_total": 2
+  }
+ },
+ "markdown": "# CiteScout scan report\n\nFile: `x`\n- Sentences: 3\n- Citations checked: 2 uses of 2 keys (1 exist, 1 flagged, 0 not papers; 0 with doubtful support)\n- Support: 1 supports, 1 skipped\n- Claims planned: 1 (skipped 0, unmapped 0); 5 suggestions; claim-detection chunks not run: 0\n- Audits skipped (over --max-audit): 0\n- Tokens: 60\n\n## Citations by key\n\n| key | status | uses | where |\n|---|---|---|---|\n| `ghost` | unresolved_key | 1 | main.tex:7 |\n| `pr` | exists | 1 | main.tex:4 |\n\n## intro\n\n**main.tex:6:** Garbage collection latency matters a lot for interactive services.\n\n- \ud83d\udca1 **garbage collection latency** (2022) `\\cite{2022garbage}`\n  - reason: r\n  - evidence: \u201cWe study garbage collection latency in systems\u201d\n- \ud83d\udca1 **scheduler fairness cpu** (2020) `\\cite{2020scheduler}`\n  - reason: r\n  - evidence: \u201cWe study scheduler fairness cpu in systems\u201d\n- \ud83d\udca1 **page replacement caching** (2020) `\\cite{pr}` (already in your .bib)\n  - reason: r\n  - evidence: \u201cWe study page replacement caching in systems\u201d\n- \ud83d\udca1 **transaction isolation database** (2020) `\\cite{2020transaction}`\n  - reason: r\n  - evidence: \u201cWe study transaction isolation database in systems\u201d\n- \ud83d\udca1 **memory allocator fragmentation** (2020) `\\cite{2020memory}`\n  - reason: r\n  - evidence: \u201cWe study memory allocator fragmentation in systems\u201d\n\n**main.tex:7:** We also cite a missing entry in this long sentence.\n\n- \u274c unresolved_key `ghost`\n\n1 sentence(s) with only verified citations not listed.\n\n## BibTeX for suggested references\n\n```bibtex\n@misc{2022garbage,\n  title = {{garbage collection latency}},\n  year = {2022}\n}\n\n@misc{2020scheduler,\n  title = {{scheduler fairness cpu}},\n  year = {2020}\n}\n\n@misc{2020transaction,\n  title = {{transaction isolation database}},\n  year = {2020}\n}\n\n@misc{2020memory,\n  title = {{memory allocator fragmentation}},\n  year = {2020}\n}\n```\n",
+ "report": {
+  "detection_chunks_skipped": 0,
+  "items": [
+   {
+    "bib_keys": {},
+    "cites": [
+     {
+      "key": "pr",
+      "matched": {
+       "abstract": "We study page replacement caching in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k1",
+       "doi": null,
+       "found_by": [],
+       "index_id": 1,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "page replacement caching",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "mismatches": [],
+      "notes": [],
+      "status": "exists",
+      "support": "supports",
+      "title": "page replacement caching"
+     }
+    ],
+    "file": "main.tex",
+    "line": 4,
+    "needs_citation": false,
+    "section": "intro",
+    "sentence": "Page replacement caching policies decide which pages stay in memory.",
+    "suggestions": []
+   },
+   {
+    "bib_keys": {
+     "2020page": "pr"
+    },
+    "cites": [],
+    "file": "main.tex",
+    "line": 6,
+    "needs_citation": true,
+    "section": "intro",
+    "sentence": "Garbage collection latency matters a lot for interactive services.",
+    "suggestions": [
+     {
+      "bibtex": "@misc{2022garbage,\n  title = {{garbage collection latency}},\n  year = {2022}\n}\n",
+      "cite_key": "2022garbage",
+      "depth": "abstract",
+      "evidence": "We study garbage collection latency in systems",
+      "paper": {
+       "abstract": "We study garbage collection latency in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k5",
+       "doi": null,
+       "found_by": [],
+       "index_id": 5,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "garbage collection latency",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2022
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.15,
+       "in_field": 0.20478185834579557,
+       "local_citations": 0.0,
+       "recency": 0.03,
+       "total": 0.3847818583457956,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     },
+     {
+      "bibtex": "@misc{2020scheduler,\n  title = {{scheduler fairness cpu}},\n  year = {2020}\n}\n",
+      "cite_key": "2020scheduler",
+      "depth": "abstract",
+      "evidence": "We study scheduler fairness cpu in systems",
+      "paper": {
+       "abstract": "We study scheduler fairness cpu in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k6",
+       "doi": null,
+       "found_by": [],
+       "index_id": 6,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "scheduler fairness cpu",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.075,
+       "in_field": 0.12920296742201792,
+       "local_citations": 0.0,
+       "recency": 0.020000000000000004,
+       "total": 0.22420296742201792,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     },
+     {
+      "bibtex": "@misc{2020page,\n  title = {{page replacement caching}},\n  year = {2020}\n}\n",
+      "cite_key": "2020page",
+      "depth": "abstract",
+      "evidence": "We study page replacement caching in systems",
+      "paper": {
+       "abstract": "We study page replacement caching in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k1",
+       "doi": null,
+       "found_by": [],
+       "index_id": 1,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "page replacement caching",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.0,
+       "in_field": 0.0,
+       "local_citations": 0.0,
+       "recency": 0.020000000000000004,
+       "total": 0.020000000000000004,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     },
+     {
+      "bibtex": "@misc{2020transaction,\n  title = {{transaction isolation database}},\n  year = {2020}\n}\n",
+      "cite_key": "2020transaction",
+      "depth": "abstract",
+      "evidence": "We study transaction isolation database in systems",
+      "paper": {
+       "abstract": "We study transaction isolation database in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k10",
+       "doi": null,
+       "found_by": [],
+       "index_id": 10,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "transaction isolation database",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.0,
+       "in_field": 0.0,
+       "local_citations": 0.0,
+       "recency": 0.020000000000000004,
+       "total": 0.020000000000000004,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     },
+     {
+      "bibtex": "@misc{2020memory,\n  title = {{memory allocator fragmentation}},\n  year = {2020}\n}\n",
+      "cite_key": "2020memory",
+      "depth": "abstract",
+      "evidence": "We study memory allocator fragmentation in systems",
+      "paper": {
+       "abstract": "We study memory allocator fragmentation in systems.",
+       "arxiv_id": null,
+       "authors": [],
+       "citation_count": null,
+       "dblp_key": "k11",
+       "doi": null,
+       "found_by": [],
+       "index_id": 11,
+       "openalex_id": null,
+       "pages": null,
+       "publication_date": null,
+       "s2_id": null,
+       "source": "index",
+       "title": "memory allocator fragmentation",
+       "venue": null,
+       "venue_kind": null,
+       "year": 2020
+      },
+      "reason": "r",
+      "score": {
+       "ccf_tier": 0.0,
+       "citations": 0.0,
+       "co_citation": 0.0,
+       "in_field": 0.0,
+       "local_citations": 0.0,
+       "recency": 0.020000000000000004,
+       "total": 0.020000000000000004,
+       "venue_kind": 0.0
+      },
+      "verdict": "supports"
+     }
+    ]
+   },
+   {
+    "bib_keys": {},
+    "cites": [
+     {
+      "key": "ghost",
+      "matched": null,
+      "mismatches": [],
+      "notes": [],
+      "status": "unresolved_key",
+      "support": "skipped",
+      "title": ""
+     }
+    ],
+    "file": "main.tex",
+    "line": 7,
+    "needs_citation": false,
+    "section": "intro",
+    "sentence": "We also cite a missing entry in this long sentence.",
+    "suggestions": []
+   }
+  ],
+  "planned_claims": 1,
+  "skipped_audits": 0,
+  "skipped_claims": 0,
+  "tokens": 60,
+  "unmapped_claims": 0
+ }
+}

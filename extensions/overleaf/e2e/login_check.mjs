@@ -1,0 +1,10 @@
+import { launch, shot } from "./lib.mjs";
+const { ctx } = await launch();
+const page = await ctx.newPage();
+await page.goto("https://www.overleaf.com/project", { waitUntil: "domcontentloaded", timeout: 60000 });
+await page.waitForTimeout(4000);
+console.log("url:", page.url().replace(/\?.*/, ""));
+console.log("title:", await page.title());
+console.log("logged in:", !/\/login/.test(page.url()));
+await shot(page, "dashboard");
+await ctx.close();

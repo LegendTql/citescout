@@ -1,0 +1,318 @@
+{
+ "tool_definitions": [
+  {
+   "type": "function",
+   "function": {
+    "name": "search",
+    "description": "Hybrid keyword + vector search of the local index.",
+    "parameters": {
+     "properties": {
+      "query": {
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      },
+      "k": {
+       "default": 8,
+       "maximum": 10,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "lookup_name",
+    "description": "Records whose title names it (a system, tool, dataset).",
+    "parameters": {
+     "properties": {
+      "name": {
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "how_cited",
+    "description": "What earlier papers cited right after this name (works, with node ids, and web pages), with counts.",
+    "parameters": {
+     "properties": {
+      "name": {
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "find_page",
+    "description": "The official website, documentation or code repository of a named tool, system, dataset or documentation (Wikidata, GitHub, then a general web search checked by name), for a name no paper introduces. Its pages can be answered.",
+    "parameters": {
+     "properties": {
+      "name": {
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "by_authors",
+    "description": "Works by ALL these authors, most cited first.",
+    "parameters": {
+     "properties": {
+      "surnames": {
+       "items": {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       "maxItems": 4,
+       "minItems": 1,
+       "type": "array"
+      },
+      "year_from": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "year_to": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "required": [
+      "surnames"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "expand",
+    "description": "Citation-graph neighbours of a node seen in a tool result.",
+    "parameters": {
+     "properties": {
+      "node": {
+       "type": "string"
+      },
+      "direction": {
+       "enum": [
+        "refs",
+        "cited_by"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "node",
+      "direction"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "co_cited",
+    "description": "Works cited together with these nodes (seen in tool results).",
+    "parameters": {
+     "properties": {
+      "nodes": {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 5,
+       "minItems": 1,
+       "type": "array"
+      }
+     },
+     "required": [
+      "nodes"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "read",
+    "description": "Title, authors, venue, year and abstract of a node seen in a tool result; with a question, the best-matching passages of its full text.",
+    "parameters": {
+     "properties": {
+      "node": {
+       "type": "string"
+      },
+      "question": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "required": [
+      "node"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "web_search",
+    "description": "Scholarly web search. At most ONE call per spot.",
+    "parameters": {
+     "properties": {
+      "query": {
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "search_pages",
+    "description": "General web search for a page that is not a paper (a blog post, a documentation page, a model card, an announcement). 2-6 keywords, never the sentence. At most ONE call per spot. Its pages can be answered; they are shown to the author as unconfirmed.",
+    "parameters": {
+     "properties": {
+      "query": {
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "answer",
+    "description": "Ends the run with these works; at least one node or page url. Call it alone, as the only call of the turn.",
+    "parameters": {
+     "properties": {
+      "nodes": {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 5,
+       "type": "array"
+      },
+      "pages": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "why": {
+       "default": "",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "give_up",
+    "description": "Ends the run without an answer. Call it alone.",
+    "parameters": {
+     "properties": {
+      "why": {
+       "default": "",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    }
+   }
+  }
+ ],
+ "SYSTEM": "You are a reference-finding agent. A sentence from a LaTeX paper has a citation spot (a \"slot\") that cheaper routes could not fill. Find the work(s) the spot needs, using tools over a local index of computer-systems papers (a citation graph, with records dated before the paper's cutoff) and, once, a web search.\nEach turn reply with ONE JSON object: {\"thought\": \"<short reasoning>\", \"tool\": \"<name>\", \"args\": {...}}. Nothing else.\nTools:\n- search {\"query\": str, \"k\": 1-10}: hybrid keyword + vector search of the index.\n- lookup_name {\"name\": str}: records whose title names it (a system, tool, dataset).\n- how_cited {\"name\": str}: what earlier papers cited right after this name (works, with node ids, and web pages), with counts.\n- find_page {\"name\": str}: the official website, documentation or code repository of a named tool, system, dataset or documentation (Wikidata, GitHub, then a general web search checked by name); use it when no paper introduces the name. Its pages can be answered.\n- search_pages {\"query\": str}: general web search for a page that is not a paper (a blog post, a documentation page, a model card, an announcement); 2-6 keywords, never the sentence. At most ONE call per spot. Its pages can be answered; they are shown to the author as unconfirmed.\n- by_authors {\"surnames\": [str, ...] (1-4), \"year_from\": int?, \"year_to\": int?}: works by ALL these authors, most cited first.\n- expand {\"node\": id, \"direction\": \"refs\" | \"cited_by\"}: citation-graph neighbours.\n- co_cited {\"nodes\": [id, ...] (1-5)}: works cited together with these nodes.\n- read {\"node\": id, \"question\": str?}: title, authors, venue, year and abstract; with a question, the passages of the paper's full text that best match it (when the full text is available).\n- web_search {\"query\": str}: scholarly web search. At most ONE call per spot.\n- answer {\"nodes\": [id, ...] (0-5), \"pages\": [url, ...] (0-5), \"why\": str}: ends the loop; at least one node or page.\n- give_up {\"why\": str}: ends the loop.\nRules:\n- When earlier papers cite the thing as a web page (software, a tool, a manual, a dataset site), answer with that page. When the lookups show only pages and no paper introduces the name, answer with the best page instead of searching further.\n- For a named tool, system or manual that no paper introduces and no earlier paper cited as a page, call find_page; its pages can be answered like how_cited pages.\n- Node ids (like p:123, x:W45, w:doi:...) must be copied from an observation of this run; an answer with any other id, or a page url not shown by how_cited, find_page or search_pages, is dropped. Never invent a record.\n- Budget: at most @STEPS@ steps, about @TOKENS@ tokens and @SECONDS@ seconds. An invalid action still costs a step.\n- Answer only with works you have good reason to think the sentence cites at that spot. If you cannot find it, give_up rather than guess.",
+ "SYSTEM_TOOLS": "You are a reference-finding agent. A sentence from a LaTeX paper has a citation spot (a \"slot\") that cheaper routes could not fill. Find the work(s) the spot needs, using tools over a local index of computer-systems papers (a citation graph, with records dated before the paper's cutoff) and, once, a web search.\nCall the tools; you may call several independent tools in one turn (they run in parallel). Call answer or give_up alone, as the only call of a turn.\nRules:\n- When earlier papers cite the thing as a web page (software, a tool, a manual, a dataset site), answer with that page. When the lookups show only pages and no paper introduces the name, answer with the best page instead of searching further.\n- For a named tool, system or manual that no paper introduces and no earlier paper cited as a page, call find_page; its pages can be answered like how_cited pages.\n- Node ids (like p:123, x:W45, w:doi:...) must be copied from an observation of this run; an answer with any other id, or a page url not shown by how_cited, find_page or search_pages, is dropped. Never invent a record.\n- Budget: at most @STEPS@ steps, about @TOKENS@ tokens and @SECONDS@ seconds. An invalid action still costs a step.\n- Answer only with works you have good reason to think the sentence cites at that spot. If you cannot find it, give_up rather than guess.",
+ "tool_order": [
+  "search",
+  "lookup_name",
+  "how_cited",
+  "find_page",
+  "by_authors",
+  "expand",
+  "co_cited",
+  "read",
+  "web_search",
+  "search_pages",
+  "answer",
+  "give_up"
+ ]
+}

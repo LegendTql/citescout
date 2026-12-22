@@ -1,0 +1,241 @@
+"""Which results are written into a paper without the author looking
+(one-click citing; design: one-click-cite-design.md).
+
+One rule over the verdicts the workflow already made (no further model call):
+
+- certain:   the key is already in the draft's .bib (`reuse_existing`), or a named
+             thing whose paper the judge chose as the reference for it
+             (`origin_check`; with that check off: identified and verified in code):
+             that one paper;
+- tool page: a named tool / dataset / documentation with no paper: its official page;
+- likely:    an open claim: the candidates the judge rated as supporting it (for
+             a claim or a fact, only when the judge's quote shares the claim's key
+             words: `quote_states_claim`), in rank order, at most as many as the spot itself asks for (3 for a claim that
+             needs support, 5 for examples of a class) and never more than
+             MAX_LIKELY (7);
+- (nothing): everything else (check needed, needs full text, only partial support,
+             nothing found, an early `refining` result). Never written; the report
+             lists it with its suggestions for the author to review.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Literal
+
+from citescout.slot_models import PageSuggestion, SlotCandidate, SlotResult
+
+AutoReason = Literal["", "certain", "tool page", "likely"]
+
+# a claim's quote must share this many of the claim's key words (fewer when the
+# claim has fewer). Measured on the first whole-paper result: of 40 claim citations
+# it drops 21 the reviewers judged weak or wrong and none they judged justified
+CLAIM_QUOTE_MIN = 2
+_STOP = frozenset(
+    [
+        "a",
+        "an",
+        "the",
+        "of",
+        "on",
+        "in",
+        "for",
+        "and",
+        "to",
+        "with",
+        "by",
+        "from",
+        "at",
+        "is",
+        "are",
+        "be",
+        "as",
+        "that",
+        "this",
+        "it",
+        "its",
+        "their",
+        "which",
+        "into",
+        "than",
+        "or",
+        "not",
+        "can",
+        "more",
+        "most",
+        "such",
+        "these",
+        "those",
+        "using",
+        "use",
+        "used",
+        "based",
+        "via",
+        "over",
+        "under",
+        "between",
+        "we",
+        "our",
+        "also",
+        "have",
+        "has",
+        "been",
+        "was",
+        "were",
+        "do",
+        "does",
+        "how",
+        "what",
+        "when",
+        "where",
+        "why",
+        "both",
+        "each",
+        "other",
+        "any",
+        "all",
+        "many",
+        "may",
+    ]
+)
+
+
+def key_words(text: str | None) -> set[str]:
+    """Content words of `text`, cut to their first six letters (a light stem)."""
+    return {
+        w[:6]
+        for w in re.findall(r"[a-z][a-z0-9-]+", (text or "").lower())
+        if w not in _STOP and len(w) > 2
+    }
+
+
+def quote_states_claim(evidence: str | None, slot) -> bool:
+    """Does the judge's quote say what the claim says? It must share CLAIM_QUOTE_MIN
+    of the key words of what the spot asks for (`property`), not counting the
+    thing's own name. A quote about another subject ("we propose DeepSketch, a
+    reference search technique" for "choosing bases is NP-hard") does not."""
+    want = key_words(slot.property) - key_words(slot.thing)
+    if not want:
+        return True
+    return len(want & key_words(evidence)) >= min(CLAIM_QUOTE_MIN, len(want))
+
+
+MAX_LIKELY = 7  # papers written for one open claim, at most
+MAX_PER_SENTENCE = 15  # citations one sentence carries, counting those it has
+# spots that have one work to identify; the others are open claims
+NAMED_KINDS = frozenset({"name", "term", "authors", "described_work"})
+
+_BIB_KEY = re.compile(r"@\w+\s*\{\s*([^,\s]+)\s*,")
+
+
+def page_key(page: PageSuggestion) -> str | None:
+    """The cite key of a page suggestion (the key of its BibTeX entry)."""
+    m = _BIB_KEY.search(page.bibtex or "")
+    return m.group(1) if m else None
+
+
+def candidate_key(c: SlotCandidate) -> str:
+    """The key to cite for a candidate: the draft's own key for it, else its new one."""
+    return c.existing_bib_key or c.rec.cite_key
+
+
+def auto_pick(
+    res: SlotResult, on: bool = True, origin: bool = True
+) -> tuple[list[str], AutoReason]:
+    """The keys to cite at this slot without review, and why ("" and [] for none).
+    `origin`: a named thing needs the judge's choice (`slots.origin_check`)."""
+    if not on or res.refining:
+        return [], ""
+    if res.status == "reuse_existing":
+        key = res.existing_key or next(
+            (c.existing_bib_key for c in res.candidates if c.existing_bib_key), None
+        )
+        return ([key], "certain") if key else ([], "")
+    if res.status == "found" and res.candidates:
+        # what the spot attaches to decides, not its role: "prior systems apply X"
+        # (a class, compared with) is an open claim whatever its role says; only a
+        # name, a term, authors or a described study has ONE paper to identify
+        if res.slot.attaches_to in NAMED_KINDS:
+            top = res.candidates[0]
+            # a name or a term: the judge chose its reference (`origin_check`);
+            # authors or a described study: identified and verified in code
+            ask = origin and res.slot.attaches_to in ("name", "term")
+            sure = top.origin is True if ask else top.identity == "verified"
+            if sure and top.property_confirmed is not False:
+                return [candidate_key(top)], "certain"
+            return [], ""
+        # an open claim: the papers the judge rated as supporting it, best first
+        keys = list(
+            dict.fromkeys(
+                candidate_key(c)
+                for c in res.candidates
+                if c.rec.verdict == "supports"
+                and c.property_confirmed is not False
+                and (
+                    res.slot.attaches_to not in ("claim", "fact")
+                    or quote_states_claim(c.rec.evidence, res.slot)
+                )
+            )
+        )[: min(MAX_LIKELY, max(1, res.slot.need_max))]
+        return (keys, "likely") if keys else ([], "")
+    if res.status == "needs_non_paper_source" and res.pages:
+        if not res.pages[0].verified:
+            return [], ""  # a web search result nothing confirmed: the author decides
+        key = page_key(res.pages[0])
+        return ([key], "tool page") if key else ([], "")
+    return [], ""
+
+
+def mark_auto(res: SlotResult, on: bool, origin: bool = True) -> SlotResult:
+    """`res` with `auto_keys` / `auto_reason` set (in place; none when `on` is off)."""
+    res.auto_keys, res.auto_reason = auto_pick(res, on, origin)
+    return res
+
+
+def auto_nodes(res: SlotResult) -> list[tuple[str, str, str]]:
+    """(index node, key, title) of the chosen candidates that are index papers."""
+    out = []
+    for c in res.candidates:
+        key = candidate_key(c)
+        p = c.rec.paper
+        if key in res.auto_keys and p.index_id is not None:
+            out.append((f"p:{p.index_id}", key, p.title))
+    return out
+
+
+def sentence_picks(
+    results: list[SlotResult], room: int
+) -> tuple[dict[int, list[str]], list[tuple[SlotResult, list[str]]]]:
+    """Which chosen keys of one sentence's spots are written when `room` more
+    citations fit (`MAX_PER_SENTENCE` minus those the sentence already has):
+    (id(result) -> keys to write, [(result, keys left out)]).
+
+    Named things and tool pages first, in the order of the spots; then the papers of
+    the open claims rank by rank (every claim's best, then every claim's second, ...),
+    so no spot is emptied to fill another. A key counts once however many spots of
+    the sentence chose it."""
+    keep: dict[int, list[str]] = {id(r): [] for r in results}
+    seen: set[str] = set()
+
+    def take(r: SlotResult, key: str) -> None:
+        if key in seen:  # already written for another spot of the sentence
+            return
+        if len(seen) < room:
+            seen.add(key)
+            keep[id(r)].append(key)
+
+    for r in results:
+        if r.auto_reason != "likely":
+            for key in r.auto_keys:
+                take(r, key)
+    likely = [r for r in results if r.auto_reason == "likely"]
+    for rank in range(max((len(r.auto_keys) for r in likely), default=0)):
+        for r in likely:
+            if rank < len(r.auto_keys):
+                take(r, r.auto_keys[rank])
+    cut = []
+    for r in results:
+        left = [k for k in r.auto_keys if k not in seen]
+        if left:
+            cut.append((r, left))
+    return keep, cut

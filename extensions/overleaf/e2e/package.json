@@ -1,0 +1,7 @@
+{
+  "name": "citescout-overleaf-e2e",
+  "private": true,
+  "description": "End-to-end checks of the Overleaf extension against a real Overleaf page (run by hand; needs a test account's session cookie).",
+  "type": "module",
+  "dependencies": { "adm-zip": "0.5.16", "playwright": "1.51.1" }
+}

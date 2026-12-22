@@ -1,0 +1,21 @@
+{
+  "name": "citescout-extensions",
+  "private": true,
+  "workspaces": ["shared", "vscode", "overleaf"],
+  "scripts": {
+    "gen": "json2ts -i shared/schema.json -o shared/src/api.d.ts --unreachableDefinitions",
+    "test": "vitest run",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.0.287",
+    "@types/node": "18.19.67",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "2.32.0",
+    "esbuild": "0.24.0",
+    "jsdom": "25.0.1",
+    "json-schema-to-typescript": "15.0.3",
+    "typescript": "5.6.3",
+    "vitest": "2.1.8"
+  }
+}

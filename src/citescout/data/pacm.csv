@@ -1,0 +1,5 @@
+dblp_prefix,abbr,name,tier,kind,area,aliases
+journals/pacmmod,SIGMOD,ACM SIGMOD Conference (PACMMOD proceedings),A,conference,db,
+journals/pacmse,FSE,ACM International Conference on the Foundations of Software Engineering (PACMSE proceedings),A,conference,se,
+journals/pomacs,SIGMETRICS,International Conference on Measurement and Modeling of Computer Systems (POMACS proceedings),B,conference,arch,
+journals/pacmnet,CoNEXT,ACM International Conference on emerging Networking EXperiments and Technologies (PACMNET proceedings),B,conference,network,
