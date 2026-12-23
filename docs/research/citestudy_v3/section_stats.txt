@@ -1,0 +1,99 @@
+=== arXiv HTML set (56 papers)
+papers: 56
+
+1. Body sentences (paragraphs and list items) by section type
+section         papers sentences  cited  share median share cites/cited sent    1    2    3    4   5+
+abstract            54       407      2     0%           0%             2.50    0    1    1    0    0
+introduction        56      2428    552    23%          23%             3.06  198  113   83   47  111
+background          44      2365    462    20%          20%             2.45  211  109   53   28   61
+design              54      9052    689     8%           7%             1.84  399  150   70   36   34
+implementation      22      1025    100    10%           8%             1.65   66   19    6    4    5
+evaluation          52      5708    458     8%           8%             1.77  281  103   25   24   25
+discussion          24       444     65    15%          16%             2.08   30   19    9    3    4
+related             48      1165    500    43%          47%             3.15  243   83   42   38   94
+conclusion          55       300     10     3%           0%             1.50    6    3    1    0    0
+
+2. Introduction paragraphs: share of sentences cited, by paragraph position
+   paragraph 1 :  56 paragraphs,  53 with a citation, 129/231 sentences cited (56%)
+   paragraph 2 :  56 paragraphs,  48 with a citation, 100/244 sentences cited (41%)
+   paragraph 3 :  56 paragraphs,  48 with a citation, 96/276 sentences cited (35%)
+   paragraph 4 :  56 paragraphs,  37 with a citation, 65/275 sentences cited (24%)
+   paragraph 5 :  55 paragraphs,  23 with a citation, 38/222 sentences cited (17%)
+   paragraph 6 :  55 paragraphs,  23 with a citation, 36/189 sentences cited (19%)
+   paragraph 7 :  54 paragraphs,  15 with a citation, 21/201 sentences cited (10%)
+   paragraph 8 :  51 paragraphs,  10 with a citation, 12/169 sentences cited (7%)
+   paragraph 9 :  47 paragraphs,  11 with a citation, 16/141 sentences cited (11%)
+   paragraph 10+: 174 paragraphs,  34 with a citation, 39/480 sentences cited (8%)
+   distinct works cited in the introduction per paper: median 23.0, range 8-57
+   reference list length: median 64.5, range 34-179
+
+3. Citations outside body text
+   abstract  : 75 units, 1 with a citation
+   caption   : 1397 units, 36 with a citation
+   table_cell: 8178 units, 175 with a citation
+   footnote  : 110 units, 15 with a citation
+   item      : 557 units, 96 with a citation
+   papers with at least one citation in: table_cell 19, caption 19, footnote 8, abstract 1
+
+4. A work cited again
+   citations: 6795
+   again in the same paragraph: 398
+   again in the same section (other paragraph): 940
+   again in a later section: 1715
+
+5. Kinds of cited works (from the reference text)
+   venue paper: 1875 (48%)
+   other (book, report, thesis, unknown): 782 (20%)
+   web page / documentation / blog: 627 (16%)
+   arXiv preprint: 458 (12%)
+   code repository: 184 (5%)
+
+=== local PDF set (26 papers; paragraph boundaries less reliable)
+papers: 26
+
+1. Body sentences (paragraphs and list items) by section type
+section         papers sentences  cited  share median share cites/cited sent    1    2    3    4   5+
+abstract            23       216      2     1%           0%             1.00    2    0    0    0    0
+introduction        22       969    188    19%          20%             3.05   73   45   21   13   36
+background           9       425     76    18%          16%             2.26   24   33   10    1    8
+design              24      6530    456     7%           7%             1.86  263  106   36   24   27
+implementation      11       343     39    11%           8%             1.72   24    9    2    3    1
+evaluation          17       456     43     9%           2%             1.60   26   12    2    2    1
+discussion          11       218     24    11%           6%             2.21    9    8    4    1    2
+related             21       546    211    39%          43%             3.48   92   39   22   11   47
+conclusion          22       153      0     0%           0%             0.00    0    0    0    0    0
+
+2. Introduction paragraphs: share of sentences cited, by paragraph position
+   paragraph 1 :  22 paragraphs,  17 with a citation, 39/130 sentences cited (30%)
+   paragraph 2 :  19 paragraphs,  15 with a citation, 57/212 sentences cited (27%)
+   paragraph 3 :  19 paragraphs,  12 with a citation, 34/252 sentences cited (13%)
+   paragraph 4 :  15 paragraphs,  11 with a citation, 30/194 sentences cited (15%)
+   paragraph 5 :   7 paragraphs,   6 with a citation, 14/82 sentences cited (17%)
+   paragraph 6 :   4 paragraphs,   1 with a citation, 2/14 sentences cited (14%)
+   paragraph 7 :   3 paragraphs,   3 with a citation, 7/44 sentences cited (16%)
+   paragraph 8 :   2 paragraphs,   1 with a citation, 2/28 sentences cited (7%)
+   paragraph 9 :   2 paragraphs,   1 with a citation, 3/12 sentences cited (25%)
+   paragraph 10+:   1 paragraphs,   0 with a citation, 0/1 sentences cited (0%)
+   distinct works cited in the introduction per paper: median 15.5, range 0-98
+   reference list length: median 64.5, range 0-133
+
+3. Citations outside body text
+   abstract  : 32 units, 2 with a citation
+   caption   : 308 units, 61 with a citation
+   table_cell: 0 units, 0 with a citation
+   footnote  : 0 units, 0 with a citation
+   item      : 0 units, 0 with a citation
+   papers with at least one citation in: caption 18, abstract 2
+
+4. A work cited again
+   citations: 2516
+   again in the same paragraph: 222
+   again in a later section: 658
+   again in the same section (other paragraph): 112
+
+5. Kinds of cited works (from the reference text)
+   other (book, report, thesis, unknown): 746 (45%)
+   venue paper: 580 (35%)
+   web page / documentation / blog: 214 (13%)
+   arXiv preprint: 51 (3%)
+   code repository: 50 (3%)

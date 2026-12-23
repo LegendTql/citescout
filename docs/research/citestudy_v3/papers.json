@@ -1,0 +1,557 @@
+[
+ {
+  "title": "InfiniGen: Efficient Generative Inference of Large Language Models with Dynamic KV Cache Management",
+  "venue": "OSDI",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2406.19707"
+ },
+ {
+  "title": "QiMeng-Xpiler: Transcompiling Tensor Programs for Deep Learning Systems with a Neural-Symbolic Approach",
+  "venue": "OSDI",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2505.02146"
+ },
+ {
+  "title": "Training with Confidence: Catching Silent Errors in Deep Learning Training with Automated Proactive Checks",
+  "venue": "OSDI",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2506.14813"
+ },
+ {
+  "title": "Nomad: Non-Exclusive Memory Tiering via Transactional Page Migration",
+  "venue": "OSDI",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2401.13154"
+ },
+ {
+  "title": "DRust: Language-Guided Distributed Shared Memory with Fine Granularity, Full Transparency, and Ultra Efficiency",
+  "venue": "OSDI",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2406.02803"
+ },
+ {
+  "title": "SquirrelFS: using the Rust compiler to check file-system crash consistency",
+  "venue": "OSDI",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2406.09649"
+ },
+ {
+  "title": "DecDEC: A Systems Approach to Advancing Low-Bit LLM Quantization",
+  "venue": "OSDI",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2412.20185"
+ },
+ {
+  "title": "\u03bcFork: Supporting POSIX fork Within a Single-Address-Space OS",
+  "venue": "SOSP",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2509.09439"
+ },
+ {
+  "title": "Coyote v2: Raising the Level of Abstraction for Data Center FPGAs",
+  "venue": "SOSP",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2504.21538"
+ },
+ {
+  "title": "PhoenixOS: Concurrent OS-level GPU Checkpoint and Restore with Validated Speculation",
+  "venue": "SOSP",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2405.12079"
+ },
+ {
+  "title": "PrefillOnly: An Inference Engine for Prefill-only Workloads in Large Language Model Applications",
+  "venue": "SOSP",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2505.07203"
+ },
+ {
+  "title": "Tenplex: Dynamic Parallelism for Deep Learning using Parallelizable Tensor Collections",
+  "venue": "SOSP",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2312.05181"
+ },
+ {
+  "title": "Proto: A Guided Journey through Modern OS Construction",
+  "venue": "SOSP",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2504.17984"
+ },
+ {
+  "title": "Characterizing Mobile SoC for Accelerating Heterogeneous LLM Inference",
+  "venue": "SOSP",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2501.14794"
+ },
+ {
+  "title": "NR-Surface: NextG-ready \u00b5W-reconfigurable mmWave Metasurface",
+  "venue": "NSDI",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2403.09967"
+ },
+ {
+  "title": "Parcae: Proactive, Liveput-Optimized DNN Training on Preemptible Instances",
+  "venue": "NSDI",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2403.14097"
+ },
+ {
+  "title": "MegaScale: Scaling Large Language Model Training to More Than 10, 000 GPUs",
+  "venue": "NSDI",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2402.15627"
+ },
+ {
+  "title": "Optimizing RLHF Training for Large Language Models with Stage Fusion",
+  "venue": "NSDI",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2409.13221"
+ },
+ {
+  "title": "PAPAYA Federated Analytics Stack: Engineering Privacy, Scalability and Practicality",
+  "venue": "NSDI",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2412.02340"
+ },
+ {
+  "title": "Smart Casual Verification of the Confidential Consortium Framework",
+  "venue": "NSDI",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2406.17455"
+ },
+ {
+  "title": "Scaling IP Lookup to Large Databases using the CRAM Lens",
+  "venue": "NSDI",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2503.03003"
+ },
+ {
+  "title": "Serverless Cold Starts and Where to Find Them",
+  "venue": "EuroSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2410.06145"
+ },
+ {
+  "title": "DeltaZip: Efficient Serving of Multiple Full-Model-Tuned LLMs",
+  "venue": "EuroSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2312.05215"
+ },
+ {
+  "title": "Eva: Cost-Efficient Cloud-Based Cluster Scheduling",
+  "venue": "EuroSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2503.07437"
+ },
+ {
+  "title": "Ladon: High-Performance Multi-BFT Consensus via Dynamic Global Ordering",
+  "venue": "EuroSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2409.10954"
+ },
+ {
+  "title": "A House United Within Itself: SLO-Awareness for On-Premises Containerized ML Inference Clusters via Faro",
+  "venue": "EuroSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2409.19488"
+ },
+ {
+  "title": "Occamy: A Preemptive Buffer Management for On-chip Shared-memory Switches",
+  "venue": "EuroSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2501.13570"
+ },
+ {
+  "title": "SkyServe: Serving AI Models across Regions and Clouds with Spot Instances",
+  "venue": "EuroSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2411.01438"
+ },
+ {
+  "title": "Explainable Port Mapping Inference with Sparse Performance Counters for AMD's Zen Architectures",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2403.16063"
+ },
+ {
+  "title": "NeuPIMs: NPU-PIM Heterogeneous Acceleration for Batched LLM Inferencing",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2403.00579"
+ },
+ {
+  "title": "TNIC: A Trusted NIC Architecture: A hardware-network substrate for building high-performance trustworthy distributed systems",
+  "venue": "ASPLOS",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2502.05338"
+ },
+ {
+  "title": "Fast On-device LLM Inference with NPUs",
+  "venue": "ASPLOS",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2407.05858"
+ },
+ {
+  "title": "Micro Blossom: Accelerated Minimum-Weight Perfect Matching Decoding for Quantum Error Correction",
+  "venue": "ASPLOS",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2502.14787"
+ },
+ {
+  "title": "Towards End-to-End Optimization of LLM-based Applications with Ayo",
+  "venue": "ASPLOS",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2407.00326"
+ },
+ {
+  "title": "Coach: Exploiting Temporal Patterns for All-Resource Oversubscription in Cloud Platforms",
+  "venue": "ASPLOS",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2501.11179"
+ },
+ {
+  "title": "CLONE: Customizing LLMs for Efficient Latency-Aware Inference at the Edge",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2506.02847"
+ },
+ {
+  "title": "PPipe: Efficient Video Analytics Serving on Heterogeneous GPU Clusters via Pool-Based Pipeline Parallelism",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2507.18748"
+ },
+ {
+  "title": "Data Caching for Enterprise-Grade Petabyte-Scale OLAP",
+  "venue": "USENIX ATC",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2406.05962"
+ },
+ {
+  "title": "HotRAP: Hot Record Retention and Promotion for LSM-trees with Tiered Storage",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2402.02070"
+ },
+ {
+  "title": "PathWeaver: A High-Throughput Multi-GPU System for Graph-Based Approximate Nearest Neighbor Search",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2507.17094"
+ },
+ {
+  "title": "HEC: Equivalence Verification Checking for Code Transformation via Equality Saturation",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2506.02290"
+ },
+ {
+  "title": "CrossPipe: Towards Optimal Pipeline Schedules for Cross-Datacenter Training",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2507.00217"
+ },
+ {
+  "title": "On Scalable Integrity Checking for Secure Cloud Disks",
+  "venue": "FAST",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2405.03830"
+ },
+ {
+  "title": "Boosting File Systems Elegantly: A Transparent NVM Write-ahead Log for Disk File Systems",
+  "venue": "FAST",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2408.02911"
+ },
+ {
+  "title": "NEO: Saving GPU Memory Crisis with CPU Offloading for Online LLM Inference",
+  "venue": "MLSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2411.01142"
+ },
+ {
+  "title": "A Bring-Your-Own-Model Approach for ML-Driven Storage Placement in Warehouse-Scale Computers",
+  "venue": "MLSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2501.05651"
+ },
+ {
+  "title": "Graph Learning at Scale: Characterizing and Optimizing Pre-Propagation GNNs",
+  "venue": "MLSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2504.13266"
+ },
+ {
+  "title": "APOLLO: SGD-like Memory, AdamW-level Performance",
+  "venue": "MLSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2412.05270"
+ },
+ {
+  "title": "SampleAttention: Near-Lossless Acceleration of Long Context LLM Inference with Adaptive Structured Sparse Attention",
+  "venue": "MLSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2406.15486"
+ },
+ {
+  "title": "Disaggregated Multi-Tower: Topology-aware Modeling Technique for Efficient Large Scale Recommendation",
+  "venue": "MLSys",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2403.00877"
+ },
+ {
+  "title": "LeanAttention: Hardware-Aware Scalable Attention Mechanism for the Decode-Phase of Transformers",
+  "venue": "MLSys",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2405.10480"
+ },
+ {
+  "title": "Carbon- and Precedence-Aware Scheduling for Data Processing Clusters",
+  "venue": "SIGCOMM",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2502.09717"
+ },
+ {
+  "title": "The Sweet Danger of Sugar: Debunking Representation Learning for Encrypted Traffic Classification",
+  "venue": "SIGCOMM",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2507.16438"
+ },
+ {
+  "title": "MixNet: A Runtime Reconfigurable Optical-Electrical Fabric for Distributed Mixture-of-Experts Training",
+  "venue": "SIGCOMM",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2501.03905"
+ },
+ {
+  "title": "Towards User-level QoE: Large-scale Practice in Personalized Optimization of Adaptive Video Streaming",
+  "venue": "SIGCOMM",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2508.16454"
+ },
+ {
+  "title": "Scalable Video Conferencing Using SDN Principles",
+  "venue": "SIGCOMM",
+  "year": 2025,
+  "source": "arXiv HTML",
+  "arxiv": "2503.11649"
+ },
+ {
+  "title": "Practical Rateless Set Reconciliation",
+  "venue": "SIGCOMM",
+  "year": 2024,
+  "source": "arXiv HTML",
+  "arxiv": "2402.02668"
+ },
+ {
+  "title": "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving",
+  "venue": "OSDI",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Decentralized, Epoch-based F2FS Journaling with Fine-grained Crash Recovery",
+  "venue": "OSDI",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "VeriSMo: A Verified Security Module for Confidential VMs",
+  "venue": "OSDI",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Beaver: Practical Partial Snapshots for Distributed Cloud Services",
+  "venue": "OSDI",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Compass: Encrypted Semantic Search with High Accuracy",
+  "venue": "OSDI",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "Building Bridges: Safe Interactions with Foreign Languages through Omniglot",
+  "venue": "OSDI",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "Paralegal: Practical Static Analysis for Privacy Bugs",
+  "venue": "OSDI",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "Where The Wild Things Are: Brute-Force SSH Attacks In The Wild And How To Stop Them",
+  "venue": "NSDI",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Large Network UWB Localization: Algorithms and Implementation",
+  "venue": "NSDI",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "NetVigil: Robust and Low-Cost Anomaly Detection for East-West Data Center Security",
+  "venue": "NSDI",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "CAPA: An Architecture For Operating Cluster Networks With High Availability",
+  "venue": "NSDI",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Efficient Direct-Connect Topologies for Collective Communications",
+  "venue": "NSDI",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "Sidekick: In-Network Assistance for Secure End-to-End Transport Protocols",
+  "venue": "NSDI",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Finding Adversarial Inputs for Heuristics using Multi-level Optimization",
+  "venue": "NSDI",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Quant-LLM: Accelerating the Serving of Large Language Models via FP6-Centric Algorithm-System Co-Design on Modern GPUs",
+  "venue": "USENIX ATC",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Harmonizing Efficiency and Practicability: Optimizing Resource Utilization in Serverless Computing with Jiagu",
+  "venue": "USENIX ATC",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "DEEPSERVE: Serverless Large Language Model Serving at Scale",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "Roaming Free in the VR World with MP2",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "Optimizing Input Minimization in Kernel Fuzzing",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "A Secure, Fast, and Resource-Efficient Serverless Platform with Function REWIND",
+  "venue": "USENIX ATC",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Selective On-Device Execution of Data-Dependent Read I/Os",
+  "venue": "FAST",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "Silhouette: Leveraging Consistency Mechanisms to Detect Bugs in Persistent Memory-Based File Systems",
+  "venue": "FAST",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "We Ain't Afraid of No File Fragmentation: Causes and Prevention of Its Performance Impact on Modern Flash SSDs",
+  "venue": "FAST",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "Mooncake: Trading More Storage for Less Computation - A KVCache-centric Architecture for Serving LLM Chatbot",
+  "venue": "FAST",
+  "year": 2025,
+  "source": "local PDF"
+ },
+ {
+  "title": "I/O in a Flash: Evolution of ONTAP to Low-Latency SSDs",
+  "venue": "FAST",
+  "year": 2024,
+  "source": "local PDF"
+ },
+ {
+  "title": "AegonKV: A High Bandwidth, Low Tail Latency, and Low Storage Cost KV-Separated LSM Store with SmartSSD-based GC Offloading",
+  "venue": "FAST",
+  "year": 2025,
+  "source": "local PDF"
+ }
+]

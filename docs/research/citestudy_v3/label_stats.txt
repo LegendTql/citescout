@@ -1,0 +1,37 @@
+labels: 3132 from 8 analysts, 39 papers
+
+== intro: 1956 sentences, 387 cited
+   role           n  cited  share works/cited  uncited but expected
+   OWN_IDEA     550     47     9%         2.0                     3
+   OWN_CLAIM    286     25     9%         1.5                     3
+   TECH         282     52    18%         2.7                     5
+   PROBLEM      159     23    14%         2.9                     2
+   WORLD        157     86    55%         3.0                    12
+   PRIOR         96     75    78%         3.4                     3
+   VERDICT       88     18    20%         2.1                     5
+   FIELD         75     45    60%         5.4                     6
+   OWN_OBS       66      5     8%         2.2                     0
+   EXAMPLE       64      7    11%         1.9                     0
+   OTHER         57      2     4%         1.0                     0
+   ROADMAP       47      0     0%         0.0                     0
+   DEF           29      2     7%         1.5                     0
+   why cited: {'EXAMPLES': 120, 'EVIDENCE': 107, 'ORIGIN': 78, 'USE': 36, 'POINTER': 18, 'NUMBER': 14, 'CONTRAST': 14}
+   why not:   {'OWN': 1089, 'COMMON': 211, 'COVERED': 104, 'FORWARD': 63, 'GENERIC': 59, 'MISSING': 38, 'HEDGED': 5}
+
+== background: 1176 sentences, 217 cited
+   role           n  cited  share works/cited  uncited but expected
+   TECH         397     49    12%         2.2                    11
+   OWN_OBS      111      6     5%         1.3                     0
+   WORLD        104     47    45%         2.3                    10
+   PRIOR        103     80    78%         2.6                     2
+   OWN_IDEA      98      2     2%         2.0                     0
+   VERDICT       95     11    12%         2.5                     3
+   OTHER         73      4     5%         3.5                     0
+   DEF           64      3     5%         2.0                     0
+   EXAMPLE       54      1     2%         1.0                     1
+   ROADMAP       30      0     0%         0.0                     0
+   PROBLEM       27      5    19%         2.2                     0
+   FIELD         12      8    67%         3.2                     2
+   OWN_CLAIM      8      1    12%         2.0                     0
+   why cited: {'ORIGIN': 76, 'EXAMPLES': 63, 'EVIDENCE': 51, 'POINTER': 14, 'USE': 7, 'NUMBER': 5, 'CONTRAST': 1}
+   why not:   {'OWN': 469, 'COMMON': 257, 'COVERED': 119, 'GENERIC': 39, 'FORWARD': 35, 'MISSING': 29, 'HEDGED': 11}

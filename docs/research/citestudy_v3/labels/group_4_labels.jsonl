@@ -1,0 +1,431 @@
+{"paper": "2412.02340.md", "id": "I1.1", "role": "FIELD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "trend statement (growth of mobile-driven systems)"}
+{"paper": "2412.02340.md", "id": "I1.2", "role": "WORLD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "company names given as examples, uncited"}
+{"paper": "2412.02340.md", "id": "I1.3", "role": "WORLD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I1.4", "role": "WORLD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I1.5", "role": "DEF", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I2.1", "role": "FIELD", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I2.2", "role": "WORLD", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I2.3", "role": "WORLD", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "GDPR, ePD, and CCPA", "n": 3, "works": "official regulation web pages (footnote URLs)", "note": "cited by footnote URLs, not brackets; one per named law"}
+{"paper": "2412.02340.md", "id": "I2.4", "role": "PROBLEM", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": "inference from the laws"}
+{"paper": "2412.02340.md", "id": "I2.5", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I3.1", "role": "FIELD", "cited": true, "why": "POINTER", "expected": null, "anchor": "sentence end", "n": 1, "works": "tutorial/overview paper (self-citation)", "note": "rise-to-prominence claim backed by an overview of the model"}
+{"paper": "2412.02340.md", "id": "I3.2", "role": "TECH", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "continues describing the model cited in I3.1"}
+{"paper": "2412.02340.md", "id": "I3.3", "role": "TECH", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I4.1", "role": "PROBLEM", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I4.2", "role": "PROBLEM", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I4.3", "role": "PROBLEM", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I4.4", "role": "PROBLEM", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I5.1", "role": "FIELD", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "geographic heatmaps; user experience purposes", "n": 5, "works": "deployment papers (AISTATS, PETS, CCS) and a company technical overview", "note": "adoption claim; one bracket per company clause"}
+{"paper": "2412.02340.md", "id": "I5.2", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "refers to the systems just cited"}
+{"paper": "2412.02340.md", "id": "I5.3", "role": "VERDICT", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "unnamed 'some systems'; RW cites [39] for the same point"}
+{"paper": "2412.02340.md", "id": "I5.4", "role": "VERDICT", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "unnamed 'others'"}
+{"paper": "2412.02340.md", "id": "I5.5", "role": "VERDICT", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "unnamed 'several early FA solutions'"}
+{"paper": "2412.02340.md", "id": "I6.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I6.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I6.3", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I7.1", "role": "VERDICT", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "'Previous FA systems' uncited"}
+{"paper": "2412.02340.md", "id": "I7.2", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I8.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "list title"}
+{"paper": "2412.02340.md", "id": "I8.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I8.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "SQL named, uncited"}
+{"paper": "2412.02340.md", "id": "I8.4", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I8.5", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I9.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I9.2", "role": "WORLD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I9.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I9.4", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I10.1", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "the system's own requirements"}
+{"paper": "2412.02340.md", "id": "I10.2", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I10.3", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I11.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I11.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "first body mention of Federated Learning, uncited (FL cited only in RW)"}
+{"paper": "2412.02340.md", "id": "I11.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "Secure Sum named, uncited"}
+{"paper": "2412.02340.md", "id": "I11.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I11.5", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I11.6", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I12.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I12.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I12.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I12.4", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I13.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I13.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I13.3", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I14.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I15.1", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I15.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I15.3", "role": "PROBLEM", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "differential privacy first body mention, uncited until Sec 4 ([17])"}
+{"paper": "2412.02340.md", "id": "I15.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I15.5", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I16.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "flattened duplicate of I17-I19"}
+{"paper": "2412.02340.md", "id": "I16.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "TEE explained inside a contribution bullet, uncited"}
+{"paper": "2412.02340.md", "id": "I16.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I16.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I16.5", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I16.6", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I16.7", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "remote attestation uncited"}
+{"paper": "2412.02340.md", "id": "I16.8", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I16.9", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "local vs distributed DP trade-off, uncited"}
+{"paper": "2412.02340.md", "id": "I16.10", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I16.11", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I16.12", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I17.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "list title"}
+{"paper": "2412.02340.md", "id": "I17.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "duplicate of I16.2"}
+{"paper": "2412.02340.md", "id": "I17.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I17.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I17.5", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I18.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "list title"}
+{"paper": "2412.02340.md", "id": "I18.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I18.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I18.4", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I19.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "list title"}
+{"paper": "2412.02340.md", "id": "I19.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "duplicate of I16.9"}
+{"paper": "2412.02340.md", "id": "I19.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I19.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I19.5", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I20.1", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I20.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'standard concepts in FA' uncited"}
+{"paper": "2412.02340.md", "id": "I20.3", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I20.4", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I20.5", "role": "OWN_OBS", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I20.6", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I20.7", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "claim to be first"}
+{"paper": "2412.02340.md", "id": "I21.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I21.2", "role": "TECH", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "authors' own comparison of FA and FL"}
+{"paper": "2412.02340.md", "id": "I21.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I21.4", "role": "TECH", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "how FL works, no citation; RW cites FL systems [8] and [23]"}
+{"paper": "2412.02340.md", "id": "I21.5", "role": "TECH", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "clients per round and repetition; RW cites [23] for the same fact"}
+{"paper": "2412.02340.md", "id": "I21.6", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I21.7", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I21.8", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I22.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "I22.2", "role": "EXAMPLE", "cited": true, "why": "POINTER", "expected": null, "anchor": "after the items 'counted repeatedly', 'granularity', 'user experience'", "n": 3, "works": "algorithm papers behind individual use cases (self-citations)", "note": "own use-case list; 3 of 8 items cite the technique, one points to own appendix"}
+{"paper": "2412.02340.md", "id": "B1.1", "role": "TECH", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B1.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B1.3", "role": "DEF", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "definition of secure computation, uncited"}
+{"paper": "2412.02340.md", "id": "B1.4", "role": "TECH", "cited": true, "why": "POINTER", "expected": null, "anchor": "secure multiparty computation (MPC); trusted execution environments (TEEs)", "n": 2, "works": "textbooks/monographs", "note": "one book per named technique, at the name"}
+{"paper": "2412.02340.md", "id": "B1.5", "role": "VERDICT", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "FHE named and judged too slow, uncited"}
+{"paper": "2412.02340.md", "id": "B2.1", "role": "TECH", "cited": true, "why": "POINTER", "expected": null, "anchor": "sentence end", "n": 1, "works": "representative systems paper (secure aggregation)", "note": "not the origin of MPC or secret sharing"}
+{"paper": "2412.02340.md", "id": "B2.2", "role": "TECH", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "TEEs cited [36] in B1.4"}
+{"paper": "2412.02340.md", "id": "B2.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B2.4", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B3.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "flattened list of TEE properties"}
+{"paper": "2412.02340.md", "id": "B4.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B5.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B6.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B7.1", "role": "TECH", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B8.1", "role": "WORLD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B8.2", "role": "WORLD", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "TEE memory limits and slow transfer: a fact usually cited"}
+{"paper": "2412.02340.md", "id": "B9.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B9.2", "role": "WORLD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "design principle"}
+{"paper": "2412.02340.md", "id": "B10.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "scope"}
+{"paper": "2412.02340.md", "id": "B10.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B10.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "threat model scope"}
+{"paper": "2412.02340.md", "id": "B10.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B10.5", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B11.1", "role": "OTHER", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": "parse noise"}
+{"paper": "2412.02340.md", "id": "B11.2", "role": "OWN_IDEA", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "the Papaya FL system and others (sentence end)", "n": 3, "works": "systems paper, industry tech report, arXiv report", "note": "Intel SGX itself uncited; cites other systems that use the same hardware"}
+{"paper": "2412.02340.md", "id": "B11.3", "role": "WORLD", "cited": true, "why": "POINTER", "expected": null, "anchor": "sentence end", "n": 1, "works": "survey", "note": ""}
+{"paper": "2412.02340.md", "id": "B11.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B11.5", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B11.6", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "remote attestation uncited"}
+{"paper": "2412.02340.md", "id": "B12.1", "role": "OTHER", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": "parse noise"}
+{"paper": "2412.02340.md", "id": "B12.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "their attestation protocol step"}
+{"paper": "2412.02340.md", "id": "B12.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B12.4", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B12.5", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "Diffie-Hellman uncited"}
+{"paper": "2412.02340.md", "id": "B12.6", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B12.7", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B12.8", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B12.9", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B13.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B13.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B14.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B14.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B14.3", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B15.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B15.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B16.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2412.02340.md", "id": "B17.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I1.1", "role": "FIELD", "cited": true, "why": "POINTER", "expected": null, "anchor": "after each device name (HBM, persistent memory, CXL-based memory, storage-class memory)", "n": 9, "works": "product/consortium pages, a news article, and papers that characterize or use each device", "note": "one bracket per named device (1-3 works each: a product page plus papers); DRAM uncited"}
+{"paper": "2401.13154.md", "id": "I1.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I1.3", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I1.4", "role": "FIELD", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I2.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I2.2", "role": "WORLD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "textbook number (2-3 orders of magnitude) uncited"}
+{"paper": "2401.13154.md", "id": "I2.3", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I2.4", "role": "WORLD", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "evidence in I2.5"}
+{"paper": "2401.13154.md", "id": "I2.5", "role": "WORLD", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "Intel's Optane persistent memory; CXL memory", "n": 2, "works": "measurement/characterization studies", "note": "one study per device, at the device name"}
+{"paper": "2401.13154.md", "id": "I2.6", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "authors' inference"}
+{"paper": "2401.13154.md", "id": "I2.7", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I3.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I3.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I3.3", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I4.1", "role": "PRIOR", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "general 'research' phrase, works named in I4.3-I4.5"}
+{"paper": "2401.13154.md", "id": "I4.2", "role": "PRIOR", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I4.3", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Nimble", "n": 1, "works": "systems paper (ASPLOS)", "note": ""}
+{"paper": "2401.13154.md", "id": "I4.4", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Transparent page placement (TPP)", "n": 1, "works": "systems paper (ASPLOS)", "note": ""}
+{"paper": "2401.13154.md", "id": "I4.5", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Memtis; TMTS", "n": 2, "works": "systems papers (SOSP, ASPLOS)", "note": "one per name"}
+{"paper": "2401.13154.md", "id": "I5.1", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'these approaches' = works just cited"}
+{"paper": "2401.13154.md", "id": "I5.2", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I5.3", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I5.4", "role": "PROBLEM", "cited": false, "why": "HEDGED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'likely exceeds'"}
+{"paper": "2401.13154.md", "id": "I5.5", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "shown by own motivation experiment later"}
+{"paper": "2401.13154.md", "id": "I6.1", "role": "VERDICT", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I6.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "3-step migration explained, uncited"}
+{"paper": "2401.13154.md", "id": "I6.3", "role": "PROBLEM", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "number backing it in I6.5"}
+{"paper": "2401.13154.md", "id": "I6.4", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I6.5", "role": "PROBLEM", "cited": true, "why": "NUMBER", "expected": null, "anchor": "sentence end", "n": 1, "works": "systems paper that reported the measurement", "note": "source of 'up to 95% lower'"}
+{"paper": "2401.13154.md", "id": "I7.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I7.2", "role": "DEF", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "contrast with inclusive tiering, uncited"}
+{"paper": "2401.13154.md", "id": "I7.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I7.4", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I8.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I8.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I8.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I8.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I8.5", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I8.6", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I9.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I9.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I9.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2401.13154.md", "id": "I9.4", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "Linux and platforms uncited"}
+{"paper": "2401.13154.md", "id": "I9.5", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "baselines TPP and Memtis named again without cite (cited in I4, same section)"}
+{"paper": "2504.21538.md", "id": "I1.1", "role": "FIELD", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "CPU performance scaling; sentence end", "n": 3, "works": "seminal paper (dark silicon), production systems paper, community report", "note": "cause and effect each get their own bracket"}
+{"paper": "2504.21538.md", "id": "I1.2", "role": "FIELD", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "AWS Inferentia; Microsoft Maia 100; sentence end", "n": 3, "works": "product page, company news article, CACM essay", "note": "product page at each e.g. name, essay for the claim; GPUs/TPUs uncited"}
+{"paper": "2504.21538.md", "id": "I1.3", "role": "FIELD", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "sentence end", "n": 3, "works": "surveys and magazine overviews", "note": "ubiquity claim backed by 3 surveys"}
+{"paper": "2504.21538.md", "id": "I1.4", "role": "WORLD", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "AzureBoost; Catapult; AQUA; Fidas; PolarDB; Kunlun", "n": 6, "works": "product docs, blog post, industry papers", "note": "one per named production system"}
+{"paper": "2504.21538.md", "id": "I1.5", "role": "WORLD", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "network functions; user applications; next-generation accelerators and systems", "n": 8, "works": "industry systems papers and product pages", "note": "one bracket per use category, re-citing I1.4 works"}
+{"paper": "2504.21538.md", "id": "I1.6", "role": "FIELD", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "ML and database workloads; networking functions; cache coherency", "n": 10, "works": "recent research systems papers and a survey (several from the authors' group)", "note": "one bracket per research area, 1-5 works each"}
+{"paper": "2504.21538.md", "id": "I2.1", "role": "PROBLEM", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "sentence end", "n": 2, "works": "magazine overview paper and an FPGA OS paper", "note": ""}
+{"paper": "2504.21538.md", "id": "I2.2", "role": "PROBLEM", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "explanation; evidence study in I2.3"}
+{"paper": "2504.21538.md", "id": "I2.3", "role": "PRIOR", "cited": true, "why": "NUMBER", "expected": null, "anchor": "A recent study", "n": 1, "works": "systems paper (Harmonia)", "note": "cite at 'A recent study', source of 75%"}
+{"paper": "2504.21538.md", "id": "I2.4", "role": "PROBLEM", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "continues the argument of the study"}
+{"paper": "2504.21538.md", "id": "I3.1", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "commercial; academic", "n": 13, "works": "product pages/docs (commercial) and research papers (academic)", "note": "exhaustive list of the shells compared later, not 2-5 representatives"}
+{"paper": "2504.21538.md", "id": "I3.2", "role": "DEF", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "definition of FPGA shell, uncited"}
+{"paper": "2504.21538.md", "id": "I3.3", "role": "TECH", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I3.4", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'these shells' = works just cited"}
+{"paper": "2504.21538.md", "id": "I4.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "footnote with own GitHub URL attached"}
+{"paper": "2504.21538.md", "id": "I4.2", "role": "OWN_IDEA", "cited": true, "why": "USE", "expected": null, "anchor": "sentence end", "n": 2, "works": "prior systems papers (self-citations)", "note": "what the system is built from"}
+{"paper": "2504.21538.md", "id": "I4.3", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I5.1", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I6.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I6.2", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'previous approaches' compared, uncited"}
+{"paper": "2504.21538.md", "id": "I7.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I8.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I8.2", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "AES uncited"}
+{"paper": "2504.21538.md", "id": "I9.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I9.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "RDMA stack, Mellanox, BlueField uncited here (stack cited in B7.5)"}
+{"paper": "2504.21538.md", "id": "I10.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I10.2", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I10.3", "role": "OWN_IDEA", "cited": true, "why": "USE", "expected": null, "anchor": "hls4ml", "n": 2, "works": "software repository (Zenodo DOI) and the original paper", "note": "tool cited with both repo and paper"}
+{"paper": "2504.21538.md", "id": "I10.4", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "I10.5", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "hls4ml baseline not re-cited (same paragraph)"}
+{"paper": "2504.21538.md", "id": "I10.6", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B1.1", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B1.2", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.1", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'Conventional FPGA shells' category uncited"}
+{"paper": "2504.21538.md", "id": "B2.2", "role": "WORLD", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.3", "role": "PRIOR", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'many more sophisticated shells' cited in B2.5 and per name after"}
+{"paper": "2504.21538.md", "id": "B2.4", "role": "PRIOR", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.5", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "memory virtualization; run-time application reconfiguration", "n": 4, "works": "research papers", "note": "6 citation slots, 4 distinct works, one bracket per feature"}
+{"paper": "2504.21538.md", "id": "B2.6", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.7", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.8", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Coyote", "n": 1, "works": "prior systems paper (self)", "note": ""}
+{"paper": "2504.21538.md", "id": "B2.9", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.10", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.11", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Harmonia", "n": 1, "works": "systems paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B2.12", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.13", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Miliadis et al.", "n": 1, "works": "journal paper", "note": "author name as subject"}
+{"paper": "2504.21538.md", "id": "B2.14", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B2.15", "role": "VERDICT", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Neither [..] nor [..]", "n": 2, "works": "systems papers", "note": "citation used as a noun to identify the judged works; re-cite in same paragraph"}
+{"paper": "2504.21538.md", "id": "B2.16", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "FOS", "n": 1, "works": "journal paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B2.17", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "OPTIMUS", "n": 1, "works": "conference paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B2.18", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "AmorphOS", "n": 1, "works": "systems paper (OSDI)", "note": ""}
+{"paper": "2504.21538.md", "id": "B2.19", "role": "VERDICT", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "OPTIMUS; AmorphOS", "n": 2, "works": "papers just cited", "note": "re-cited at the names in the very next sentence"}
+{"paper": "2504.21538.md", "id": "B2.20", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "TaPaSCo", "n": 1, "works": "journal paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B2.21", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "TaPaSCo named again, not re-cited"}
+{"paper": "2504.21538.md", "id": "B3.1", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "A significant body of work", "n": 7, "works": "research papers (ASPLOS, ISCA, ATC, FPL)", "note": "topic sentence of RW paragraph cites every work described after"}
+{"paper": "2504.21538.md", "id": "B3.2", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "vFPIO; Coyote", "n": 2, "works": "systems papers", "note": "merged sentence; Coyote re-cited in new paragraph"}
+{"paper": "2504.21538.md", "id": "B3.3", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "FSRF", "n": 1, "works": "systems paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B3.4", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Nimblock", "n": 1, "works": "systems paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B3.5", "role": "PRIOR", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "continues Nimblock"}
+{"paper": "2504.21538.md", "id": "B3.6", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "ViTAL", "n": 1, "works": "systems paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B3.7", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "HETERO-ViTAL", "n": 1, "works": "systems paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B3.8", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Ruan et al.", "n": 1, "works": "conference paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B3.9", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "positioning"}
+{"paper": "2504.21538.md", "id": "B4.1", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "FPGA vendors; cloud vendors", "n": 6, "works": "product documentation and an industry paper", "note": "one bracket per vendor class"}
+{"paper": "2504.21538.md", "id": "B4.2", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B4.3", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B4.4", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Microsoft Catapult; SDAccel", "n": 2, "works": "industry paper and product doc", "note": "re-cited at names inside same paragraph"}
+{"paper": "2504.21538.md", "id": "B4.5", "role": "VERDICT", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B5.1", "role": "PROBLEM", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'significant work' refers back to the whole previous subsection"}
+{"paper": "2504.21538.md", "id": "B5.2", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B6.1", "role": "VERDICT", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "many shells", "n": 4, "works": "research papers and an industry paper", "note": "own requirement plus verdict on cited shells"}
+{"paper": "2504.21538.md", "id": "B6.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B6.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B7.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B7.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B7.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B7.4", "role": "OWN_CLAIM", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "an external contribution; as proposed in", "n": 2, "works": "GitHub repository and systems paper", "note": "credit for an outside contribution and for the idea it implements"}
+{"paper": "2504.21538.md", "id": "B7.5", "role": "OWN_IDEA", "cited": true, "why": "USE", "expected": null, "anchor": "RDMA stack", "n": 1, "works": "GitHub repository", "note": ""}
+{"paper": "2504.21538.md", "id": "B7.6", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "ibdump and tcpdump named, uncited"}
+{"paper": "2504.21538.md", "id": "B8.1", "role": "WORLD", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "example with cite in B8.2"}
+{"paper": "2504.21538.md", "id": "B8.2", "role": "WORLD", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "AMD Alveo V80", "n": 1, "works": "product page", "note": "product page also sources the specs (numbers)"}
+{"paper": "2504.21538.md", "id": "B8.3", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "several shells", "n": 4, "works": "research papers", "note": ""}
+{"paper": "2504.21538.md", "id": "B8.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B9.1", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'existing work' uncited (positioning)"}
+{"paper": "2504.21538.md", "id": "B9.2", "role": "WORLD", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B9.3", "role": "EXAMPLE", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "AES CBC and LLMs uncited"}
+{"paper": "2504.21538.md", "id": "B9.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B9.5", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B10.1", "role": "TECH", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B10.2", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "Coyote; Harmonia; AmorphOS", "n": 3, "works": "systems papers", "note": "named list, one cite per name"}
+{"paper": "2504.21538.md", "id": "B11.1", "role": "FIELD", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "sentence end", "n": 3, "works": "survey and systems papers", "note": "'have been successfully used' backed by survey plus 2 systems"}
+{"paper": "2504.21538.md", "id": "B11.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B11.3", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "AmorphOS", "n": 1, "works": "systems paper", "note": "re-cited at name in new paragraph"}
+{"paper": "2504.21538.md", "id": "B11.4", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Coyote", "n": 1, "works": "systems paper", "note": "AmorphOS second mention in same sentence uncited"}
+{"paper": "2504.21538.md", "id": "B11.5", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "SDAccel", "n": 1, "works": "product doc", "note": "merged with next bullet"}
+{"paper": "2504.21538.md", "id": "B11.6", "role": "VERDICT", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "most previous shells", "n": 4, "works": "research papers and an industry paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B11.7", "role": "VERDICT", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B12.1", "role": "FIELD", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "sentence end", "n": 3, "works": "survey and systems papers", "note": "duplicate of B11.1"}
+{"paper": "2504.21538.md", "id": "B12.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B12.3", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "AmorphOS", "n": 1, "works": "systems paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B12.4", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Coyote", "n": 1, "works": "systems paper", "note": ""}
+{"paper": "2504.21538.md", "id": "B12.5", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "SDAccel", "n": 1, "works": "product doc", "note": ""}
+{"paper": "2504.21538.md", "id": "B13.1", "role": "EXAMPLE", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B13.2", "role": "VERDICT", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "most previous shells", "n": 4, "works": "research papers and an industry paper", "note": "duplicate of B11.6"}
+{"paper": "2504.21538.md", "id": "B13.3", "role": "VERDICT", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B14.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B14.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B15.1", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "some commercial shells", "n": 3, "works": "product documentation", "note": "exactly the ones that have the feature"}
+{"paper": "2504.21538.md", "id": "B15.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B15.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "2504.21538.md", "id": "B15.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I1.1", "role": "TECH", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "end-to-end model; classic citations in I1.2"}
+{"paper": "pdf172003.md", "id": "I1.2", "role": "TECH", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "flow membership (end of first clause)", "n": 2, "works": "classic seminal papers (DARPA design philosophy, end-to-end arguments)", "note": "cite placed at clause end, not sentence end"}
+{"paper": "pdf172003.md", "id": "I1.3", "role": "WORLD", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I1.4", "role": "WORLD", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "sentence end", "n": 2, "works": "workshop and conference papers on cellular and satellite transport", "note": ""}
+{"paper": "pdf172003.md", "id": "I1.5", "role": "WORLD", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "performance-enhancing proxies (PEPs)", "n": 1, "works": "RFC", "note": "term credited to the RFC that defines it"}
+{"paper": "pdf172003.md", "id": "I1.6", "role": "TECH", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "after each capability (split connection; buffer and retransmit)", "n": 7, "works": "systems papers, one group per PEP capability", "note": "sentence continues into I2.1"}
+{"paper": "pdf172003.md", "id": "I2.1", "role": "TECH", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "virtualize congestion control", "n": 3, "works": "systems papers (SIGCOMM)", "note": "remaining capabilities (resegment, FEC, ECN) uncited"}
+{"paper": "pdf172003.md", "id": "I2.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I2.3", "role": "WORLD", "cited": true, "why": "NUMBER", "expected": null, "anchor": "sentence end", "n": 2, "works": "measurement studies", "note": "source of 20-40%"}
+{"paper": "pdf172003.md", "id": "I2.4", "role": "PROBLEM", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "protocol ossification", "n": 2, "works": "measurement study and survey", "note": ""}
+{"paper": "pdf172003.md", "id": "I2.5", "role": "TECH", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "explains ossification just cited"}
+{"paper": "pdf172003.md", "id": "I2.6", "role": "WORLD", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "sentence end", "n": 3, "works": "measurement studies", "note": "named TCP extensions not cited one by one; one bracket supports the claim"}
+{"paper": "pdf172003.md", "id": "I2.7", "role": "FIELD", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "protocols named with cites in I2.8"}
+{"paper": "pdf172003.md", "id": "I2.8", "role": "WORLD", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "QUIC; millions of servers; WebRTC/SRTP; Zoom; BitTorrent; Mosh/SSP", "n": 6, "works": "RFCs, white papers, a measurement study, a systems paper", "note": "one per named protocol plus a NUMBER cite for deployment counts"}
+{"paper": "pdf172003.md", "id": "I2.9", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I2.10", "role": "PROBLEM", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "sentence end", "n": 5, "works": "evaluation/measurement papers and an IETF presentation", "note": ""}
+{"paper": "pdf172003.md", "id": "I2.11", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "credentialed middleboxes (end of clause)", "n": 4, "works": "research papers (HotNets, SIGCOMM)", "note": "verdict clause after the cite uncited"}
+{"paper": "pdf172003.md", "id": "I2.12", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I2.13", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I2.14", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I2.15", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I2.16", "role": "DEF", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "names own protocol"}
+{"paper": "pdf172003.md", "id": "I2.17", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.3", "role": "PRIOR", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "first proposed by", "n": 1, "works": "own earlier workshop paper (self-citation)", "note": "credit for the idea, then own claim to be first realization"}
+{"paper": "pdf172003.md", "id": "I3.4", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "own technical challenge"}
+{"paper": "pdf172003.md", "id": "I3.5", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.6", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.7", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "insight; its theoretical basis cited in I3.8"}
+{"paper": "pdf172003.md", "id": "I3.8", "role": "OWN_IDEA", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "optimized implementation; related theoretical work", "n": 4, "works": "own GitHub repository and theory papers", "note": "own artifact URL plus credit to the theory built on"}
+{"paper": "pdf172003.md", "id": "I3.9", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.10", "role": "PROBLEM", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'increasingly complex over time' uncited"}
+{"paper": "pdf172003.md", "id": "I3.11", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.12", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "research question"}
+{"paper": "pdf172003.md", "id": "I3.13", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "QUIC not re-cited (cited I2.8, same section)"}
+{"paper": "pdf172003.md", "id": "I3.14", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.15", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.16", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I3.17", "role": "OWN_IDEA", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "CUBIC congestion-control algorithm", "n": 1, "works": "original paper of the algorithm", "note": "first mention of CUBIC, in own-design sentence"}
+{"paper": "pdf172003.md", "id": "I4.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I4.2", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "heading"}
+{"paper": "pdf172003.md", "id": "I4.3", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "TCP SACK uncited"}
+{"paper": "pdf172003.md", "id": "I4.4", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I4.5", "role": "OWN_IDEA", "cited": true, "why": "USE", "expected": null, "anchor": "Cloudflare implementation of QUIC; libcurl", "n": 2, "works": "software (GitHub repo, project site)", "note": "WebRTC standard not re-cited"}
+{"paper": "pdf172003.md", "id": "I4.6", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I4.7", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "AWS uncited"}
+{"paper": "pdf172003.md", "id": "I4.8", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I4.9", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I4.10", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I4.11", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I4.12", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf172003.md", "id": "I4.13", "role": "ROADMAP", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I1.1", "role": "FIELD", "cited": true, "why": "ORIGIN", "expected": null, "anchor": "Serverless computing", "n": 1, "works": "influential overview/position paper (Berkeley view)", "note": "canonical reference for the term, not its first paper; opening sentence"}
+{"paper": "pdf237446.md", "id": "I1.2", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I1.3", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I1.4", "role": "TECH", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "this threshold (sentence end)", "n": 2, "works": "product documentation (Knative, OpenFaaS autoscaling)", "note": "how production autoscalers work, backed by docs; plus a footnote"}
+{"paper": "pdf237446.md", "id": "I2.1", "role": "OTHER", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": "figure label noise"}
+{"paper": "pdf237446.md", "id": "I3.1", "role": "OWN_OBS", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.2", "role": "TECH", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "overcommitment; autoscaling", "n": 3, "works": "research papers (SoCC, ATC)", "note": "one bracket per technique"}
+{"paper": "pdf237446.md", "id": "I3.3", "role": "TECH", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.4", "role": "TECH", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.5", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.6", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.7", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.8", "role": "WORLD", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'common practice' backed by the prior-schedulers bracket in I3.10"}
+{"paper": "pdf237446.md", "id": "I3.9", "role": "PROBLEM", "cited": false, "why": "FORWARD", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.10", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "prior predictor-based schedulers have made great progress (mid-sentence)", "n": 7, "works": "systems papers (ASPLOS, ISCA, SC, SoCC)", "note": "'prior works' phrase gets all relevant works; verdict after it uncited"}
+{"paper": "pdf237446.md", "id": "I3.11", "role": "PRIOR", "cited": true, "why": "EXAMPLES", "expected": null, "anchor": "machine learning models", "n": 1, "works": "systems paper (Gsight)", "note": "'some prior works' illustrated by one work"}
+{"paper": "pdf237446.md", "id": "I3.12", "role": "PROBLEM", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "sentence end", "n": 1, "works": "systems paper (same group)", "note": "numbers (<1ms, 20ms) and the bottleneck claim from one paper"}
+{"paper": "pdf237446.md", "id": "I3.13", "role": "WORLD", "cited": false, "why": "MISSING", "expected": "yes", "anchor": null, "n": null, "works": null, "note": "industry practice of public clouds, uncited"}
+{"paper": "pdf237446.md", "id": "I3.14", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.15", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.16", "role": "PROBLEM", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "cold start uncited"}
+{"paper": "pdf237446.md", "id": "I3.17", "role": "PROBLEM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.18", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.19", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.20", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.21", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I3.22", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.1", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.2", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.3", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.4", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.5", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.6", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.7", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.8", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.9", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.10", "role": "DEF", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.11", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.12", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.13", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.14", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.15", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.16", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.17", "role": "OWN_IDEA", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I4.18", "role": "OWN_IDEA", "cited": true, "why": "USE", "expected": null, "anchor": "OpenFaaS", "n": 1, "works": "project website", "note": "system the prototype is built on"}
+{"paper": "pdf237446.md", "id": "I4.19", "role": "OWN_CLAIM", "cited": true, "why": "USE", "expected": null, "anchor": "ServerlessBench; FunctionBench", "n": 2, "works": "benchmark papers", "note": "own Huawei traces uncited"}
+{"paper": "pdf237446.md", "id": "I4.20", "role": "OWN_CLAIM", "cited": true, "why": "CONTRAST", "expected": null, "anchor": "model-based serverless scheduler; cfork", "n": 2, "works": "systems papers (baseline, and a technique used)", "note": "baseline cited by description, not name"}
+{"paper": "pdf237446.md", "id": "I4.21", "role": "OWN_CLAIM", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "Kubernetes baseline uncited here"}
+{"paper": "pdf237446.md", "id": "I5.1", "role": "DEF", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "heading"}
+{"paper": "pdf237446.md", "id": "I5.2", "role": "DEF", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.3", "role": "DEF", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.4", "role": "EXAMPLE", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.5", "role": "EXAMPLE", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.6", "role": "EXAMPLE", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.7", "role": "EXAMPLE", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.8", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.9", "role": "DEF", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.10", "role": "DEF", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "heading"}
+{"paper": "pdf237446.md", "id": "I5.11", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.12", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.13", "role": "EXAMPLE", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.14", "role": "TECH", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": "'some platforms' deferred to Sec 8 where resource schedulers are cited"}
+{"paper": "pdf237446.md", "id": "I5.15", "role": "DEF", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.16", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": "heading"}
+{"paper": "pdf237446.md", "id": "I5.17", "role": "TECH", "cited": false, "why": "COMMON", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.18", "role": "TECH", "cited": true, "why": "POINTER", "expected": null, "anchor": "an autoscaler", "n": 2, "works": "product documentation (Knative, OpenFaaS)", "note": "same docs re-cited at the component name in the motivation section"}
+{"paper": "pdf237446.md", "id": "I5.19", "role": "TECH", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.20", "role": "TECH", "cited": false, "why": "COVERED", "expected": "no", "anchor": null, "n": null, "works": null, "note": "keep-alive policy, covered by the docs above"}
+{"paper": "pdf237446.md", "id": "I5.21", "role": "TECH", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.22", "role": "PROBLEM", "cited": false, "why": "GENERIC", "expected": "no", "anchor": null, "n": null, "works": null, "note": "heading"}
+{"paper": "pdf237446.md", "id": "I5.23", "role": "WORLD", "cited": true, "why": "EVIDENCE", "expected": null, "anchor": "top cloud initiatives (mid-sentence)", "n": 1, "works": "industry report (Flexera)", "note": "'millions of dollars' clause after the cite unsupported"}
+{"paper": "pdf237446.md", "id": "I5.24", "role": "OWN_OBS", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "own production traces"}
+{"paper": "pdf237446.md", "id": "I5.25", "role": "OWN_OBS", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.26", "role": "OWN_OBS", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": ""}
+{"paper": "pdf237446.md", "id": "I5.27", "role": "OWN_OBS", "cited": false, "why": "OWN", "expected": "no", "anchor": null, "n": null, "works": null, "note": "cut sentence"}
