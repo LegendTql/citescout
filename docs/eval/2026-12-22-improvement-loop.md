@@ -528,3 +528,17 @@ Expected, against 3c (TensorDex 95 written, 40/148, 31 extras, wrong 5; LLM-42 8
 labelled right in revision 1, 3 wrong), pairs 40-43; LLM-42 about +6 (3 wrong). Extras
 rise where those spots are at sentences the authors leave uncited. Kept if the new
 citations are mostly labelled right (at most 1 wrong in 5).
+
+| R4a | 2026-12-23 | Revision 4a (09fd15b): the owner's counts per category and list item again | 1 | $0.08 | 44/148 (+4 on 3c), 113 written (+18), 32 extras (12 in text), wrong 5 (=), right 103 (+18) | 19/73 (+1), 92 written (+3), 53 extras (37 in text), wrong 5 (=), right 82 (+3) | kept: the 18 and 3 new citations are all labelled right (8 and 1 needed new labels, all right) |
+
+### Back to revision 1 (the owner's decision, 2026-12-23)
+
+The owner compared the PDFs of every version and chose revision 1: "all you need to do is
+go back to the R1 version ... it's already close to my goal". The citation logic is
+revision 1's again (`pipeline/slots.py`, `pipeline/auto.py`, `slot_models.py` and their
+tests as in 3c27e3c). Kept, because they are bug fixes that do not change which
+citations are chosen: the `.bib` writer's handling of characters pdflatex cannot print
+and of a record's inline math (799dd49, bb45a32), and the longer retry of a spot that
+timed out (5226e68). Revisions 2-4a stay in the history and in the rows above; what they
+learned is in the three study write-ups. Next: revision 1 with a stronger model
+(deepseek-v4-pro), at the owner's request.

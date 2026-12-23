@@ -220,11 +220,10 @@ def _ordered_picks(
     much-cited work first among equals). A category: the members with at least
     MIN_MEMBER_CITES citations, most cited first (the classics a reader expects),
     with at least one recent work among the first `need_max` when there is one; then
-    the little-cited members the paper names elsewhere (its own niche), in the
-    ranking's order; other little-cited members are not written. Recent: published at most
+    the little-cited members in the ranking's order. Recent: published at most
     RECENT_YEARS before the newest candidate of the spot (the run's cutoff, or this
     year). Equal counts keep the ranking's order."""
-    out = _ordered_by_kind(res, picks, pool)
+    out = _ordered_by_kind(res, picks)
     if not pool:
         return out
     named = [c for c in out if candidate_key(c) in pool]
@@ -232,7 +231,7 @@ def _ordered_picks(
 
 
 def _ordered_by_kind(
-    res: SlotResult, picks: list[SlotCandidate], pool: frozenset[str] = frozenset()
+    res: SlotResult, picks: list[SlotCandidate]
 ) -> list[SlotCandidate]:
     years = [c.rec.paper.year for c in res.candidates if c.rec.paper.year]
     if not years or res.slot.reason not in ("prior_work", "category"):
@@ -244,13 +243,7 @@ def _ordered_by_kind(
 
     if res.slot.reason == "prior_work":
         return picks
-    # little-cited members: authors pick them in their own niche (works they cite
-    # elsewhere too), not as examples of a broad field; written as examples of
-    # "attention" or "AllReduce", 17 of a replay's 35 wrong citations were such works
-    # (docs/research/2026-12-23-citation-study-wave2.md, "Which works")
-    few = [
-        c for c in picks if _cites(c) < MIN_MEMBER_CITES and candidate_key(c) in pool
-    ]
+    few = [c for c in picks if _cites(c) < MIN_MEMBER_CITES]
     picks = sorted(
         (c for c in picks if _cites(c) >= MIN_MEMBER_CITES), key=_cites, reverse=True
     )
@@ -322,14 +315,6 @@ def auto_pick(
             and quote_fits(c, res.slot)
         ]
         ordered = _ordered_picks(res, picks, pool)
-        if res.slot.reason == "prior_work" and any(
-            candidate_key(c) in pool for c in ordered
-        ):
-            # the owner's rule: a "prior works" phrase or a precedent stands for the
-            # works the paper names elsewhere on that topic; search results only
-            # when there are none (they filled the room up to 5 next to them, and
-            # were most of a replay's wrong citations at such phrases)
-            ordered = [c for c in ordered if candidate_key(c) in pool]
         keys = list(dict.fromkeys(candidate_key(c) for c in ordered))
         keys = keys[: min(MAX_LIKELY, max(1, res.slot.need_max))]
         return (keys, "likely") if keys else ([], "")

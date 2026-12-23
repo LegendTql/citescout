@@ -52,18 +52,7 @@ def test_form_counts():
         role="example",
         form="examples",
     )
-    # examples: 2-5, also an item of a list; up to 7 in the introduction and in
-    # related work (the owner's counts)
     assert (s.need_min, s.need_max) == (2, 5)
-    s.list_item = True
-    assert s.need_max == 5
-    s.list_item, s.reason = False, "prior_work"
-    assert s.need_max == 5
-    s.wide = True
-    assert s.need_max == 7
-    s.list_item = True
-    assert s.need_max == 7
-    s.list_item = False
     assert FORM_COUNTS == {
         "single": (1, 1),
         "examples": (2, 5),
@@ -71,7 +60,7 @@ def test_form_counts():
         "support": (1, 3),
     }
     d = s.model_dump()
-    assert d["designated"] is False and d["need_min"] == 2 and d["need_max"] == 7
+    assert d["designated"] is False and d["need_min"] == 2 and d["need_max"] == 5
 
 
 async def test_analyze_two_named_slots():
@@ -420,14 +409,9 @@ def test_prompt_splits_enumerated_classes_and_examples_of_problems():
 
     # a numbered or comma list of approaches/layers: one slot per item
     assert "We consider two designs: (1) log-structured stores" in SLOTS_SYSTEM
-    assert "one slot per" in SLOTS_SYSTEM
-    # a general statement whose examples are concrete problems is one claim; a list of
-    # common vocabulary or an inventory gets nothing
+    # a general statement whose examples are concrete problems still needs citations
     assert "Failures such as disk stalls, NIC flaps, or memory leaks" in SLOTS_SYSTEM
-    assert 'is ONE "claim"' in SLOTS_SYSTEM
-    assert "A list of common \\\ntechnical vocabulary" in SLOTS_SYSTEM or (
-        "technical vocabulary or an inventory gets no slots" in SLOTS_SYSTEM
-    )
+    assert "one slot per item" in SLOTS_SYSTEM
 
 
 async def test_several_open_slots_are_list_items_searched_on_their_own():
@@ -510,19 +494,3 @@ def test_a_wide_spot_asks_for_up_to_seven_works():
     assert s.need_max == 7
     claim = s.model_copy(update={"form": "support"})
     assert claim.need_max == 3  # only examples get more
-
-
-def test_prompt_keeps_techniques_contrasts_and_known_mechanisms_apart():
-    from citescout.pipeline.slots import SLOTS_SYSTEM
-
-    flat = " ".join(SLOTS_SYSTEM.replace("\\\n", " ").split())
-    # an abbreviation of one technique is a technique, also among baselines
-    assert "the abbreviation of one technique" in flat
-    assert "never a category whose works are its later variants" in flat
-    # the group the paper's own design is set against gets nothing
-    assert '"whereas", "while", "rather than" or "instead of"' in flat
-    # how a well-known mechanism behaves gets nothing, also as a premise
-    assert (
-        "A statement of how a well-known mechanism works or behaves gets none" in flat
-    )
-    assert "We compare against three alternative placement policies" in flat

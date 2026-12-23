@@ -96,13 +96,9 @@ def test_an_open_claim_gets_every_paper_rated_as_supporting():
     r = res(
         cands=[cand("a"), cand("b", verdict="partial"), cand("c"), cand("d"), cand("e")]
     )
-    # the supporting ones, up to what the spot asks for: 5 examples of a class
-    assert auto_pick(r) == (["a", "c", "d", "e"], "likely")
-    wide = res(cands=r.candidates, slot=slot())
-    wide.slot.wide = True
-    assert auto_pick(wide) == (["a", "c", "d", "e"], "likely")  # every supporting one
-    # at most what the spot asks for: 5 examples of a class (7 in a wide section), 3
-    # for a claim that needs support; "all well-known ones" stops at the limit of 7
+    assert auto_pick(r) == (["a", "c", "d", "e"], "likely")  # every supporting one
+    # at most what the spot asks for: 5 examples of a class, 3 for a claim that
+    # needs support; "all well-known ones" stops at the limit of 7
     many = res(cands=[cand(f"k{i}") for i in range(14)])
     assert auto_pick(many) == ([f"k{i}" for i in range(5)], "likely")
     claim = res(
@@ -390,7 +386,7 @@ def test_a_category_writes_its_most_cited_members_first():
     assert keys == ["rank3", "rank2", "rank5", "rank6", "new"]
 
 
-def test_a_category_member_with_few_citations_is_written_only_from_the_papers_own_works():
+def test_a_category_member_with_few_citations_comes_after_the_well_cited_ones():
     s = slot("class", "examples")
     s.reason, s.anchor_text = "category", "entropy coding"
     cands = [
@@ -399,13 +395,11 @@ def test_a_category_member_with_few_citations_is_written_only_from_the_papers_ow
         _cited("edge", 2019, 50),
     ]
     keys, _ = auto_pick(res(cands=cands, slot=s))
-    # a little-cited member is not an example of a broad field ...
-    assert keys == ["classic", "edge"]
+    assert keys == ["classic", "edge", "uses_it"]
     alone = res(cands=[_cited("uses_it", 2025, 11)], slot=s)
-    assert auto_pick(alone) == ([], "")
-    # ... but in the paper's own niche, a work it names elsewhere, it is written
-    keys, _ = auto_pick(res(cands=cands, slot=s), pool=frozenset({"uses_it"}))
-    assert keys == ["uses_it", "classic", "edge"]
+    # authors often cite the newest works, little cited yet: written when it is all
+    # that fits
+    assert auto_pick(alone) == (["uses_it"], "likely")
 
 
 def test_a_wide_spot_takes_up_to_seven_works():
@@ -414,9 +408,7 @@ def test_a_wide_spot_takes_up_to_seven_works():
     s.reason, s.anchor_text, s.property = "category", "entropy coding", ""
     cands = [_cited(f"w{n}", 2010 + n, 500 - n) for n in range(9)]
     assert len(auto_pick(res(cands=cands, slot=s))[0]) == 5
-    s.list_item = True  # an item of a list of applications or methods: the same
-    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 5
-    s.list_item, s.wide = False, True
+    s.wide = True
     assert len(auto_pick(res(cands=cands, slot=s))[0]) == 7
 
 
@@ -450,24 +442,6 @@ def test_the_works_the_paper_names_elsewhere_come_first_at_a_body_of_work():
     assert auto_pick(res(cands=cands, slot=s), pool=frozenset({"named_system"}))[0] == [
         "other_delta"
     ]
-
-
-def test_search_results_fill_a_body_of_work_only_when_the_paper_names_none():
-    # the owner's rule: a "prior works" phrase stands for the works the paper names
-    # elsewhere on that topic; search results only when there are none
-    s = slot("class", "examples")
-    s.reason, s.property = "prior_work", ""
-    cands = [_cited(f"found{n}", 2020 + n, 100) for n in range(4)]
-    cands.insert(2, _cited("named_system", 2025, 20))
-    keys, why = auto_pick(res(cands=cands, slot=s), pool=frozenset({"named_system"}))
-    assert (keys, why) == (["named_system"], "likely")
-    # with none of the paper's own works among the supporting papers: the best fits
-    keys, _ = auto_pick(res(cands=cands, slot=s), pool=frozenset({"elsewhere"}))
-    assert keys == ["found0", "found1", "named_system", "found2", "found3"]
-    # a category is not a body of earlier work: its other members stay
-    s.reason, s.anchor_text = "category", "entropy coding"
-    keys, _ = auto_pick(res(cands=cands, slot=s), pool=frozenset({"named_system"}))
-    assert keys[0] == "named_system" and len(keys) > 1
 
 
 def test_the_pool_is_the_works_written_for_named_things():

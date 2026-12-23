@@ -60,10 +60,6 @@ FORM_COUNTS: dict[Form, tuple[int, int]] = {
 # works for a category or a body of earlier work in the introduction or in related
 # work (`CiteSlot.wide`): in top systems papers such spots carry 4-7 works
 WIDE_MAX = 7
-# Elsewhere examples take their form's count (2-5), also an item of a list: the owner
-# prefers that density (2026-12-23, after comparing the revisions' PDFs). Revision 2
-# capped them at 3, and list items at 2, from the studies (authors' median 2; list items
-# mostly 1): on TensorDex that removed 21 citations labelled right against 3 wrong.
 
 # candidates a client shows for a slot before "show more": what its form asks for,
 # at least 3 and at most 10 (the rest of the list stays available)
