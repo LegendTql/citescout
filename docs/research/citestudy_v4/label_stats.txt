@@ -1,0 +1,62 @@
+== INTRO: 1444 labels, 305 cited
+   OWN_IDEA      247 cited    7 (  3%) works/cited  1.6
+   TECH          202 cited   52 ( 26%) works/cited  2.2
+   OWN_CLAIM     125 cited   12 ( 10%) works/cited  2.1
+   OWN_OBS       123 cited    9 (  7%) works/cited  1.6
+   OTHER         123 cited    4 (  3%) works/cited  1.0
+   WORLD         104 cited   65 ( 62%) works/cited  2.4
+   PRIOR          88 cited   73 ( 83%) works/cited  2.3
+   VERDICT        78 cited   13 ( 17%) works/cited  2.5
+   DEF            78 cited    1 (  1%) works/cited  1.0
+   PROBLEM        68 cited   12 ( 18%) works/cited  2.2
+   RESULT         55 cited    4 (  7%) works/cited  2.8
+   ROADMAP        47 cited    0 (  0%) works/cited  0.0
+   EXAMPLE        45 cited   13 ( 29%) works/cited  1.5
+   FIELD          36 cited   26 ( 72%) works/cited  4.3
+   SETUP          24 cited   13 ( 54%) works/cited  2.5
+   PRECEDENT       1 cited    1 (100%) works/cited  1.0
+   why cited: {'EXAMPLES': 80, 'EVIDENCE': 78, 'ORIGIN': 77, 'USE': 28, 'NUMBER': 16, 'POINTER': 10, 'CONTRAST': 6, 'PRECEDENT': 5, 'BASELINE': 5}
+   why not:   {'OWN': 781, 'COMMON': 130, 'COVERED': 96, 'GENERIC': 46, 'FORWARD': 45, 'REPEAT': 25, 'MISSING': 9, 'HOUSEHOLD': 5, 'HEDGED': 2}
+== BODY: 1067 labels, 341 cited
+   SETUP         293 cited  114 ( 39%) works/cited  1.9
+   TECH          179 cited   61 ( 34%) works/cited  1.6
+   RESULT        141 cited    9 (  6%) works/cited  1.3
+   OWN_IDEA      134 cited   32 ( 24%) works/cited  1.6
+   WORLD          78 cited   38 ( 49%) works/cited  1.7
+   OTHER          72 cited    3 (  4%) works/cited  1.0
+   PRIOR          44 cited   37 ( 84%) works/cited  2.4
+   OWN_OBS        36 cited   10 ( 28%) works/cited  1.5
+   OWN_CLAIM      23 cited    6 ( 26%) works/cited  1.8
+   DEF            21 cited    9 ( 43%) works/cited  1.4
+   VERDICT        20 cited    1 (  5%) works/cited  3.0
+   FIELD           8 cited    7 ( 88%) works/cited  3.6
+   EXAMPLE         8 cited    7 ( 88%) works/cited  2.4
+   PROBLEM         5 cited    4 ( 80%) works/cited  1.8
+   ROADMAP         5 cited    3 ( 60%) works/cited  2.3
+   why cited: {'USE': 97, 'EVIDENCE': 61, 'ORIGIN': 50, 'BASELINE': 35, 'EXAMPLES': 30, 'PRECEDENT': 28, 'NUMBER': 15, 'CONTRAST': 13, 'POINTER': 12}
+   why not:   {'REPEAT': 401, 'HOUSEHOLD': 131, 'COVERED': 72, 'COMMON': 65, 'MISSING': 17, 'OWN': 16, 'FORWARD': 16, 'GENERIC': 6, 'HEDGED': 2}
+== RELATED: 298 labels, 132 cited
+   PRIOR         121 cited  104 ( 86%) works/cited  2.5
+   OWN_CLAIM      43 cited    2 (  5%) works/cited  4.5
+   VERDICT        33 cited    3 (  9%) works/cited  5.7
+   TECH           31 cited   12 ( 39%) works/cited  2.2
+   OTHER          28 cited    0 (  0%) works/cited  0.0
+   FIELD          12 cited    6 ( 50%) works/cited 10.0
+   PROBLEM         9 cited    2 ( 22%) works/cited  1.5
+   WORLD           6 cited    3 ( 50%) works/cited  3.3
+   OWN_IDEA        5 cited    0 (  0%) works/cited  0.0
+   ROADMAP         4 cited    0 (  0%) works/cited  0.0
+   DEF             3 cited    0 (  0%) works/cited  0.0
+   EXAMPLE         2 cited    0 (  0%) works/cited  0.0
+   OWN_OBS         1 cited    0 (  0%) works/cited  0.0
+   why cited: {'ORIGIN': 75, 'EXAMPLES': 42, 'EVIDENCE': 11, 'CONTRAST': 2, 'PRECEDENT': 1, 'POINTER': 1}
+   why not:   {'OWN': 90, 'FORWARD': 37, 'COVERED': 21, 'COMMON': 9, 'GENERIC': 4, 'REPEAT': 3, 'MISSING': 2}
+== SELECT: 399 brackets
+   name         110 brackets, works med 1, principle {'ORIGIN': 106, 'SOURCE': 1, 'LANDMARK': 1, 'SURVEY': 1}
+   technique    101 brackets, works med 1, principle {'ORIGIN': 42, 'OWN_POOL': 15, 'LANDMARK': 11, 'MIXED': 10}
+   claim         53 brackets, works med 2, principle {'SOURCE': 28, 'CLOSEST': 8, 'LANDMARK': 4, 'SELF': 3}
+   category      51 brackets, works med 2, principle {'LANDMARK': 16, 'CLOSEST': 9, 'OWN_POOL': 9, 'MIXED': 8}
+   list_item     43 brackets, works med 1, principle {'NEWEST': 15, 'LANDMARK': 13, 'SOURCE': 10, 'OWN_POOL': 2}
+   prior_work    21 brackets, works med 2, principle {'CLOSEST': 11, 'ORIGIN': 4, 'OWN_POOL': 3, 'LANDMARK': 2}
+   fact          17 brackets, works med 1, principle {'SOURCE': 16, 'ORIGIN': 1}
+   precedent      3 brackets, works med 1, principle {'OWN_POOL': 2, 'SOURCE': 1}

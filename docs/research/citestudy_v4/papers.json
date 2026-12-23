@@ -1,0 +1,450 @@
+[
+ {
+  "id": 398579,
+  "title": "WLB-LLM: Workload-Balanced 4D Parallelism for Large Language Model Training",
+  "venue": "OSDI",
+  "year": 2025,
+  "arxiv": "2503.17924"
+ },
+ {
+  "id": 398135,
+  "title": "Mirage: A Multi-Level Superoptimizer for Tensor Programs",
+  "venue": "OSDI",
+  "year": 2025,
+  "arxiv": "2405.05751"
+ },
+ {
+  "id": 398032,
+  "title": "ACCL+: an FPGA-Based Collective Engine for Distributed Applications",
+  "venue": "OSDI",
+  "year": 2024,
+  "arxiv": "2312.11742"
+ },
+ {
+  "id": 398374,
+  "title": "DSig: Breaking the Barrier of Signatures in Data Centers",
+  "venue": "OSDI",
+  "year": 2024,
+  "arxiv": "2406.07215"
+ },
+ {
+  "id": 398260,
+  "title": "Chop Chop: Byzantine Atomic Broadcast to the Network Limit",
+  "venue": "OSDI",
+  "year": 2024,
+  "arxiv": "2304.07081"
+ },
+ {
+  "id": 398352,
+  "title": "A Tale of Two Paths: Toward a Hybrid Data Plane for Efficient Far-Memory Applications",
+  "venue": "OSDI",
+  "year": 2024,
+  "arxiv": "2406.16005"
+ },
+ {
+  "id": 397738,
+  "title": "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving",
+  "venue": "OSDI",
+  "year": 2024,
+  "arxiv": "2401.09670"
+ },
+ {
+  "id": 398567,
+  "title": "Understanding Stragglers in Large Model Training Using What-if Analysis",
+  "venue": "OSDI",
+  "year": 2025,
+  "arxiv": "2505.05713"
+ },
+ {
+  "id": 236055,
+  "title": "Reducing Energy Bloat in Large Model Training",
+  "venue": "SOSP",
+  "year": 2024,
+  "arxiv": "2312.06902"
+ },
+ {
+  "id": 236445,
+  "title": "LithOS: An Operating System for Efficient Machine Learning on GPUs",
+  "venue": "SOSP",
+  "year": 2025,
+  "arxiv": "2504.15465"
+ },
+ {
+  "id": 235732,
+  "title": "Tiga: Accelerating Geo-Distributed Transactions with Synchronized Clocks",
+  "venue": "SOSP",
+  "year": 2025,
+  "arxiv": "2509.05759"
+ },
+ {
+  "id": 235454,
+  "title": "Pie: A Programmable Serving System for Emerging LLM Applications",
+  "venue": "SOSP",
+  "year": 2025,
+  "arxiv": "2510.24051"
+ },
+ {
+  "id": 236096,
+  "title": "DiffKV: Differentiated Memory Management for Large Language Models with Parallel KV Compaction",
+  "venue": "SOSP",
+  "year": 2025,
+  "arxiv": "2412.03131"
+ },
+ {
+  "id": 235587,
+  "title": "METIS: Fast Quality-Aware RAG Systems with Configuration Adaptation",
+  "venue": "SOSP",
+  "year": 2025,
+  "arxiv": "2412.10543"
+ },
+ {
+  "id": 235436,
+  "title": "DCP: Addressing Input Dynamism In Long-Context Training via Dynamic Context Parallelism",
+  "venue": "SOSP",
+  "year": 2025,
+  "arxiv": "2510.10620"
+ },
+ {
+  "id": 235967,
+  "title": "Dirigent: Lightweight Serverless Orchestration",
+  "venue": "SOSP",
+  "year": 2024,
+  "arxiv": "2404.16393"
+ },
+ {
+  "id": 172857,
+  "title": "CASSINI: Network-Aware Job Scheduling in Machine Learning Clusters",
+  "venue": "NSDI",
+  "year": 2024,
+  "arxiv": "2308.00852"
+ },
+ {
+  "id": 172781,
+  "title": "Solving Max-Min Fair Resource Allocations Quickly on Large Graphs",
+  "venue": "NSDI",
+  "year": 2024,
+  "arxiv": "2310.09699"
+ },
+ {
+  "id": 171893,
+  "title": "GRACE: Loss-Resilient Real-Time Video through Neural Codecs",
+  "venue": "NSDI",
+  "year": 2024,
+  "arxiv": "2305.12333"
+ },
+ {
+  "id": 172597,
+  "title": "State-Compute Replication: Parallelizing High-Speed Stateful Packet Processing",
+  "venue": "NSDI",
+  "year": 2025,
+  "arxiv": "2309.14647"
+ },
+ {
+  "id": 172518,
+  "title": "ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development",
+  "venue": "NSDI",
+  "year": 2025,
+  "arxiv": "2407.20143"
+ },
+ {
+  "id": 172450,
+  "title": "Region-based Content Enhancement for Efficient Video Analytics at the Edge",
+  "venue": "NSDI",
+  "year": 2025,
+  "arxiv": "2407.16990"
+ },
+ {
+  "id": 172482,
+  "title": "Alea-BFT: Practical Asynchronous Byzantine Fault Tolerance",
+  "venue": "NSDI",
+  "year": 2024,
+  "arxiv": "2407.14538"
+ },
+ {
+  "id": 356859,
+  "title": "CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion",
+  "venue": "EuroSys",
+  "year": 2025,
+  "arxiv": "2405.16444"
+ },
+ {
+  "id": 356773,
+  "title": "T-MAC: CPU Renaissance via Table Lookup for Low-Bit LLM Deployment on Edge",
+  "venue": "EuroSys",
+  "year": 2025,
+  "arxiv": "2407.00088"
+ },
+ {
+  "id": 357420,
+  "title": "Bingo: Radix-based Bias Factorization for Random Walk on Dynamic Graphs",
+  "venue": "EuroSys",
+  "year": 2025,
+  "arxiv": "2504.10233"
+ },
+ {
+  "id": 357280,
+  "title": "Minuet: Accelerating 3D Sparse Convolutions on GPUs",
+  "venue": "EuroSys",
+  "year": 2024,
+  "arxiv": "2401.06145"
+ },
+ {
+  "id": 357262,
+  "title": "Empower Vision Applications with LoRA LMM",
+  "venue": "EuroSys",
+  "year": 2025,
+  "arxiv": "2411.00915"
+ },
+ {
+  "id": 357065,
+  "title": "Comprehensive Deadlock Prevention for GPU Collective Communication",
+  "venue": "EuroSys",
+  "year": 2025,
+  "arxiv": "2303.06324"
+ },
+ {
+  "id": 356929,
+  "title": "TUNA: Tuning Unstable and Noisy Cloud Applications",
+  "venue": "EuroSys",
+  "year": 2025,
+  "arxiv": "2503.01801"
+ },
+ {
+  "id": 360506,
+  "title": "PUSHtap: PIM-based In-Memory HTAP with Unified Data Storage Format",
+  "venue": "ASPLOS",
+  "year": 2025,
+  "arxiv": "2508.02309"
+ },
+ {
+  "id": 359387,
+  "title": "UBFuzz: Finding Bugs in Sanitizer Implementations",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "arxiv": "2401.04538"
+ },
+ {
+  "id": 359230,
+  "title": "GUST: Graph Edge-Coloring Utilization for Accelerating Sparse Matrix Vector Multiplication",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "arxiv": "2410.09106"
+ },
+ {
+  "id": 359229,
+  "title": "Energy-Adaptive Buffering for Efficient, Responsive, and Persistent Batteryless Systems",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "arxiv": "2401.08806"
+ },
+ {
+  "id": 359209,
+  "title": "Cocco: Hardware-Mapping Co-Exploration towards Memory Capacity-Communication Optimization",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "arxiv": "2402.00629"
+ },
+ {
+  "id": 360426,
+  "title": "One Gate Scheme to Rule Them All: Introducing a Complex Yet Reduced Instruction Set for Quantum Computing",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "arxiv": "2312.05652"
+ },
+ {
+  "id": 360410,
+  "title": "CIM-MLC: A Multi-level Compilation Stack for Computing-In-Memory Accelerators",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "arxiv": "2401.12428"
+ },
+ {
+  "id": 236916,
+  "title": "DEEPSERVE: Serverless Large Language Model Serving at Scale",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "arxiv": "2501.14417"
+ },
+ {
+  "id": 238342,
+  "title": "Kivi: Verification for Cluster Management",
+  "venue": "USENIX ATC",
+  "year": 2024,
+  "arxiv": "2311.02800"
+ },
+ {
+  "id": 237637,
+  "title": "KVCache Cache in the Wild: Characterizing and Optimizing KVCache Cache at a Large Cloud Provider",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "arxiv": "2506.02634"
+ },
+ {
+  "id": 236700,
+  "title": "More is Different: Prototyping and Analyzing a New Form of Edge Server with Massive Mobile SoCs",
+  "venue": "USENIX ATC",
+  "year": 2024,
+  "arxiv": "2212.12842"
+ },
+ {
+  "id": 237218,
+  "title": "Universal Checkpointing: A Flexible and Efficient Distributed Checkpointing System for Large-Scale DNN Training with Reconfigurable Parallelism",
+  "venue": "USENIX ATC",
+  "year": 2025,
+  "arxiv": "2406.18820"
+ },
+ {
+  "id": 66214,
+  "title": "COLE: A Column-based Learned Storage for Blockchain Systems",
+  "venue": "FAST",
+  "year": 2024,
+  "arxiv": "2306.10739"
+ },
+ {
+  "id": 43868,
+  "title": "NegotiaToR: Towards A Simple Yet Effective On-demand Reconfigurable Datacenter Network",
+  "venue": "SIGCOMM",
+  "year": 2024,
+  "arxiv": "2407.20045"
+ },
+ {
+  "id": 43145,
+  "title": "NetLLM: Adapting Large Language Models for Networking",
+  "venue": "SIGCOMM",
+  "year": 2024,
+  "arxiv": "2402.02338"
+ },
+ {
+  "id": 41494,
+  "title": "Inter-domain Routing with Extensible Criteria",
+  "venue": "SIGCOMM",
+  "year": 2025,
+  "arxiv": "2309.03551"
+ },
+ {
+  "id": 43588,
+  "title": "Hummingbird: Fast, Flexible, and Fair Inter-Domain Bandwidth Reservations",
+  "venue": "SIGCOMM",
+  "year": 2025,
+  "arxiv": "2308.09959"
+ },
+ {
+  "id": 44269,
+  "title": "HACK: Homomorphic Acceleration via Compression of the Key-Value Cache for Disaggregated LLM Inference",
+  "venue": "SIGCOMM",
+  "year": 2025,
+  "arxiv": "2502.03589"
+ },
+ {
+  "id": 3311059,
+  "title": "Scaling Deep Learning Training with MPMD Pipeline Parallelism",
+  "venue": "MLSys",
+  "year": 2025,
+  "arxiv": "2412.14374"
+ },
+ {
+  "id": 3311255,
+  "title": "Mas-Attention: Memory-Aware Stream Processing for Attention Acceleration on Resource-constrained Edge Devices",
+  "venue": "MLSys",
+  "year": 2025,
+  "arxiv": "2411.17720"
+ },
+ {
+  "id": 3311240,
+  "title": "AI Metropolis: Scaling Large Language Model-based Multi-Agent Simulation with Out-of-order Execution",
+  "venue": "MLSys",
+  "year": 2025,
+  "arxiv": "2411.03519"
+ },
+ {
+  "id": 3311301,
+  "title": "LServe: Efficient Long-sequence LLM Serving with Unified Sparse Attention",
+  "venue": "MLSys",
+  "year": 2025,
+  "arxiv": "2502.14866"
+ },
+ {
+  "id": 3311067,
+  "title": "MiLo: Efficient Quantized MoE Inference with Mixture of Low-Rank Compensators",
+  "venue": "MLSys",
+  "year": 2025,
+  "arxiv": "2504.02658"
+ },
+ {
+  "id": 3311142,
+  "title": "Lancet: Accelerating Mixture-of-Experts Training via Whole Graph Computation-Communication Overlapping",
+  "venue": "MLSys",
+  "year": 2024,
+  "arxiv": "2404.19429"
+ },
+ {
+  "id": 386148,
+  "title": "Publish on Ping: A Better Way to Publish Reservations in Memory Reclamation for Concurrent Data Structures",
+  "venue": "PPoPP",
+  "year": 2025,
+  "arxiv": "2501.04250"
+ },
+ {
+  "id": 386210,
+  "title": "TurboFFT: Co-Designed High-Performance and Fault-Tolerant Fast Fourier Transform on GPUs",
+  "venue": "PPoPP",
+  "year": 2025,
+  "arxiv": "2412.05824"
+ },
+ {
+  "id": 385776,
+  "title": "Minimizing speculation overhead in a parallel recognizer for regular texts",
+  "venue": "PPoPP",
+  "year": 2025,
+  "arxiv": "2412.14975"
+ },
+ {
+  "id": 230208,
+  "title": "Generative Latent Diffusion for Efficient Spatiotemporal Data Reduction",
+  "venue": "SC",
+  "year": 2025,
+  "arxiv": "2507.02129"
+ },
+ {
+  "id": 228092,
+  "title": "Optimizing the Weather Research and Forecasting Model with OpenMP Offload and Codee",
+  "venue": "SC",
+  "year": 2024,
+  "arxiv": "2409.07232"
+ },
+ {
+  "id": 231144,
+  "title": "Exploring GPU-to-GPU Communication: Insights into Supercomputer Interconnects",
+  "venue": "SC",
+  "year": 2024,
+  "arxiv": "2408.14090"
+ },
+ {
+  "id": 1950647,
+  "title": "Accuracy-enhanced Sparse Vector Technique with Exponential Noise and Optimal Threshold Correction",
+  "venue": "VLDB",
+  "year": 2024,
+  "arxiv": "2407.20068"
+ },
+ {
+  "id": 1951160,
+  "title": "Efficient Exact Subgraph Matching via GNN-based Path Dominance Embedding",
+  "venue": "VLDB",
+  "year": 2024,
+  "arxiv": "2309.15641"
+ },
+ {
+  "id": 2545941,
+  "title": "GTS: GPU-based Tree Index for Fast Similarity Search",
+  "venue": "SIGMOD",
+  "year": 2024,
+  "arxiv": "2404.00966"
+ },
+ {
+  "id": 2545924,
+  "title": "Femur: A Flexible Framework for Fast and Secure Querying from Public Key-Value Store",
+  "venue": "SIGMOD",
+  "year": 2025,
+  "arxiv": "2503.05376"
+ }
+]

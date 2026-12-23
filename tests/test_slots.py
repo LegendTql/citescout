@@ -52,7 +52,18 @@ def test_form_counts():
         role="example",
         form="examples",
     )
-    assert (s.need_min, s.need_max) == (2, 5)
+    # examples: 2-5, written up to 3 outside the introduction and related work, 2 for
+    # an item of a list, 7 in a wide section; a body of earlier work keeps 5
+    assert (s.need_min, s.need_max) == (2, 3)
+    s.list_item = True
+    assert s.need_max == 2
+    s.list_item, s.reason = False, "prior_work"
+    assert s.need_max == 5
+    s.wide = True
+    assert s.need_max == 7
+    s.list_item = True  # an item of a list keeps 2 in the introduction too
+    assert s.need_max == 2
+    s.list_item = False
     assert FORM_COUNTS == {
         "single": (1, 1),
         "examples": (2, 5),
@@ -60,7 +71,7 @@ def test_form_counts():
         "support": (1, 3),
     }
     d = s.model_dump()
-    assert d["designated"] is False and d["need_min"] == 2 and d["need_max"] == 5
+    assert d["designated"] is False and d["need_min"] == 2 and d["need_max"] == 7
 
 
 async def test_analyze_two_named_slots():

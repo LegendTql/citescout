@@ -96,11 +96,16 @@ def test_an_open_claim_gets_every_paper_rated_as_supporting():
     r = res(
         cands=[cand("a"), cand("b", verdict="partial"), cand("c"), cand("d"), cand("e")]
     )
-    assert auto_pick(r) == (["a", "c", "d", "e"], "likely")  # every supporting one
-    # at most what the spot asks for: 5 examples of a class, 3 for a claim that
-    # needs support; "all well-known ones" stops at the limit of 7
+    # the supporting ones, up to what the spot asks for: 3 examples of a class outside
+    # the introduction and related work
+    assert auto_pick(r) == (["a", "c", "d"], "likely")
+    wide = res(cands=r.candidates, slot=slot())
+    wide.slot.wide = True
+    assert auto_pick(wide) == (["a", "c", "d", "e"], "likely")  # every supporting one
+    # at most what the spot asks for: 3 examples of a class (7 in a wide section), 3
+    # for a claim that needs support; "all well-known ones" stops at the limit of 7
     many = res(cands=[cand(f"k{i}") for i in range(14)])
-    assert auto_pick(many) == ([f"k{i}" for i in range(5)], "likely")
+    assert auto_pick(many) == ([f"k{i}" for i in range(3)], "likely")
     claim = res(
         cands=[cand(f"k{i}") for i in range(14)],
         slot=slot("claim", "support", "support"),
@@ -284,7 +289,7 @@ def test_a_category_keeps_its_classics_and_one_recent_work():
     old = [_dated(f"k{y}", y, ev) for y in (1952, 1987, 1994, 2001, 2005)]
     new = _dated("k2024", 2024, ev)
     keys, _ = auto_pick(res(cands=[*old, new], slot=s))
-    assert keys == ["k1952", "k1987", "k1994", "k2001", "k2024"]
+    assert keys == ["k1952", "k1987", "k2024"]  # 3 outside a wide section
 
 
 def test_a_category_member_must_name_the_category():
@@ -371,7 +376,7 @@ def _cited(key, year, cites, evidence="an entropy coding method"):
 
 def test_a_category_writes_its_most_cited_members_first():
     s = slot("class", "examples")
-    s.reason, s.anchor_text = "category", "entropy coding"  # need_max 5
+    s.reason, s.anchor_text = "category", "entropy coding"  # need_max 3
     cands = [
         _cited("rank1", 2011, 119),
         _cited("rank2", 2004, 3599),
@@ -383,10 +388,10 @@ def test_a_category_writes_its_most_cited_members_first():
     ]
     keys, _ = auto_pick(res(cands=cands, slot=s))
     # the most cited first, and one recent work among the first need_max
-    assert keys == ["rank3", "rank2", "rank5", "rank6", "new"]
+    assert keys == ["rank3", "rank2", "new"]
 
 
-def test_a_category_member_with_few_citations_comes_after_the_well_cited_ones():
+def test_a_category_member_with_few_citations_is_written_only_from_the_papers_own_works():
     s = slot("class", "examples")
     s.reason, s.anchor_text = "category", "entropy coding"
     cands = [
@@ -395,11 +400,13 @@ def test_a_category_member_with_few_citations_comes_after_the_well_cited_ones():
         _cited("edge", 2019, 50),
     ]
     keys, _ = auto_pick(res(cands=cands, slot=s))
-    assert keys == ["classic", "edge", "uses_it"]
+    # a little-cited member is not an example of a broad field ...
+    assert keys == ["classic", "edge"]
     alone = res(cands=[_cited("uses_it", 2025, 11)], slot=s)
-    # authors often cite the newest works, little cited yet: written when it is all
-    # that fits
-    assert auto_pick(alone) == (["uses_it"], "likely")
+    assert auto_pick(alone) == ([], "")
+    # ... but in the paper's own niche, a work it names elsewhere, it is written
+    keys, _ = auto_pick(res(cands=cands, slot=s), pool=frozenset({"uses_it"}))
+    assert keys == ["uses_it", "classic", "edge"]
 
 
 def test_a_wide_spot_takes_up_to_seven_works():
@@ -407,8 +414,10 @@ def test_a_wide_spot_takes_up_to_seven_works():
     s = slot("class", "examples")
     s.reason, s.anchor_text, s.property = "category", "entropy coding", ""
     cands = [_cited(f"w{n}", 2010 + n, 500 - n) for n in range(9)]
-    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 5
-    s.wide = True
+    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 3
+    s.list_item = True  # an item of a list of applications or methods
+    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 2
+    s.list_item, s.wide = False, True
     assert len(auto_pick(res(cands=cands, slot=s))[0]) == 7
 
 

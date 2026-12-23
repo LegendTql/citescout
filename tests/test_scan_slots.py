@@ -1127,3 +1127,32 @@ def test_the_introduction_and_related_work_are_wide_sections():
         assert wide_section(top), top
     for top in ("design", "evaluation", "background", "related questions", ""):
         assert not wide_section(top), top
+
+
+async def test_a_spot_slower_than_its_limit_gets_twice_the_time_on_the_retry(
+    idx, monkeypatch
+):
+    import asyncio
+
+    from citescout import scan_slots as ss
+    from citescout.scan import plan_scan, run_scan
+
+    calls = []
+    real = ss.fill_slot
+
+    async def always_slow(*a, **kw):  # many candidates to judge: slow every time
+        calls.append(1)
+        await asyncio.sleep(0.45)
+        return await real(*a, **kw)
+
+    monkeypatch.setattr(ss, "fill_slot", always_slow)
+    a = slot_json("log-structured stores", "claim", "support", thing="", prop="p")
+    deps = deps_for(idx, slots_llm({UNCITED_OPEN: [a]}))
+    settings = Settings()
+    settings.slots.spot_max_seconds = 0.3
+    plan = await plan_scan(project(UNCITED_OPEN), deps, settings, audit=False)
+    rep = await asyncio.wait_for(
+        run_scan(plan, deps, settings, mode="slots", max_audit=0, max_claims=3), 10
+    )
+    r = rep.items[0].slot_results[0]
+    assert len(calls) == 2 and "timeout" not in r.degraded

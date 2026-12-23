@@ -70,7 +70,14 @@ versions, ubiquitous protocols, buses and file formats, cloud providers mentione
 passing, everyday command-line tools, and the testbed's CPUs, GPUs, NICs, instances and \
 OS versions, unless the paper builds on it, measures it or says something about it \
 ("We implement the prototype in C++ on Linux": none; "We modify the Linux kernel's page \
-cache": a slot for the Linux kernel);
+cache": a slot for the Linux kernel); likewise a plain list of the libraries a \
+prototype depends on. A specific library, component or hardware feature the design \
+uses for a role the sentence states gets its slot ("Events reach user space through \
+the eBPF ring-buffer map": a slot for the eBPF ring-buffer map);
+- in a sentence reporting the paper's results (in the evaluation, or the \
+introduction's results and contributions), a system it compares with or a tool it \
+uses gets "describes": false, and an explanation of a result by how such a system \
+behaves gets nothing unless it names its source;
 - a topic label opening a paragraph ("Threat model.", "Data parallelism."), and a bare \
 value judgement or necessity ("Reliable storage is of paramount importance.").
 
@@ -90,11 +97,14 @@ snapshots", "leveled compaction"). One work: its origin.
 - "category": a family of techniques, systems, designs or problems with its own \
 literature ("log-structured file systems", "work stealing", "lock contention"). Two \
 to five representative works. Two kinds of sentence are categories too, not claims: \
-a trend or adoption sentence, whose subject is a technology or application class and \
-whose verb states adoption, growth, emergence, effectiveness or deployment \
-("Serverless platforms have become a popular way to run event-driven code"): one slot \
-on the class term, whose works are instances of it (well-known systems, models, \
-products or deployments); and a practice, "X typically / commonly / often does Y" or \
+a trend or adoption sentence, whose subject is a technology, an application class or \
+a research activity and whose verb states adoption, growth, emergence, effectiveness or \
+deployment ("Serverless platforms have become a popular way to run event-driven \
+code"): one slot on the class term, whose works are instances of it (well-known \
+systems, models, products or deployments); a trend about the world, an industry or a \
+quantity ("Datacenter power demand is growing faster than grid capacity") is instead \
+a "claim" (one or two documents that state it), and a generic opener ("Storage matters \
+more than ever") gets none; and a practice, "X typically / commonly / often does Y" or \
 "operators have found that Z" ("Cloud databases commonly separate storage from \
 compute"): one slot whose anchor_text is that clause, whose works are systems that do \
 it or reports of it.
@@ -110,8 +120,14 @@ prior work" too), when it introduces works the paragraph has not named yet. Its 
 are the ones the paper discusses elsewhere; "refers_to" lists the named works it stands \
 for when the sentence or its paragraph names them. A precedent ("Following prior work, \
 we ...", "Like earlier systems, we ...", "as previous studies suggest") is a \
-prior_work slot on that phrase: its works are exactly the ones followed. A phrase \
-pointing back to works already named gets no slot (Step 2).
+prior_work slot on that phrase: its works are exactly the ones followed. A group \
+phrase together with the technique it uses ("Existing LSM stores cut write \
+amplification with tiered compaction") is one slot, on the technique, not two; a \
+phrase split by setting ("in clusters ... and on single servers ...") gets one slot per \
+setting. A phrase pointing back to works already named gets no slot (Step 2), unless \
+it narrows them to some of them or gives them a property ("Most of these schemes \
+assume a static key distribution"): then a prior_work slot whose "refers_to" lists the \
+members it is true of.
 A contrast is not a reason of its own: "unlike WiscKey, ..." is a name, "unlike \
 log-structured designs, ..." a category.
 
@@ -160,7 +176,9 @@ Lists:
 emit one slot per name. A list of approaches, layers, designs, techniques or problems \
 (numbered "(1) ... (2) ...", or "X, Y, and Z" after "such as", "e.g.", "including") \
 whose items each have their own literature gets one slot per item, reason \
-"category", even without names: "two designs: (1) log-structured stores and (2) \
+"category", even without names; an item that is one specific technique with an \
+origin ("nucleus sampling", "copy-on-write") is a "technique" slot: "two designs: (1) \
+log-structured stores and (2) \
 update-in-place stores" is two slots. Only a list of the authors' own components \
 needs none. Do not add a slot for the general phrase that introduces such a list \
 ("scheduling techniques such as ...") when the items get their own.
@@ -178,6 +196,19 @@ words after the list; the items get no slots of their own. But when the items ar
 techniques, methods or systems that each have their own literature ("Work stealing \
 and request hedging cannot bound worst-case latency"), each item gets its own slot \
 and the claim none.
+
+Sections:
+- Related work: a run-in label, a taxonomy or roadmap line, a verdict on works just \
+described and a positioning sentence ("Unlike these systems, our controller ...") get \
+none. A topic sentence with group wording ("has been studied extensively", "several \
+recent systems") gets a prior_work slot whose "refers_to" lists the works the \
+paragraph then names, even though they follow; a topic sentence that defines the \
+category, followed by cited instances, gets none. Each described work gets a name slot \
+at its name, also when it was in the topic sentence's works.
+- Discussion and future work: a plan that names an outside technique, system or line \
+of work it would build on gets a slot for that ("Our scheduler could adopt \
+deterministic replay to survive leader crashes": a slot at "deterministic replay"); \
+the plan itself gets none.
 
 Captions and tables (the input then says "Part: caption" or "Part: table"; a table's \
 cells are joined by "&"): only the name of an outside system, model, dataset, \
@@ -342,7 +373,30 @@ evaluation"}]}
 {"slots": [{"anchor_text": "RocksDB", "reason": "name", "role": "baseline", "thing": \
 "RocksDB", "property": "key-value store compared against", "describes": false}, \
 {"anchor_text": "LevelDB", "reason": "name", "role": "baseline", "thing": "LevelDB", \
-"property": "key-value store compared against", "describes": false}]}"""
+"property": "key-value store compared against", "describes": false}]}
+40. "Datacenter power demand is growing faster than grid capacity."
+{"slots": [{"anchor_text": "Datacenter power demand is growing faster than grid \
+capacity", "reason": "claim", "thing": "", "property": "report that datacenter power \
+demand grows faster than grid capacity"}]}
+41. "Existing LSM stores cut write amplification with tiered compaction."
+{"slots": [{"anchor_text": "tiered compaction", "reason": "technique", "thing": \
+"tiered compaction", "property": "tiered compaction, used by LSM stores to cut write \
+amplification"}]}
+42. (section: related work; paragraph: "... A rebalances partitions by load. B moves \
+operators between machines ...") "Elastic scaling of stream processors has been \
+studied extensively."
+{"slots": [{"anchor_text": "Elastic scaling of stream processors has been studied \
+extensively", "reason": "prior_work", "thing": "", "property": "work on elastic \
+scaling of stream processors", "refers_to": ["A", "B"]}]}
+43. (section: discussion) "Our scheduler could adopt deterministic replay to survive \
+leader crashes."
+{"slots": [{"anchor_text": "deterministic replay", "reason": "technique", "thing": \
+"deterministic replay", "property": "deterministic replay for recovering from \
+crashes"}]}
+44. (section: evaluation) "Under the skewed mix RocksDB stops scaling at 16 clients, \
+because its single compaction thread blocks writers."
+{"slots": [{"anchor_text": "RocksDB", "reason": "name", "role": "baseline", "thing": \
+"RocksDB", "property": "key-value store compared against", "describes": false}]}"""
 
 
 # parts of a paper outside running prose where a citation may stand, for the name of

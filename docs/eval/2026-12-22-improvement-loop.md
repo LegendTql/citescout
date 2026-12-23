@@ -250,8 +250,9 @@ End every turn with the latest ledger row, the total spent so far and the curren
 | 3a | 2026-12-22 | The paper's pool first: at an open spot, the supporting papers the run writes for named things come first (`auto.paper_pool`) | 0 | $0.09 (TensorDex $0.03 + $0.01, 31 asked; LLM-42 $0.03 + $0.02, 11 asked) | 45/148 (+2), 41 (-1), wrong 5 (-2), too much 6 (+1), right 115 | 12/73 (=), 60 (=), wrong 9 (=), too much 3 (+1), right 81 | kept: the two pairs are the ones the hypothesis named (a prior system the paper names, written at "Recent works ..." and "While prior systems typically apply delta encoding ..."); on the frozen baseline work +2 and +1. LLM-42: its related-work "Recent advances" phrase writes other serving papers, none of them the authors' | f95a3f7 |
 | 3b | 2026-12-22 | 3a, and the pool judged at open spots: each claim, fact, category or prior-work spot is offered at most 4 of the pool's works that share a key word of what it asks, rated with the spot's own question (`pipeline/pool.py`) | 1 | $0.14 (TensorDex $0.06 + $0.01, 55 asked; LLM-42 $0.05 + $0.02, 47 asked) | 46/148 (+1 on 3a), 41 (=), wrong 5 (=), too much 7 (+1), right 114 | 12/73 (=), 60 (=), wrong 9 (=), too much 3, right 81 | kept: the pair gained is the hypothesis's third sentence ("While prior works demonstrate that delta compression ..." now writes the named prior system); far below the +4 to +8 expected. LLM-42 unchanged: its pool works share no key word with its open spots' questions, or were not rated supporting. The other differences at TensorDex's line 72-73 categories are the run-to-run noise described under "How the counts are compared" | f95a3f7 |
 | 3c | 2026-12-22 | 3b, and the pool at named spots without a reference: a name, term or study by its authors that found no reference is offered the pool's works whose title or abstract holds the name as a whole word (for authors, an author with that surname), and the origin judge chooses as for any named thing (`pool.origin_from_pool`) | 1 | $0.09 (TensorDex $0.03 + $0.01, 25 asked; LLM-42 $0.03 + $0.02, 24 asked) | 47/148 (+1 on 3b), 40 (-1), wrong 4 (-1), too much 7, right 114 | 13/73 (+1), 61 (+1), wrong 9 (=), too much 3, right 84 | not kept as it is: extras +1 on LLM-42. Gained, all labelled right: "Mistral" at its first mention in the evaluation (it was written at a later one, an extra), and "He et al." at the authors' sentence and again where the sentence takes their kernels. The extra: "attention" gets the Transformer paper (title "Attention Is All You Need") one sentence after it was written for "Transformer-based LLMs": the repeat rule counts a name or term once per section, not a work. Kept in the worktree for a rule that writes one work once per section for mere mentions | - |
+| R1 | 2026-12-23 | Revision 1 from the placement study (3c27e3c; hypothesis below) | 3 | $2.72 (TensorDex $1.05 + $0.01, 798 asked; LLM-42 $1.65 + $0.01, 1,057 asked) | 44/148 (+1 on ref3), 35 (-7: 13 in captions and tables, 22 in text), wrong 6 (-1), too much 3, right 113 | 16/73 (+4), 91 (+31: 15 in captions and tables, 76 in text), wrong 35 (+26), too much 1, right 98 | not kept as it is: on LLM-42 extras in text and wrong citations rose. 31 of the 35 wrong are category examples at list items naming one technique or operator (top-k, top-p, temperature in one footnote: 14 works; attention, normalization, AllReduce: 12): later papers that work on the topic, 17 of them little-cited (revision 1 no longer cut those). The TensorDex introduction got fewer of the authors' sentences (4 of 127, ref3 6): its open spots ended uncertain, and 5 TensorDex spots and 1 LLM-42 spot timed out twice and were never searched. Revision 2 addresses these | - |
 
-Spent on this goal so far: about $5.49 of $30. The rows above, from 1b on, add up to
+Spent on this goal so far: about $8.21 of $30 ($5.49 before revision 1). The rows above, from 1b on, add up to
 $4.59 (round 0 was before the goal); the rest went to replays that were stopped or
 served only to find the replay noise: $0.03 and $0.34 (replays stopped while the query
 vectors were not yet recorded), about $0.15 (single-section replays), $0.15 (3a before
@@ -373,3 +374,67 @@ works" phrase runs on the sentence and its property (the "both" form the other s
 can be set to). Tier 1: every such spot is searched and judged again, about $0.05-0.15
 a paper. Expected: wrong citations at these phrases fewer (TensorDex -2 to -4), the
 named prior systems found more often (TensorDex +0 to +3), extras the same or fewer.
+
+### Revision 1 from the placement study: hypothesis (written before the replay)
+
+After the loop stopped, the owner asked for a study of how top systems papers place
+citations (`docs/research/2026-12-23-citation-placement-study.md`: 82 papers, 3,132
+labelled sentences) and approved its rule changes (CLAUDE.md, 2026-12-23). Revision 1
+(3c27e3c) changes the sentence analysis (trend, adoption and practice sentences cite
+instances as a category; one spot per listed application or consequence; outside facts
+inside the paper's own sentences; nothing for textbook explanations, continuations,
+general sentences backed by the next one, back-pointers, unnamed comparison objects,
+household names, testbed hardware, topic labels), the selection (category members
+ordered by citations instead of cut at 50; prior work in ranking order; up to 7 works for
+a category or prior work in the introduction and related work) and the writing (a
+category once per section, a named work once per paragraph, "Name:" labels as ordinary
+mentions; captions and tables cite the names they show).
+
+Tier 3: a replay of the 1b recordings in which every analysis call and every spot whose
+analysis changed is asked again. Expected cost: $0.6-1.6 per paper, at most $2 each
+(the cap given to each run).
+
+Expected, against ref3 (TensorDex 43/148, 42 extras, wrong 7; LLM-42 12/73, 60 extras,
+wrong 9):
+- introduction: more of the authors' sentences cited (TensorDex 15% -> about 20% of
+  sentences, LLM-42 16% -> about 20%), more works per cited sentence;
+- background, design, evaluation: fewer extras (LLM-42 60 -> 40-50; TensorDex 42 ->
+  35-40), new extras in captions and tables counted apart (the TensorDex authors cite
+  none there);
+- pairs at their sentence: TensorDex +3 to +8, LLM-42 +2 to +5;
+- wrong citations: possibly up a little (members with few citations are no longer cut).
+Kept if pairs rise and extras outside captions and tables fall; wrong citations are
+labelled by blind reviewers before deciding.
+
+### Revision 2: hypothesis (written before the replay)
+
+Revision 2 adds to revision 1 what the second study wave found
+(`docs/research/2026-12-23-citation-study-wave2.md`: 50 new papers, 11 analysts, the
+body, related work and which works authors choose) and what revision 1's replay showed:
+
+- sentence analysis: a system or tool named in a results sentence only names it, and an
+  explanation of a result by its behaviour gets nothing; three kinds of trend sentence
+  (technology or research trend: instances; world, industry or quantity trend: 1-2
+  documents stating it; generic opener: none); a group phrase with its technique is one
+  spot on the technique, one spot per setting, a narrowing back-pointer re-cites the
+  works it is true of; related work: labels, taxonomy lines, verdicts and positioning
+  bare, a group-worded topic sentence cites the paragraph's works; future work: the
+  outside technique a plan builds on; a list item that is one specific technique is a
+  technique spot (its origin), not a category; a plain dependency list is bare;
+- selection: examples up to 3 outside the introduction and related work, 2 for a list
+  item everywhere (revision 1 gave a list item in the introduction up to 7); a
+  little-cited category member only when the paper names it elsewhere (its niche);
+- a spot that times out is retried with twice the time.
+
+Tier 3 again (the analysis prompt changed): expected $0.6-1.2 per paper, at most $1.50
+each.
+
+Expected, against revision 1 (TensorDex 44/148, 35 extras, wrong 6; LLM-42 16/73, 91
+extras, wrong 35) and ref3 before both revisions (43/148, 42, 7; 12/73, 60, 9):
+- LLM-42: wrong 35 -> at most 12; extras 91 -> 60-70 (captions and tables unchanged at
+  about 15); pairs 14-17;
+- TensorDex: extras 35 -> 28-33; wrong at most 6; pairs 42-46 (3 examples instead of 5
+  may drop an authors' work ranked 4th or 5th);
+- no spot left unsearched by a time-out.
+Kept (revisions 1 and 2 together, against ref3) if on both papers pairs do not fall,
+extras in text and wrong citations do not rise, and at least one of them falls.

@@ -543,7 +543,7 @@ async def _run_slots(
 
         guard = _Guard(plan.exclude, plan.exclude_keys, plan.before)
 
-        async def fill(i: int, slot: CiteSlot) -> SlotResult:
+        async def fill(i: int, slot: CiteSlot, patience: float = 1.0) -> SlotResult:
             async def run() -> SlotResult:
                 query_section.set(sents[i].section)  # this task's own context
 
@@ -552,7 +552,7 @@ async def _run_slots(
                     # calls, the agent), counted from when it gets its place. On
                     # timeout it is an ordinary result, so identical spots waiting
                     # for this one are not cancelled with it.
-                    limit_s = settings.slots.spot_max_seconds
+                    limit_s = settings.slots.spot_max_seconds * patience
                     SPOT_DEADLINE.set(time.monotonic() + limit_s)
                     try:
                         return await asyncio.wait_for(
@@ -633,10 +633,13 @@ async def _run_slots(
         # a spot cut off by its time limit (on a busy machine its searches wait for
         # the reranker and the model) is searched once more now that the others are
         # done; measured: a run of 205 spots lost 11 this way, 7 of them at sentences
-        # the authors cite. What times out again stays "search it again".
+        # the authors cite. It gets twice the time then: a spot with many candidates
+        # to judge (a body of earlier work, a category) can need more than one limit
+        # even on a quiet machine (a replay lost 5 of 192 spots after the retry).
+        # What times out again stays "search it again".
         again = [n for n, r in enumerate(results) if "timeout" in r.degraded]
         if again:
-            redone = await _gather([fill(*to_fill[n]) for n in again])
+            redone = await _gather([fill(*to_fill[n], patience=2.0) for n in again])
             for n, r in zip(again, redone, strict=True):
                 results[n] = r
         # one-click citing: every result carries the engine's choice, also the spots

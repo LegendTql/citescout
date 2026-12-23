@@ -107,6 +107,7 @@ from. All were carried out.
 | 2026-12-14 | [`2026-12-14-citation-logic-study.md`](research/2026-12-14-citation-logic-study.md) (the citation rules the slot engine follows; raw material in `research/citestudy/`) |
 | 2026-12-14 | [`2026-12-14-competitive-landscape.md`](research/2026-12-14-competitive-landscape.md) |
 | 2026-12-23 | [`2026-12-23-citation-placement-study.md`](research/2026-12-23-citation-placement-study.md) (which sentences carry citations, per section, and how many works; 82 papers, 3,132 labelled sentences; raw material in `research/citestudy_v3/`) |
+| 2026-12-23 | [`2026-12-23-citation-study-wave2.md`](research/2026-12-23-citation-study-wave2.md) (second wave: design, evaluation and related work, and which works authors choose; 50 new papers, 3,208 labels; raw material in `research/citestudy_v4/`) |
 
 ## 4. Rules that tests hold in place
 
