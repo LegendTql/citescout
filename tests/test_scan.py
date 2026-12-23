@@ -471,9 +471,11 @@ Text after the floats continues as usual\footnote{A footnote with real prose in 
 """
 
 
-async def test_captions_tables_drawings_and_pseudocode_are_read_but_never_candidates(
+async def test_captions_and_tables_are_candidates_drawings_and_pseudocode_never(
     tiny_index,
 ):
+    # a caption or a table may cite the names of what it shows (the analysis keeps
+    # only those); drawings and pseudo-code never carry a citation
     from citescout.scan import NONPROSE_NOTE
 
     plan = await plan_scan(
@@ -486,8 +488,8 @@ async def test_captions_tables_drawings_and_pseudocode_are_read_but_never_candid
     ) in parts  # still read
     assert {p for p, _ in parts} == {"", "drawing", "caption", "table", "algorithm"}
     cand = [plan.sentences[i] for chunk in plan.chunks for i in chunk]
-    assert cand and all(s.part == "" for s in cand)
-    assert [s.text[:20] for s in cand] == [
+    assert cand and {s.part for s in cand} == {"", "caption", "table"}
+    assert [s.text[:20] for s in cand if not s.part] == [
         "Our design uses fing",
         "A footnote with real",
         "Text after the float",

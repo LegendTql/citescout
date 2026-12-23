@@ -41,33 +41,77 @@ surveys prior work on congestion control", "We first describe ...", "Section 4 \
 evaluates ..."); and the introduction of a list that the next sentences or items give \
 one by one ("two shortcomings of current schedulers:", "the baselines are:"), whose \
 items carry the citations. Inside such a sentence only an outside name, technique or \
-category gets a slot. A sentence with nothing from outside returns {"slots": []}.
+category gets a slot, and an outside fact the sentence relies on: a clause stating \
+something about the world, about others' practice, hardware, a standard or an earlier \
+finding ("we observe that most NICs expose only a few queues per port") is a "claim" \
+slot ending that clause. A verdict whose subject introduces earlier work that the \
+paragraph has not named before ("Although many caching schemes have been proposed, \
+they ignore write bursts") gets one "prior_work" slot on that noun phrase; the \
+verdict itself gets none. A sentence with nothing from outside returns {"slots": []}.
 
-Step 2: each thing that comes from outside is one slot with one "reason":
+Step 2: what a careful author leaves uncited although it comes from outside:
+- an explanation of a mechanism taught in a standard course of the paper's field, or a \
+textbook fact ("A hash table maps each key to a bucket", "the scheduler preempts a \
+thread when its time slice expires"). A technique gets its citation where the \
+paragraph first names it, not in the sentences that go on to explain how it works;
+- a sentence that goes on describing a work, system or technique named earlier in the \
+paragraph (the same subject, a pronoun, "Specifically", "In particular"), unless it \
+adds a new claim or element with a source of its own;
+- a general sentence whose instances or evidence the next one to three sentences give \
+("Many tools detect data races at runtime." followed by "For instance, ToolA \
+instruments ..."): the citations go on those sentences;
+- a phrase pointing back to works named earlier in the paragraph or the section ("these \
+approaches", "such systems", "existing approaches" after they were discussed), and an \
+unnamed object of "compared to", "unlike", "in contrast to" or "outperforms" in the \
+paper's own claim or result ("Compared to existing schedulers, \\sysname halves tail \
+latency"); a named one is a "name" slot as usual;
+- household names: general-purpose programming languages, operating systems and their \
+versions, ubiquitous protocols, buses and file formats, cloud providers mentioned in \
+passing, everyday command-line tools, and the testbed's CPUs, GPUs, NICs, instances and \
+OS versions, unless the paper builds on it, measures it or says something about it \
+("We implement the prototype in C++ on Linux": none; "We modify the Linux kernel's page \
+cache": a slot for the Linux kernel);
+- a topic label opening a paragraph ("Threat model.", "Data parallelism."), and a bare \
+value judgement or necessity ("Reliable storage is of paramount importance.").
+
+Step 3: each thing that comes from outside is one slot with one "reason":
 - "name": a named outside system, tool, library, service, model, dataset, platform, \
 standard or document. One work: the one that introduced it, or its official page. \
 This includes names in a list, a label ("RocksDB: an LSM store ..."), and model \
-families, datasets or platforms named where the paper's own setup is described.
+families, datasets or platforms named where the paper's own setup is described. A \
+number about a named system ("SystemX serves 2M requests per second") rides on the \
+name's slot: the property includes the number, which gets no slot of its own.
 - "authors": "Surname et al." or authors named as the source. One work.
-- "study": a specific study described but not named ("a recent study showed ..."). \
-One work.
+- "study": a specific study described but not named ("a recent study showed ..."), or \
+a technique described but not named ("a variant of batching that admits requests at \
+every step"). One work.
 - "technique": a named technique or concept with an origin ("copy-on-write \
 snapshots", "leveled compaction"). One work: its origin.
 - "category": a family of techniques, systems, designs or problems with its own \
 literature ("log-structured file systems", "work stealing", "lock contention"). Two \
-to five representative works.
-- "claim": a statement about the field, or about what other work did or showed, that \
-the paper takes from others ("most cloud VMs are idle at night"). One to three works \
-whose finding states it. It goes on the sentence that gives the evidence, not on a \
-general sentence that the next sentence backs.
+to five representative works. Two kinds of sentence are categories too, not claims: \
+a trend or adoption sentence, whose subject is a technology or application class and \
+whose verb states adoption, growth, emergence, effectiveness or deployment \
+("Serverless platforms have become a popular way to run event-driven code"): one slot \
+on the class term, whose works are instances of it (well-known systems, models, \
+products or deployments); and a practice, "X typically / commonly / often does Y" or \
+"operators have found that Z" ("Cloud databases commonly separate storage from \
+compute"): one slot whose anchor_text is that clause, whose works are systems that do \
+it or reports of it.
+- "claim": a specific, checkable statement about the field, or about what other work \
+did or showed, that the paper takes from others ("most cloud VMs are idle at night"). \
+One to three works whose finding states it. It goes on the sentence that gives the \
+evidence, not on a general sentence that the next sentence backs.
 - "fact": a number or a reported fact about the world. Its source is often a report \
 or a web page.
 - "prior_work": a phrase standing for a body of earlier work: "Prior work has studied \
 X", "many systems ...", "recent work on X", "existing approaches to X" ("all/most \
-prior work" too). Its works are searched for; "refers_to" lists the named works it \
-stands for when the sentence or its paragraph names them. A phrase that only points \
-back to works the previous sentence cited ("these methods", "such systems") gets no \
-slot.
+prior work" too), when it introduces works the paragraph has not named yet. Its works \
+are the ones the paper discusses elsewhere; "refers_to" lists the named works it stands \
+for when the sentence or its paragraph names them. A precedent ("Following prior work, \
+we ...", "Like earlier systems, we ...", "as previous studies suggest") is a \
+prior_work slot on that phrase: its works are exactly the ones followed. A phrase \
+pointing back to works already named gets no slot (Step 2).
 A contrast is not a reason of its own: "unlike WiscKey, ..." is a name, "unlike \
 log-structured designs, ..." a category.
 
@@ -122,7 +166,10 @@ needs none. Do not add a slot for the general phrase that introduces such a list
 ("scheduling techniques such as ...") when the items get their own.
 - A general statement illustrated by concrete technical problems or phenomena \
 ("failures such as disk stalls or NIC flaps", "tail-latency spikes") gets one slot per \
-item, reason "category". "This workflow" or "this setting" is not the authors' own \
+item, reason "category". So does a sentence on the field's reach or stakes that lists \
+applications, domains, technologies, products, deployments or consequences ("used for \
+fraud detection, route planning and drug discovery", "leading to crashes, data loss \
+or privilege escalation"): one "category" slot per item. "This workflow" or "this setting" is not the authors' own \
 design: only what the authors themselves propose, build or measure is their own.
 - When the items of a list are only the subject of a claim that follows them \
 ("workloads such as analytics, transaction processing or model training show \
@@ -131,6 +178,11 @@ words after the list; the items get no slots of their own. But when the items ar
 techniques, methods or systems that each have their own literature ("Work stealing \
 and request hedging cannot bound worst-case latency"), each item gets its own slot \
 and the claim none.
+
+Captions and tables (the input then says "Part: caption" or "Part: table"; a table's \
+cells are joined by "&"): only the name of an outside system, model, dataset, \
+benchmark or technique shown gets a slot ("name" or "technique"), once per name; never \
+a claim, fact, category or prior_work there.
 Return {"slots": [...]}.
 
 Examples:
@@ -245,12 +297,59 @@ level by level"}]}
 "reason": "name", "role": "use", "thing": "Phi-3", "property": "open language model \
 family"}, {"anchor_text": "OLMo", "reason": "name", "role": "use", "thing": "OLMo", \
 "property": "open language model family"}]}
-28. (paragraph: "... Pegasus and Hermes move rows between tiers by access frequency \
-...") "Prior work on tiering keeps hot rows in memory."
-{"slots": [{"anchor_text": "Prior work on tiering", "reason": "prior_work", "thing": \
-"", "property": "work on storage tiering that keeps hot rows in memory", \
-"refers_to": ["Pegasus", "Hermes"]}]}"""
+28. (paragraph: "Pegasus and Hermes move rows between tiers by access frequency. \
+...") "These tiering systems keep hot rows in memory."
+{"slots": []}
+29. "Serverless platforms have become a popular way to run event-driven code."
+{"slots": [{"anchor_text": "Serverless platforms", "reason": "category", "thing": "", \
+"property": "serverless platform that runs event-driven code (an instance of the \
+trend)"}]}
+30. "Graph analytics now powers fraud detection, route planning and drug discovery."
+{"slots": [{"anchor_text": "fraud detection", "reason": "category", "thing": "", \
+"property": "graph analytics applied to fraud detection"}, {"anchor_text": "route \
+planning", "reason": "category", "thing": "", "property": "graph analytics applied to \
+route planning"}, {"anchor_text": "drug discovery", "reason": "category", "thing": "", \
+"property": "graph analytics applied to drug discovery"}]}
+31. "Cloud databases commonly separate storage from compute."
+{"slots": [{"anchor_text": "Cloud databases commonly separate storage from compute", \
+"reason": "category", "thing": "", "property": "cloud database that separates storage \
+from compute"}]}
+32. "Although many caching schemes have been proposed, they ignore write bursts."
+{"slots": [{"anchor_text": "many caching schemes have been proposed", "reason": \
+"prior_work", "thing": "", "property": "caching scheme"}]}
+33. "We observe that most NICs expose only a few queues per port, so a core cannot own \
+a queue."
+{"slots": [{"anchor_text": "most NICs expose only a few queues per port", "reason": \
+"claim", "thing": "", "property": "statement that most NICs expose only a few queues \
+per port"}]}
+34. (paragraph: "Copy-on-write lets a forked process share pages with its parent. ...") \
+"When either process writes to a shared page, the kernel copies the page first."
+{"slots": []}
+35. (following sentence: "For instance, ToolA instruments every memory access.") \
+"Many tools detect data races at runtime."
+{"slots": []}
+36. "We implement the prototype in 9K lines of C++ and run it on servers with two \
+32-core CPUs and 100 Gb/s NICs."
+{"slots": []}
+37. "Following prior work, we report the 99th-percentile latency."
+{"slots": [{"anchor_text": "Following prior work", "reason": "prior_work", "role": \
+"use", "thing": "", "property": "work that reports 99th-percentile latency in its \
+evaluation"}]}
+38. "Compared to existing schedulers, \\sysname halves tail latency."
+{"slots": []}
+39. (Part: table) "Method & Throughput & Latency RocksDB & 120 & 3.1 LevelDB & 80 & \
+4.0 \\sysname & 300 & 1.2"
+{"slots": [{"anchor_text": "RocksDB", "reason": "name", "role": "baseline", "thing": \
+"RocksDB", "property": "key-value store compared against", "describes": false}, \
+{"anchor_text": "LevelDB", "reason": "name", "role": "baseline", "thing": "LevelDB", \
+"property": "key-value store compared against", "describes": false}]}"""
 
+
+# parts of a paper outside running prose where a citation may stand, for the name of
+# an outside thing shown only (`evaluation.latex.CiteSentence.part`)
+FLOAT_PARTS = frozenset({"caption", "table"})
+# reasons a caption or a table keeps: the names of what it shows
+FLOAT_REASONS = frozenset({"name", "technique", "authors"})
 
 CITE_MARK = "[CITE]"
 CITE_INSTRUCTION = (
@@ -414,8 +513,11 @@ def _user_message(
     own_names: list[str] | None = None,
     section: str = "",
     paragraph: str = "",
+    part: str = "",
 ) -> str:
     parts = []
+    if part in FLOAT_PARTS:
+        parts.append(f"Part: {part}")
     if own_names:
         parts.append(
             "The paper's own names (its own system, no citation needed for it): "
@@ -510,6 +612,7 @@ async def analyze_slots(
     own_names: list[str] | None = None,
     section: str = "",
     paragraph: str = "",
+    part: str = "",
 ) -> list[CiteSlot]:
     """The citation slots of `sentence`. `cite_at` (an offset into the sentence):
     the position of the required citation, sent to the model as a `[CITE]`
@@ -518,7 +621,9 @@ async def analyze_slots(
     to the original sentence. `own_names`: the paper's own system names, listed in the
     prompt when known. `section`: the section the sentence is in ("evaluation >
     setup"), as context (a sentence of an evaluation reports results). `paragraph`:
-    the sentence's paragraph, as context; it replaces `previous` and `following`."""
+    the sentence's paragraph, as context; it replaces `previous` and `following`.
+    `part`: "caption" or "table" for a sentence outside running prose
+    (`FLOAT_PARTS`): only the names of what it shows keep their slots."""
     fixed = fixed or []
     keys = {f.key for f in fixed}
     try:
@@ -533,6 +638,7 @@ async def analyze_slots(
                 own_names,
                 section,
                 paragraph,
+                part,
             ),
             _SlotsResponse,
         )
@@ -544,6 +650,9 @@ async def analyze_slots(
         return _number([slot])
     used: dict[str, int] = {}
     slots = [_build(it, sentence, used) for it in _valid_items(resp)]
+    if part in FLOAT_PARTS:
+        # a caption or a table cites the names of what it shows, nothing else
+        slots = [s for s in slots if s.reason in FLOAT_REASONS or s.at_cite]
     if not slots and not fixed:
         slot = whole_sentence_slot(sentence)
         slot.needs_citation = cite_at is not None

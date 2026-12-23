@@ -1117,3 +1117,13 @@ def test_paragraphs_come_from_blank_lines_and_sections():
     assert paragraph_of(plan, ids, 2) == ""  # alone in its paragraph
     assert section_path(sents[3]) == "intro > next"
     assert section_path(sents[0]) == "intro"
+
+
+def test_the_introduction_and_related_work_are_wide_sections():
+    from citescout.scan_slots import wide_section
+
+    for top in ("introduction", "1 introduction", "related work",
+                "background and related work", "prior work"):  # fmt: skip
+        assert wide_section(top), top
+    for top in ("design", "evaluation", "background", "related questions", ""):
+        assert not wide_section(top), top

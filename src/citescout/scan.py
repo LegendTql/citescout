@@ -51,8 +51,11 @@ CLOSING_NOTE = (
     "(they normally carry none)."
 )
 NONPROSE_NOTE = (
-    "Captions, tables, drawings and pseudo-code were not checked for missing citations."
+    "Drawings, pseudo-code and boxed takeaways were not checked for missing citations; "
+    "captions and tables only for the names of what they show."
 )
+# parts outside running prose that are checked, for names only
+_NAMED_PARTS = frozenset({"caption", "table"})
 # top-level sections that are never asked for a citation: "Conclusion(s)",
 # "Concluding remarks", "Conclusion and future work", "Acknowledg(e)ments"
 _CLOSING_SECTION = re.compile(r"^(?:conclu|acknowledg)")
@@ -117,6 +120,8 @@ class ScanItem(BaseModel):
     # only for `found` / `reuse_existing` slots)
     bib_keys: dict[str, str] = {}
     needs_citation: bool = False
+    # not running prose: "caption" or "table" (`CiteSentence.part`); "" for prose
+    part: str = ""
     # slots mode: the outcome of every searched slot of the sentence (status, notes,
     # candidates, pages); empty, and left out of dumps, in the other modes
     slot_results: list[SlotResult] = []
@@ -126,6 +131,8 @@ class ScanItem(BaseModel):
         out = handler(self)
         if not self.slot_results:
             out.pop("slot_results", None)
+        if not self.part:
+            out.pop("part", None)
         return out
 
 
@@ -699,7 +706,7 @@ async def plan_scan(
         notes.append(ABSTRACT_NOTE)
     # the same for captions, table cells, drawing code and pseudo-code
     if any(sents[i].part for i in cand):
-        cand = [i for i in cand if not sents[i].part]
+        cand = [i for i in cand if not sents[i].part or sents[i].part in _NAMED_PARTS]
         notes.append(NONPROSE_NOTE)
     # the same for the conclusion and the acknowledgments
     if any(is_closing_section(sents[i].top) for i in cand):
@@ -868,6 +875,11 @@ async def run_scan(
         for chunk in plan.chunks:
             if len(mapped) >= max_claims:
                 break
+            # claims are looked for in running prose only (a caption or a table
+            # is checked for the names it shows, in slots mode)
+            chunk = [i for i in chunk if not sents[i].part]
+            if not chunk:
+                continue
             detected += 1
             text = " ".join(sents[i].text for i in chunk)
             for claim in await detect_claims(text, deps.fast_llm):

@@ -26,14 +26,17 @@ from citescout.models import Paper
 from citescout.pipeline.auto import (
     MAX_LIKELY,
     MAX_PER_SENTENCE,
+    NAMED_KINDS,
     candidate_key,
     page_key,
     quote_fits,
     sentence_picks,
 )
 from citescout.pipeline.bibtex import versions_of_one_work
+from citescout.pipeline.slots import FLOAT_PARTS
 from citescout.place import (
     DocIndex,
+    _paragraph,
     apply_edits,
     cite_edit,
     cited_keys,
@@ -172,6 +175,7 @@ FACT_NOTE = "a number or a reported fact: give its source (often not a paper)"
 OWN_NOTE = "your own or an unnamed artefact: only you can give its reference"
 AGAIN_SECTION = "cited again: its first mention in this section"
 AGAIN_LABEL = "cited again: where it is defined"
+AGAIN_FLOAT = "cited again: in a figure or table"
 SUPPLY_TEXT = (
     "CiteScout does not write these: the source of a number or of a reported fact is "
     "often a report, a post or a web page that only you know, and your own artefacts "
@@ -376,7 +380,12 @@ def plan_citations(
     top_of = {(f, ln): top for f, ln, _, top in mentions or []}
     cited_in: set[tuple[str, str]] = set()  # (name, top section) cited by the scan
     written_in: set[tuple[str, str]] = set()  # (key, top section) written there
+    # (file, start of the paragraph) -> the keys written there for named things
+    in_paragraph: dict[tuple[str, int], set[str]] = {}
+    # captions and tables: each is a place of its own where the reader meets a name
+    float_at = {(it.file, it.line) for it in report.items if it.part in FLOAT_PARTS}
     repeats = 0
+    paragraph_repeats = 0
     mentions_left = 0  # mentions of a cited work that take nothing from it
     for item_no, item in enumerate(report.items):
         # at most MAX_PER_SENTENCE citations in one sentence, counting its own
@@ -462,12 +471,16 @@ def plan_citations(
                     )
                 )
                 continue
+            is_float = item.part in FLOAT_PARTS
+            section = top_of.get((item.file, item.line)) or item.file
             # one concept, one source: a general term or a category is cited once
-            # in the paper ("entropy coding" gets its works where it first stands)
+            # in each section ("entropy coding" gets its works where it first stands
+            # there); a caption or a table cites only names, wherever they stand
             term = (
-                _fold(res.slot.thing or anchor)
-                if res.slot.attaches_to == "term" or res.slot.reason == "category"
-                else ""
+                (_fold(res.slot.thing or anchor), section)
+                if not is_float
+                and (res.slot.attaches_to == "term" or res.slot.reason == "category")
+                else None
             )
             if term and term in term_key:
                 repeats += 1
@@ -508,6 +521,9 @@ def plan_citations(
             for p in res.pages:
                 pages.setdefault(page_key(p), p)
             done = seen_in_sentence.setdefault((item.file, span.start, span.end), set())
+            paragraph = in_paragraph.setdefault(
+                (item.file, _paragraph(idx.text, span.start)[0]), set()
+            )
             thing = (res.slot.thing or "").strip()
             keys = list(keep.get(id(res), res.auto_keys))
             # a "prior works" phrase stands for named works the paragraph cites: they
@@ -572,25 +588,37 @@ def plan_citations(
                 # a mention that takes nothing from the work (the paper's own result
                 # about it, its own use of it) is cited only where the paper first
                 # cites that work: a citation says the sentence comes from there
-                if not res.slot.attributes and key in last_at:
+                if not res.slot.attributes and key in last_at and not is_float:
                     mentions_left += 1
                     continue
                 # a name the paper uses or measures against is met once in each top
                 # section; its later mentions there are the paper's own use of it
                 # and take nothing from it (whatever the analysis said). A "Name:"
-                # label is a place the reader meets it, and is cited.
-                section = top_of.get((item.file, item.line)) or item.file
+                # label is such a mention too. A caption or a table is a place of its
+                # own: a reader may look at it without the text around it
                 if (
-                    res.slot.attaches_to in ("name", "term")
+                    not is_float
+                    and res.slot.attaches_to in ("name", "term")
                     and res.slot.role in OWN_USE_ROLES
                     and (key, section) in written_in
-                    and not _is_label(item.sentence, thing or anchor)
                 ):
                     mentions_left += 1
                     continue
-                written_in.add((key, section))
+                # within a paragraph a named work is cited once: the sentences after
+                # go on describing it (a claim taken from it may cite it again)
+                if (
+                    not is_float
+                    and res.slot.attaches_to in NAMED_KINDS
+                    and key in paragraph
+                ):
+                    paragraph_repeats += 1
+                    continue
                 done.add(key)
-                last_at[key] = (item.file, item_no)
+                if not is_float:
+                    written_in.add((key, section))
+                    last_at[key] = (item.file, item_no)
+                    if res.slot.attaches_to in NAMED_KINDS:
+                        paragraph.add(key)
                 if term:
                     term_key[term] = key
                 node, url = None, ""
@@ -622,7 +650,8 @@ def plan_citations(
                 if res.auto_reason == "certain" and res.slot.attaches_to == "name":
                     name = thing or anchor.strip()
                     named.setdefault(name, one)
-                    cited_in.add((name, top_of.get((item.file, item.line), "")))
+                    if not is_float:
+                        cited_in.add((name, top_of.get((item.file, item.line), "")))
             if res.slot.reason == "prior_work":
                 extra = more_works(res, set(keys))
                 if extra:
@@ -634,10 +663,12 @@ def plan_citations(
                     )  # fmt: skip
 
     # a named system is cited again where a reader meets it anew: at its first
-    # mention in each further section, and where it is defined ("ZipNN: groups ...")
+    # mention in each further section, and in each caption or table
     again = 0
     seen_top: set[tuple[str, str]] = set()
     for m_no, (m_file, m_line, m_sent, m_top) in enumerate(mentions or []):
+        if (m_file, m_line) in float_at:
+            m_top = f"float:{m_file}:{m_line}"
         for name, first in named.items():
             where = name_span(m_sent, name)
             if where is None:
@@ -647,7 +678,7 @@ def plan_citations(
                 (name, m_top) not in cited_in
             )
             seen_top.add((name, m_top))
-            if not (label or new_section):
+            if not new_section:
                 continue
             text = text_of(m_file)
             if text is None:
@@ -672,7 +703,11 @@ def plan_citations(
             ).append(
                 Inserted(
                     m_file, m_line, m_sent, name, first.key, first.title,
-                    "certain", AGAIN_LABEL if label else AGAIN_SECTION, False,
+                    "certain",
+                    AGAIN_FLOAT
+                    if m_top.startswith("float:")
+                    else AGAIN_LABEL if label else AGAIN_SECTION,
+                    False,
                     approx, first.node, first.url,
                 )
             )  # fmt: skip
@@ -690,7 +725,13 @@ def plan_citations(
     if repeats:
         notes.append(
             f"{repeats} chosen citations were not written a second time: a general "
-            "term or a category is cited once in the paper, where it first stands"
+            "term or a category is cited once in each section, where it first stands"
+        )
+    if paragraph_repeats:
+        notes.append(
+            f"{paragraph_repeats} citations of a named work were not written again in "
+            "the same paragraph: the sentences after its first citation go on "
+            "describing it"
         )
 
     n_pages = len(

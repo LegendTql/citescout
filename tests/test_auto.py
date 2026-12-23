@@ -259,9 +259,9 @@ def _dated(key, year, evidence="", title=None, cites=100):
     return c
 
 
-def test_a_body_of_earlier_work_alternates_high_impact_and_recent_work():
-    # the ranking put top venues and much-cited work first; the spot shows both
-    # kinds: old, new, old, new, ...
+def test_a_body_of_earlier_work_keeps_the_ranking_order():
+    # the ranking (best fit; top venues and much-cited work first among equals)
+    # decides; no alternation of old and recent work, which authors do not follow
     s = slot("class", "examples")
     s.reason, s.property = "prior_work", ""
     cands = [
@@ -273,7 +273,7 @@ def test_a_body_of_earlier_work_alternates_high_impact_and_recent_work():
     ]
     keys, why = auto_pick(res(cands=cands, slot=s))
     assert why == "likely"
-    assert keys == ["a2012", "d2024", "b2014", "e2025", "c2015"]
+    assert keys == ["a2012", "b2014", "c2015", "d2024", "e2025"]
 
 
 def test_a_category_keeps_its_classics_and_one_recent_work():
@@ -386,21 +386,33 @@ def test_a_category_writes_its_most_cited_members_first():
     assert keys == ["rank3", "rank2", "rank5", "rank6", "new"]
 
 
-def test_a_category_member_with_few_citations_is_listed_not_written():
+def test_a_category_member_with_few_citations_comes_after_the_well_cited_ones():
     s = slot("class", "examples")
     s.reason, s.anchor_text = "category", "entropy coding"
     cands = [
-        _cited("classic", 1987, 1424),
         _cited("uses_it", 2025, 11),  # a recent paper that applies the technique
+        _cited("classic", 1987, 1424),
         _cited("edge", 2019, 50),
     ]
     keys, _ = auto_pick(res(cands=cands, slot=s))
-    assert keys == ["classic", "edge"]
+    assert keys == ["classic", "edge", "uses_it"]
     alone = res(cands=[_cited("uses_it", 2025, 11)], slot=s)
-    assert auto_pick(alone) == ([], "")  # nothing representative: left to the author
+    # authors often cite the newest works, little cited yet: written when it is all
+    # that fits
+    assert auto_pick(alone) == (["uses_it"], "likely")
 
 
-def test_a_body_of_earlier_work_alternates_older_and_recent_work_in_ranking_order():
+def test_a_wide_spot_takes_up_to_seven_works():
+    # a category in the introduction or in related work (`CiteSlot.wide`)
+    s = slot("class", "examples")
+    s.reason, s.anchor_text, s.property = "category", "entropy coding", ""
+    cands = [_cited(f"w{n}", 2010 + n, 500 - n) for n in range(9)]
+    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 5
+    s.wide = True
+    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 7
+
+
+def test_a_body_of_earlier_work_is_not_reordered_by_citations():
     s = slot("class", "examples")
     s.reason, s.property = "prior_work", ""
     cands = [
@@ -412,7 +424,7 @@ def test_a_body_of_earlier_work_alternates_older_and_recent_work_in_ranking_orde
     keys, _ = auto_pick(res(cands=cands, slot=s))
     # citations alone do not reorder it: much-cited work of a neighbouring field
     # came first that way
-    assert keys == ["old_few", "new1", "old_many", "new2"]
+    assert keys == ["old_few", "old_many", "new1", "new2"]
 
 
 def test_the_works_the_paper_names_elsewhere_come_first_at_a_body_of_work():

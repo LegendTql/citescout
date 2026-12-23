@@ -44,26 +44,49 @@ costs very little)
   (credit, evidence, or where to read more). So never a citation for the paper's own
   content: its results and measurements (also those of another system), design,
   insights, claims to be first, verdicts on prior work, roadmaps, or the introduction
-  of a list whose items come next. A work is cited again only where the sentence takes
+  of a list whose items come next. Nor for what a reader of the field already knows or
+  has just been given: a textbook explanation of a well-known mechanism (the technique
+  is cited where its paragraph first names it), a sentence that goes on describing a
+  work named earlier in the paragraph, a general sentence whose examples or evidence
+  the next sentences give, a phrase pointing back to works cited before, the object of
+  "compared to" or "unlike" in the paper's own claim, a topic label ("Threat model."),
+  and household names (general-purpose languages, operating systems, everyday
+  protocols and tools, the testbed's hardware) unless the paper builds on, measures or
+  makes a claim about them. A work is cited again only where the sentence takes
   something from it; a mere mention is cited only where the reader meets the name (its
-  first mention in the paper and in each further section, and every "Name:" label)
-  (design: `docs/superpowers/specs/2026-12-22-citation-purpose-design.md`).
+  first mention in the paper, in each further section and in each figure or table); a
+  "Name:" label counts as a mention. Within a paragraph a work is cited once unless a
+  later sentence takes a new claim from it. A category is cited again at its first
+  appearance in each section (design:
+  `docs/superpowers/specs/2026-12-22-citation-purpose-design.md`; the evidence for
+  these rules: `docs/research/2026-12-23-citation-placement-study.md`).
 - The sentence analysis asks what in a sentence comes from outside the paper, and gives
   each such thing one reason, which fixes the place, the kind of work and the count:
   a name, authors, a described study or a named technique: 1 (the work that introduced
-  it); a category: 2-5 representative works; a claim: 1-3 works that state it; a fact:
-  1 only when a paper's quote states that very number, else listed for the author; a
-  "prior works" phrase: the named works it stands for, then
-  related works found by search, recent and high-impact ones alternating, up to 5
-  written and the rest in the report.
+  it; for a broad concept a textbook, survey or well-known system may stand); a
+  category: 2-5 representative works, up to 7 in the introduction and in related work.
+  A trend or adoption sentence ("X has become the standard way to ...") and a practice
+  ("systems typically do Y") cite instances of X or of systems doing Y as a category; a
+  list of applications, domains or consequences gets one spot per item. A claim: 1-3
+  works that state it; an outside fact inside the paper's own sentence is a claim too.
+  A fact: 1 only when a source's quote (a paper's abstract or full text, or an
+  official page) states that very number, else listed for the author. A "prior works"
+  phrase or a precedent ("following prior work"): the works it stands for, which are
+  the works the paper names or cites elsewhere on that topic; search results only when
+  there are none, best fit first, up to 5 written (7 in related work) and the rest in
+  the report. A category's members: well-cited works first, little-cited ones only
+  when too few well-cited ones fit.
 - Never a citation in the abstract, the conclusion or the acknowledgments, nor in
-  figure and table captions, table cells, drawings, pseudo-code or boxed takeaways.
+  drawings, pseudo-code or boxed takeaways. In figure and table captions and in table
+  cells only the name of an outside system, model, dataset or technique shown gets
+  one, at its first appearance in that figure or table; never a claim there.
   Footnotes are cited.
 - One-click citing writes only papers the judge rated "supports": at most what the
-  spot itself asks for (3 for a claim, 5 for examples), never more than 7 per spot or
-  15 citations in one sentence. A claim is written only when the judge's quote says
-  what it claims. Uncertain results are never written; they are listed in the report,
-  and so are numbers and reported facts whose source only the author can give.
+  spot itself asks for (3 for a claim, 5 for examples, 7 for examples in the
+  introduction or related work), never more than 7 per spot or 15 citations in one
+  sentence. A claim is written only when the judge's quote says what it claims.
+  Uncertain results are never written; they are listed in the report, and so are
+  numbers and reported facts whose source only the author can give.
 - A named system, tool or term is written only when the judge chose its paper as the
   reference for it (`origin_check`); the name standing in a title is not enough.
 - A `.bib` entry lists every author of its paper: no "et al." shortening.

@@ -605,8 +605,8 @@ def test_a_sentence_never_gets_more_than_fifteen_citations(tmp_path):
 def test_one_work_found_as_two_records_gets_one_key_and_one_entry(tmp_path):
     intro = (
         "Backups use delta compression. One filler line. Another filler line. "
-        "A third filler line. Replication uses delta compression too.\n"
-    )
+        "A third filler line.\n\nReplication uses delta compression too.\n"
+    )  # two paragraphs: within one, a named work is cited once
     files = project(tmp_path, intro=intro)
     s1, s2 = "Backups use delta compression.", "Replication uses delta compression too."
     fill = [
@@ -793,13 +793,15 @@ def test_a_term_or_category_is_cited_once_and_a_work_may_follow_itself(tmp_path)
     )
 
 
-def test_a_named_system_is_cited_again_in_a_new_section_and_where_it_is_defined(
-    tmp_path,
-):
+def test_a_named_system_is_cited_again_in_a_new_section_and_in_a_table(tmp_path):
+    # where a reader meets the name anew: its first mention in a further section and
+    # each table or caption; a "Name:" label in a section that cited it already is a
+    # mention like any other
     intro = (
         "ZipNN reorders float bytes. ZipNN is fast.\n"
         "\\section{Evaluation}\nWe run ZipNN on a cluster. ZipNN wins.\n"
         "\\begin{itemize}\n\\item \\textbf{ZipNN:} groups floats by byte.\n\\end{itemize}\n"
+        "\\begin{tabular}{ll}\nZipNN & 3.1 \\\\\n\\end{tabular}\n"
     )
     files = project(tmp_path, intro=intro)
     s1 = "ZipNN reorders float bytes."
@@ -811,22 +813,28 @@ def test_a_named_system_is_cited_again_in_a_new_section_and_where_it_is_defined(
         cands=[cand("zipnn", "ZipNN: Lossless Compression")],
     )
     r.slot.thing = "ZipNN"
-    rep = ScanReport(items=[_item(s1, [r])])
+    table = ScanItem(
+        file="sec/intro.tex", line=8, section="evaluation", sentence="ZipNN & 3.1",
+        part="table",
+    )  # fmt: skip
+    rep = ScanReport(items=[_item(s1, [r]), table])
     mentions = [
         ("sec/intro.tex", 1, s1, "intro"),
         ("sec/intro.tex", 1, "ZipNN is fast.", "intro"),
         ("sec/intro.tex", 3, "We run ZipNN on a cluster.", "evaluation"),
         ("sec/intro.tex", 3, "ZipNN wins.", "evaluation"),
         ("sec/intro.tex", 5, "ZipNN: groups floats by byte.", "evaluation"),
+        ("sec/intro.tex", 8, "ZipNN & 3.1", "evaluation"),
     ]
     plan = ap.plan_citations(rep, tmp_path, files, MAIN + intro, mentions=mentions)
     new = plan.texts["sec/intro.tex"]
     assert new == (
         "ZipNN~\\cite{zipnn} reorders float bytes. ZipNN is fast.\n"
         "\\section{Evaluation}\nWe run ZipNN~\\cite{zipnn} on a cluster. ZipNN wins.\n"
-        "\\begin{itemize}\n\\item \\textbf{ZipNN~\\cite{zipnn}:} groups floats by byte.\n\\end{itemize}\n"
+        "\\begin{itemize}\n\\item \\textbf{ZipNN:} groups floats by byte.\n\\end{itemize}\n"
+        "\\begin{tabular}{ll}\nZipNN~\\cite{zipnn} & 3.1 \\\\\n\\end{tabular}\n"
     )
-    assert [i.why for i in plan.inserted[1:]] == [ap.AGAIN_SECTION, ap.AGAIN_LABEL]
+    assert [i.why for i in plan.inserted[1:]] == [ap.AGAIN_SECTION, ap.AGAIN_FLOAT]
     assert plan.texts["refs.bib"].count("@inproceedings{zipnn,") == 1
     # without the sentence list nothing is repeated
     assert len(ap.plan_citations(rep, tmp_path, files, MAIN + intro).inserted) == 1
@@ -846,7 +854,9 @@ def test_a_mention_that_takes_nothing_is_cited_only_where_the_work_is_first_cite
         "Ours beats ZipLLM and FM-Delta by 20 points.",
         "ZipLLM pairs whole models.",
     ]
-    files = project(tmp_path, intro=" ".join(sents) + "\n")
+    # the last sentence opens a new paragraph: within one, a named work is cited once
+    text = " ".join(sents[:5]) + "\n\n" + sents[5] + "\n"
+    files = project(tmp_path, intro=text)
     zip_ = cand("zipllm", "ZipLLM: Efficient LLM Storage")
     fm = cand("fmdelta", "FM-Delta: Lossless Compression")
 
@@ -866,7 +876,7 @@ def test_a_mention_that_takes_nothing_is_cited_only_where_the_work_is_first_cite
         ]),
         _item(sents[5], [name(sents[5], "ZipLLM", zip_)]),
     ])  # fmt: skip
-    plan = ap.plan_citations(rep, tmp_path, files, MAIN + " ".join(sents))
+    plan = ap.plan_citations(rep, tmp_path, files, MAIN + text)
     assert [(i.sentence, i.key) for i in plan.inserted] == [
         (sents[0], "zipllm"),
         (sents[1], "c1"),
@@ -961,7 +971,7 @@ def test_a_preprint_and_its_published_version_are_one_work(tmp_path):
     # its venue): the second is cited by the key the first got
     s1 = "Deduplication finds repeated chunks."
     s2 = "Chunking is content-defined."
-    files = project(tmp_path, intro=f"{s1} {s2}\n")
+    files = project(tmp_path, intro=f"{s1}\n\n{s2}\n")  # two paragraphs
     pre = cand("smith2020arxiv", "Fast Content-Defined Chunking for Backup Storage")
     pub = cand(
         "smith2020fast", "Fast Content-Defined Chunking for Backup Storage Systems"
@@ -978,7 +988,7 @@ def test_a_preprint_and_its_published_version_are_one_work(tmp_path):
             _item(s2, [res(s2, "Chunking", ["smith2020fast"], cands=[pub])]),
         ]
     )
-    plan = ap.plan_citations(rep, tmp_path, files, MAIN + s1 + " " + s2)
+    plan = ap.plan_citations(rep, tmp_path, files, MAIN + s1 + "\n\n" + s2)
     assert [i.key for i in plan.inserted] == ["smith2020arxiv", "smith2020arxiv"]
     assert "smith2020fast" not in plan.texts["refs.bib"]
 
@@ -1065,10 +1075,10 @@ def test_the_runs_spots_are_kept_for_the_evaluation():
     assert "abstract" not in json.dumps(out)
 
 
-def test_a_name_the_paper_uses_is_cited_once_in_each_section_and_at_labels(tmp_path):
+def test_a_name_the_paper_uses_is_cited_once_in_each_section_and_paragraph(tmp_path):
     intro = (
         "We build on SGLang for serving. SGLang batches requests well. "
-        "SGLang: a serving engine with a radix cache. SGLang shows the same trend.\n"
+        "SGLang: a serving engine with a radix cache.\n\nSGLang shows the same trend.\n"
     )
     files = project(tmp_path, intro=intro)
     sents = [
@@ -1088,7 +1098,58 @@ def test_a_name_the_paper_uses_is_cited_once_in_each_section_and_at_labels(tmp_p
         ))  # fmt: skip
     plan = ap.plan_citations(ScanReport(items=items), tmp_path, files, MAIN + intro)
     new = plan.texts["sec/intro.tex"]
-    # first mention, the label, and the sentence of another role; not the second use
-    assert new.count("\\cite{sglang}") == 3
+    # the first mention, and the sentence of another role in the next paragraph; not
+    # the second use nor the label of the same section
+    assert new.count("\\cite{sglang}") == 2
     assert "SGLang batches requests well." in new
+    assert "SGLang: a serving" in new
     assert any("not cited again" in n for n in plan.notes)
+
+
+def test_a_category_is_cited_once_in_each_section(tmp_path):
+    intro = (
+        "Delta compression saves space. Delta compression is old.\n"
+        "\\section{Design}\nWe apply delta compression.\n"
+    )
+    files = project(tmp_path, intro=intro)
+    sents = ["Delta compression saves space.", "Delta compression is old.",
+             "We apply delta compression."]  # fmt: skip
+    items = []
+    for n, t in enumerate(sents):
+        r = _open(t, "Delta compression" if n < 2 else "delta compression", ["d1"])
+        r.slot.reason, r.slot.thing = "category", "delta compression"
+        items.append(_item(t, [r], line=1 if n < 2 else 3))
+    top = ["intro", "intro", "design"]
+    mentions = [("sec/intro.tex", it.line, it.sentence, t) for it, t in zip(items, top)]
+    plan = ap.plan_citations(
+        ScanReport(items=items), tmp_path, files, MAIN + intro, mentions=mentions
+    )
+    assert [i.sentence for i in plan.inserted] == [sents[0], sents[2]]
+
+
+def test_a_named_work_is_cited_once_in_a_paragraph_but_a_claim_may_cite_it_again(
+    tmp_path,
+):
+    sents = [
+        "ZipLLM stores each tensor once.",
+        "ZipLLM then groups tensors by family.",
+        "Grouping by family cuts storage by half.",
+    ]
+    files = project(tmp_path, intro=" ".join(sents) + "\n")
+    zip_ = cand("zipllm", "ZipLLM: Efficient LLM Storage")
+
+    def name(sentence):
+        r = res(sentence, "ZipLLM", ["zipllm"], "certain", cands=[zip_])
+        r.slot.thing = "ZipLLM"
+        return r
+
+    claim = _open(sents[2], "cuts storage by half", ["zipllm"], kind="claim")
+    claim.candidates = [zip_]
+    rep = ScanReport(items=[
+        _item(sents[0], [name(sents[0])]),
+        _item(sents[1], [name(sents[1])]),
+        _item(sents[2], [claim]),
+    ])  # fmt: skip
+    plan = ap.plan_citations(rep, tmp_path, files, MAIN + " ".join(sents))
+    assert [i.sentence for i in plan.inserted] == [sents[0], sents[2]]
+    assert any("not written again in the same paragraph" in n for n in plan.notes)

@@ -12,10 +12,12 @@ One rule over the verdicts the workflow already made (no further model call):
              a claim, a fact or a body of earlier work, only when the judge's
              quote shares its key words beyond the paper's own subject:
              `quote_states_claim`; for a category, when the quote or title names
-             the category: `quote_shows_member`), in rank order (a body of earlier
-             work alternates recent and high-impact work: `_ordered_picks`), at
-             most as many as the spot itself asks for (3 for a claim that needs
-             support, 5 for examples of a class) and never more than MAX_LIKELY (7);
+             the category: `quote_shows_member`), the works the paper names
+             elsewhere first, then in rank order (a category's well-cited members
+             before its little-cited ones: `_ordered_picks`), at most as many as
+             the spot itself asks for (3 for a claim that needs support, 5 for
+             examples of a class, 7 in the introduction or related work) and never
+             more than MAX_LIKELY (7);
 - (nothing): everything else (check needed, needs full text, only partial support,
              nothing found, an early `refining` result). Never written; the report
              lists it with its suggestions for the author to review.
@@ -184,10 +186,13 @@ def quote_shows_member(evidence: str | None, title: str, slot) -> bool:
 
 
 RECENT_YEARS = 3  # "recent": at most this many years before the newest candidate
-# a category's members are representative works ("2-5 representative works"): a
-# member with fewer citations is listed, not written. Measured on the labelled
-# whole-paper runs: the members readers called wrong had a median of 11 citations,
-# the right ones 301, and every member the authors themselves chose had 189 or more.
+# a category's members are representative works ("2-5 representative works"):
+# members with at least this many citations come first, the others only when too
+# few of those fit. Measured on the labelled whole-paper runs: the members readers
+# called wrong had a median of 11 citations, the right ones 301; but in top systems
+# papers authors often cite the closest and newest works, little cited yet
+# (docs/research/2026-12-23-citation-placement-study.md), so the count orders the
+# members and no longer excludes any.
 MIN_MEMBER_CITES = 50
 
 
@@ -211,13 +216,13 @@ def _ordered_picks(
 ) -> list[SlotCandidate]:
     """The order of an open spot's supporting papers: the works the paper names
     elsewhere first (`paper_pool`), then the rest in this order. A body of earlier work
-    ("prior works on X"): older and recent work alternate, each in the ranking's order
-    (which puts top venues and much-cited work first), so the spot shows both; sorting
-    the older side by citations alone put much-cited work of a neighbouring field
-    first. A category: the most cited members first, the classics a reader expects,
-    with at least one recent work among the first `need_max` when there is one.
-    Recent: published at most RECENT_YEARS before the newest candidate of the spot
-    (the run's cutoff, or this year). Equal counts keep the ranking's order."""
+    ("prior works on X"): the ranking's order (best fit; it puts top venues and
+    much-cited work first among equals). A category: the members with at least
+    MIN_MEMBER_CITES citations, most cited first (the classics a reader expects),
+    with at least one recent work among the first `need_max` when there is one; then
+    the little-cited members in the ranking's order. Recent: published at most
+    RECENT_YEARS before the newest candidate of the spot (the run's cutoff, or this
+    year). Equal counts keep the ranking's order."""
     out = _ordered_by_kind(res, picks)
     if not pool:
         return out
@@ -237,23 +242,19 @@ def _ordered_by_kind(
         return (c.rec.paper.year or 0) >= newest - RECENT_YEARS
 
     if res.slot.reason == "prior_work":
-        new = [c for c in picks if recent(c)]
-        old = [c for c in picks if not recent(c)]
-        out: list[SlotCandidate] = []
-        while new or old:
-            for side in (old, new):  # high impact first, then a recent one
-                if side:
-                    out.append(side.pop(0))
-        return out
-    picks = sorted(picks, key=_cites, reverse=True)
+        return picks
+    few = [c for c in picks if _cites(c) < MIN_MEMBER_CITES]
+    picks = sorted(
+        (c for c in picks if _cites(c) >= MIN_MEMBER_CITES), key=_cites, reverse=True
+    )
     room = max(1, res.slot.need_max)
     head = picks[:room]
-    if any(recent(c) for c in head):
-        return picks
-    later = next((c for c in picks[room:] if recent(c)), None)
-    if later is None:
-        return picks
-    return [*head[:-1], later, head[-1], *[c for c in picks[room:] if c is not later]]
+    if not any(recent(c) for c in head):
+        later = next((c for c in picks[room:] if recent(c)), None)
+        if later is not None:
+            rest = [c for c in picks[room:] if c is not later]
+            picks = [*head[:-1], later, head[-1], *rest]
+    return picks + few
 
 
 MAX_LIKELY = 7  # papers written for one open claim, at most
@@ -304,15 +305,14 @@ def auto_pick(
             if sure and top.property_confirmed is not False:
                 return [candidate_key(top)], "certain"
             return [], ""
-        # an open claim: the papers the judge rated as supporting it, best first;
-        # a category's members are representative works (MIN_MEMBER_CITES)
+        # an open claim: the papers the judge rated as supporting it, best first
+        # (a category's well-cited members first: MIN_MEMBER_CITES)
         picks = [
             c
             for c in res.candidates
             if c.rec.verdict == "supports"
             and c.property_confirmed is not False
             and quote_fits(c, res.slot)
-            and (res.slot.reason != "category" or _cites(c) >= MIN_MEMBER_CITES)
         ]
         ordered = _ordered_picks(res, picks, pool)
         keys = list(dict.fromkeys(candidate_key(c) for c in ordered))

@@ -460,3 +460,37 @@ async def test_a_spot_on_one_of_the_papers_own_names_is_never_searched():
         ("TensorSketch", False, True),
         ("CountSketch", True, False),
     ]
+
+
+async def test_a_table_keeps_only_the_names_of_what_it_shows():
+    # the docs/research/2026-12-23 study: captions and tables cite a named dataset,
+    # baseline or technique shown, never a claim
+    table = "Method & Throughput RocksDB & 120 LevelDB & 80"
+    seen = []
+
+    def handler(system, user, schema):
+        seen.append(user)
+        return _SlotsResponse(
+            slots=[
+                {"anchor_text": "RocksDB", "reason": "name", "thing": "RocksDB"},
+                {"anchor_text": "Throughput", "reason": "claim"},
+                {"anchor_text": "LevelDB", "reason": "name", "thing": "LevelDB"},
+            ]
+        )
+
+    slots = await analyze_slots(table, FakeLLM(handler), part="table")
+    assert [s.thing for s in slots] == ["RocksDB", "LevelDB"]
+    assert seen[0].startswith("Part: table")
+    # running prose keeps every slot and says nothing of a part
+    prose = await analyze_slots(table, FakeLLM(handler))
+    assert len(prose) == 3 and not any("Part:" in u for u in seen[1:])
+
+
+def test_a_wide_spot_asks_for_up_to_seven_works():
+    s = CiteSlot(
+        id="s1", anchor_text="x", span=(0, 1), attaches_to="class", role="example",
+        form="examples", reason="category", wide=True,
+    )  # fmt: skip
+    assert s.need_max == 7
+    claim = s.model_copy(update={"form": "support"})
+    assert claim.need_max == 3  # only examples get more

@@ -57,6 +57,10 @@ FORM_COUNTS: dict[Form, tuple[int, int]] = {
     "support": (1, 3),
 }
 
+# works for a category or a body of earlier work in the introduction or in related
+# work (`CiteSlot.wide`): in top systems papers such spots carry 4-7 works
+WIDE_MAX = 7
+
 # candidates a client shows for a slot before "show more": what its form asks for,
 # at least 3 and at most 10 (the rest of the list stays available)
 SHOW_MIN, SHOW_MAX = 3, 10
@@ -104,6 +108,9 @@ class CiteSlot(BaseModel):
     # anchor and property, since the whole sentence would give every slot the same
     # results
     list_item: bool = False
+    # a category or a body of earlier work in the introduction or in related work,
+    # where authors give more works (engine only): up to WIDE_MAX of them
+    wide: bool = False
 
     @computed_field  # type: ignore[prop-decorator]
     @builtins.property
@@ -120,7 +127,8 @@ class CiteSlot(BaseModel):
     @computed_field  # type: ignore[prop-decorator]
     @builtins.property
     def need_max(self) -> int:
-        return FORM_COUNTS[self.form][1]
+        top = FORM_COUNTS[self.form][1]
+        return max(top, WIDE_MAX) if self.wide and self.form == "examples" else top
 
 
 def unnamed_role_slot(slot: CiteSlot, sentence: str) -> bool:

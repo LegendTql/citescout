@@ -43,7 +43,12 @@ from citescout.pipeline.slot_run import (
     over_cap,
     with_memory,
 )
-from citescout.pipeline.slots import FixedCite, analyze_slots, whole_sentence_slot
+from citescout.pipeline.slots import (
+    FLOAT_PARTS,
+    FixedCite,
+    analyze_slots,
+    whole_sentence_slot,
+)
 from citescout.pipeline.things import (
     EmptyContextIndex,
     _has_surnames,
@@ -233,6 +238,23 @@ def paragraph_of(plan: ScanPlan, ids: list[int], i: int) -> str:
     return " ".join(s.text for s in sents[lo : hi + 1]) if hi > lo else ""
 
 
+# sections where a category or a body of earlier work is given more works: the
+# introduction's context and the related-work topic sentences (the study of top
+# systems papers, docs/research/2026-12-23-citation-placement-study.md)
+WIDE_REASONS = frozenset({"category", "prior_work"})
+_WIDE_TOP = re.compile(
+    r"^(?:\d+\s*)?(?:intro|related (?:work|literature|research|systems)"
+    r"|prior work|background and related)"
+)
+
+
+def wide_section(top: str) -> bool:
+    """`top` (a top-level section title) is the introduction or a related-work
+    section ("Related Work", "Background and Related Work")."""
+    t = (top or "").strip().lower()
+    return bool(_WIDE_TOP.match(t)) or "related work" in t
+
+
 def section_path(s) -> str:
     """ "evaluation > experimental setup": the top section and the innermost one."""
     inner = (s.section or "").strip()
@@ -250,17 +272,24 @@ async def _analyze(
     """The slots of sentence `i`; None when the analysis failed for an uncited one."""
     sents = plan.sentences
     sent = sents[i].text
+    part = sents[i].part
+    prose = part not in FLOAT_PARTS
     try:
-        return await analyze_slots(
+        slots = await analyze_slots(
             sent,
             deps.fast_llm,
-            previous=sents[i - 1].text if i > 0 else "",
-            following=sents[i + 1].text if i + 1 < len(sents) else "",
+            previous=sents[i - 1].text if i > 0 and prose else "",
+            following=sents[i + 1].text if i + 1 < len(sents) and prose else "",
             fixed=fixed,
             own_names=own_names,
             section=section_path(sents[i]),
-            paragraph=paragraph_of(plan, ids, i) if ids is not None else "",
+            paragraph=paragraph_of(plan, ids, i) if ids is not None and prose else "",
+            part=part,
         )
+        if wide_section(sents[i].top):
+            for slot in slots:
+                slot.wide = slot.reason in WIDE_REASONS
+        return slots
     except Exception as e:  # fall back to judging the sentence
         if is_fatal_llm_error(e):
             raise
@@ -369,7 +398,9 @@ async def _run_slots(
         if i not in items:
             s = sents[i]
             f, ln = plan.positions[i] if i < len(plan.positions) else ("", s.line)
-            items[i] = ScanItem(file=f, line=ln, section=s.section, sentence=s.text)
+            items[i] = ScanItem(
+                file=f, line=ln, section=s.section, sentence=s.text, part=s.part
+            )
         return items[i]
 
     limit = asyncio.Semaphore(CLAIM_CONCURRENCY)
