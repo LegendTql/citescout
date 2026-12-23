@@ -183,8 +183,28 @@ def tex_unicode(text: str) -> str:
     return re.sub(r"(?<=\S)  +(?=\S)", " ", out)  # "Zhong " + "Wen " + " title"
 
 
+# inline math as titles carry it from DBLP and arXiv ("Self-attention Does Not Need
+# $O(n^2)$ Memory", "$k$-means"); a price is not math ("$5 to $10")
+_INLINE_MATH = re.compile(r"\$(?=\S)([^$\n]{1,60}?)(?<=\S)\$")
+_MONEY = re.compile(r"[\d.,\s\-–]+[kKmMbB]?")
+
+
+def _escape_plain(text: str) -> str:
+    return tex_unicode(_SPECIALS.sub(r"\\\1", text).replace("^", "\\textasciicircum{}"))
+
+
 def _escape(text: str) -> str:
-    return tex_unicode(_SPECIALS.sub(r"\\\1", text))
+    """`text` for a BibTeX field: LaTeX's specials escaped and characters pdflatex
+    cannot print written as LaTeX; inline math the record carries stays math (its
+    "^" outside math would stop the build)."""
+    out, last = [], 0
+    for m in _INLINE_MATH.finditer(text):
+        if _MONEY.fullmatch(m.group(1)):
+            continue
+        out += [_escape_plain(text[last : m.start()]), f"${tex_unicode(m.group(1))}$"]
+        last = m.end()
+    out.append(_escape_plain(text[last:]))
+    return "".join(out)
 
 
 def make_cite_key(paper: Paper, taken: set[str]) -> str:

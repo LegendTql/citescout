@@ -615,19 +615,39 @@ def test_characters_pdflatex_cannot_print_are_written_as_latex():
     assert "{\\ensuremath{\\Delta}}" in page_bibtex(TRICKY, "https://example.org", "k")
 
 
+MATH_TITLE = "Self-attention Does Not Need $O(n^2)$ Memory"
+
+
+def test_inline_math_of_a_record_stays_math_and_a_stray_caret_is_escaped():
+    # the title as DBLP and arXiv give it; "\\$O(n^2)\\$" stopped the build
+    from citescout.pipeline.bibtex import _escape
+
+    assert _escape(MATH_TITLE) == MATH_TITLE
+    assert _escape("$k$-means at scale") == "$k$-means at scale"
+    assert (
+        _escape("From $5 to $10: cheap clusters")
+        == "From \\$5 to \\$10: cheap clusters"
+    )
+    assert _escape("Costs $5-$10") == "Costs \\$5-\\$10"
+    assert _escape("x^2 & y_1") == "x\\textasciicircum{}2 \\& y\\_1"
+    assert _escape("$α$-fair") == "${\\ensuremath{\\alpha}}$-fair"
+
+
 def test_converted_characters_compile_with_pdflatex(tmp_path):
     import shutil
     import subprocess
 
     import pytest
 
-    from citescout.pipeline.bibtex import tex_unicode
+    from citescout.pipeline.bibtex import _escape, tex_unicode
 
     if not shutil.which("pdflatex"):
         pytest.skip("pdflatex is not installed")
     (tmp_path / "t.tex").write_text(
         "\\documentclass{article}\\begin{document}\n"
         + tex_unicode(TRICKY + " Ąą Ŋŋ ſ ϑ ϕ ς ∑∏√∂∀∃⟨⟩ℓ")
+        + "\n\n"
+        + " ".join(_escape(t) for t in (MATH_TITLE, "$α$-fair", "x^2 & y_1 $5 to $10"))
         + "\n\\end{document}\n",
         encoding="utf-8",
     )
