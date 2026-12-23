@@ -60,12 +60,10 @@ FORM_COUNTS: dict[Form, tuple[int, int]] = {
 # works for a category or a body of earlier work in the introduction or in related
 # work (`CiteSlot.wide`): in top systems papers such spots carry 4-7 works
 WIDE_MAX = 7
-# examples elsewhere (background, design, evaluation): authors write 2-3 (a category in
-# background or the body: median 2, at most 3 in 38 of 51 brackets), and an item of a
-# list of applications, domains or methods takes 1-2 (1 in 20 of 35 items, never more
-# than 4) (docs/research/2026-12-23-citation-study-wave2.md)
-NARROW_MAX = 3
-LIST_ITEM_MAX = 2
+# Elsewhere examples take their form's count (2-5), also an item of a list: the owner
+# prefers that density (2026-12-23, after comparing the revisions' PDFs). Revision 2
+# capped them at 3, and list items at 2, from the studies (authors' median 2; list items
+# mostly 1): on TensorDex that removed 21 citations labelled right against 3 wrong.
 
 # candidates a client shows for a slot before "show more": what its form asks for,
 # at least 3 and at most 10 (the rest of the list stays available)
@@ -134,15 +132,7 @@ class CiteSlot(BaseModel):
     @builtins.property
     def need_max(self) -> int:
         top = FORM_COUNTS[self.form][1]
-        if self.form != "examples":
-            return top
-        if self.list_item:  # also in the introduction and related work
-            return LIST_ITEM_MAX
-        if self.wide:
-            return max(top, WIDE_MAX)
-        if self.reason == "prior_work":  # the owner's rule: up to 5 of the works meant
-            return top
-        return min(top, NARROW_MAX)
+        return max(top, WIDE_MAX) if self.wide and self.form == "examples" else top
 
 
 def unnamed_role_slot(slot: CiteSlot, sentence: str) -> bool:

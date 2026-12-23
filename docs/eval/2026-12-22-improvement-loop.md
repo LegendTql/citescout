@@ -511,3 +511,20 @@ wrong go if its 2 right ones are the paper's own); LLM-42's "common practice" pr
 unchanged (no own work among its papers). Pairs: at most 1 lost (an authors' work found
 only by search next to an own one). Kept if wrong and extras fall or stay on both papers
 and no pair is lost that the rule does not explain.
+
+### Revision 4a: the owner's counts back (written before the replay)
+
+The owner compared the PDFs of every version and prefers revision 1's (2026-12-23). Of
+the citations revision 1 writes and 3c does not, the blind labels call 47 of 57 right on
+TensorDex (6 wrong) and 37 of 68 right on LLM-42 (30 wrong). The largest share on
+TensorDex comes from revision 2's caps (3 works per category outside the introduction and
+related work, 2 per list item): 21 right against 3 wrong. 4a removes the caps: a category
+or a list item takes its form's count (2-5; 7 in the introduction and related work), the
+owner's own rule. Everything else of 3c stays (its rules removed most of LLM-42's 30
+wrong). Tier 1 (selection only): replay of 3c's recording, about $0.
+
+Expected, against 3c (TensorDex 95 written, 40/148, 31 extras, wrong 5; LLM-42 89, 18/73,
+53, wrong 5): TensorDex about +20 written at the spots that keep writing fewer (most
+labelled right in revision 1, 3 wrong), pairs 40-43; LLM-42 about +6 (3 wrong). Extras
+rise where those spots are at sentences the authors leave uncited. Kept if the new
+citations are mostly labelled right (at most 1 wrong in 5).

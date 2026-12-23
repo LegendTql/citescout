@@ -133,7 +133,7 @@ def test_every_status_maps_and_spans_are_offset():
     assert c.identity == "verified" and c.property_confirmed is True
     assert out.slots[1].candidates[0].existing_bib_key == "mine"
     assert out.slots[0].designated is True and out.slots[1].designated is False
-    assert (out.slots[1].need_min, out.slots[1].need_max) == (2, 3)
+    assert (out.slots[1].need_min, out.slots[1].need_max) == (2, 5)
     assert out.slots[2].page_suggestions[0].url == "https://redis.io"
     assert out.slots[3].notes == ["refers to the authors' own earlier work"]
     assert out.slots[0].attaches_to == "name" and out.slots[0].role == "use"

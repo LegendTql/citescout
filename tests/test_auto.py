@@ -96,16 +96,15 @@ def test_an_open_claim_gets_every_paper_rated_as_supporting():
     r = res(
         cands=[cand("a"), cand("b", verdict="partial"), cand("c"), cand("d"), cand("e")]
     )
-    # the supporting ones, up to what the spot asks for: 3 examples of a class outside
-    # the introduction and related work
-    assert auto_pick(r) == (["a", "c", "d"], "likely")
+    # the supporting ones, up to what the spot asks for: 5 examples of a class
+    assert auto_pick(r) == (["a", "c", "d", "e"], "likely")
     wide = res(cands=r.candidates, slot=slot())
     wide.slot.wide = True
     assert auto_pick(wide) == (["a", "c", "d", "e"], "likely")  # every supporting one
-    # at most what the spot asks for: 3 examples of a class (7 in a wide section), 3
+    # at most what the spot asks for: 5 examples of a class (7 in a wide section), 3
     # for a claim that needs support; "all well-known ones" stops at the limit of 7
     many = res(cands=[cand(f"k{i}") for i in range(14)])
-    assert auto_pick(many) == ([f"k{i}" for i in range(3)], "likely")
+    assert auto_pick(many) == ([f"k{i}" for i in range(5)], "likely")
     claim = res(
         cands=[cand(f"k{i}") for i in range(14)],
         slot=slot("claim", "support", "support"),
@@ -289,7 +288,7 @@ def test_a_category_keeps_its_classics_and_one_recent_work():
     old = [_dated(f"k{y}", y, ev) for y in (1952, 1987, 1994, 2001, 2005)]
     new = _dated("k2024", 2024, ev)
     keys, _ = auto_pick(res(cands=[*old, new], slot=s))
-    assert keys == ["k1952", "k1987", "k2024"]  # 3 outside a wide section
+    assert keys == ["k1952", "k1987", "k1994", "k2001", "k2024"]
 
 
 def test_a_category_member_must_name_the_category():
@@ -376,7 +375,7 @@ def _cited(key, year, cites, evidence="an entropy coding method"):
 
 def test_a_category_writes_its_most_cited_members_first():
     s = slot("class", "examples")
-    s.reason, s.anchor_text = "category", "entropy coding"  # need_max 3
+    s.reason, s.anchor_text = "category", "entropy coding"  # need_max 5
     cands = [
         _cited("rank1", 2011, 119),
         _cited("rank2", 2004, 3599),
@@ -388,7 +387,7 @@ def test_a_category_writes_its_most_cited_members_first():
     ]
     keys, _ = auto_pick(res(cands=cands, slot=s))
     # the most cited first, and one recent work among the first need_max
-    assert keys == ["rank3", "rank2", "new"]
+    assert keys == ["rank3", "rank2", "rank5", "rank6", "new"]
 
 
 def test_a_category_member_with_few_citations_is_written_only_from_the_papers_own_works():
@@ -414,9 +413,9 @@ def test_a_wide_spot_takes_up_to_seven_works():
     s = slot("class", "examples")
     s.reason, s.anchor_text, s.property = "category", "entropy coding", ""
     cands = [_cited(f"w{n}", 2010 + n, 500 - n) for n in range(9)]
-    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 3
-    s.list_item = True  # an item of a list of applications or methods
-    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 2
+    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 5
+    s.list_item = True  # an item of a list of applications or methods: the same
+    assert len(auto_pick(res(cands=cands, slot=s))[0]) == 5
     s.list_item, s.wide = False, True
     assert len(auto_pick(res(cands=cands, slot=s))[0]) == 7
 
