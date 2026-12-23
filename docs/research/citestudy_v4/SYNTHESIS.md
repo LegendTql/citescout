@@ -423,7 +423,7 @@ count on a whole-paper-test draft against the authors (targets from the tables a
   line of work it would build on gets a slot for it, the plan none. In the intro's design summary a
   technique gets a slot only when attributed ('from X', 'inspired by X') or a one-origin algorithm used
   by name; a formulation ('we cast placement as a min-cost flow problem') none." *Our scheduler could
-  adopt deterministic replay to survive leader crashes.* → slot at "deterministic replay". Check:
+  adopt deterministic replay to survive leader crashes.* → slot at "chain replication". Check:
   discussion and intro own-paragraph slots vs authors (B14, 1.4).
 - **SA9 Small cases.** A claim already cited and restated as a premise outside the background: none.
   A list introduction whose items are taken from earlier works: 1-3 works (*A practical lease service

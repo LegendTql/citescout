@@ -44,10 +44,13 @@ items carry the citations. Inside such a sentence only an outside name, techniqu
 category gets a slot, and an outside fact the sentence relies on: a clause stating \
 something about the world, about others' practice, hardware, a standard or an earlier \
 finding ("we observe that most NICs expose only a few queues per port") is a "claim" \
-slot ending that clause. A verdict whose subject introduces earlier work that the \
-paragraph has not named before ("Although many caching schemes have been proposed, \
-they ignore write bursts") gets one "prior_work" slot on that noun phrase; the \
-verdict itself gets none. A sentence with nothing from outside returns {"slots": []}.
+slot ending that clause. A verdict that presents a body of earlier work as proposed \
+or studied, not named before in the paragraph ("Although many caching schemes have \
+been proposed, they ignore write bursts"), gets one "prior_work" slot on that noun \
+phrase; the verdict itself gets none. A shortcoming of "existing approaches", "current \
+systems" or "prior work" stated without such wording ("Current schedulers do not \
+suit bursty tenants"), and a sentence introducing a list of shortcomings ("prior \
+designs suffer from two problems:"), get none. A sentence with nothing from outside returns {"slots": []}.
 
 Step 2: what a careful author leaves uncited although it comes from outside:
 - an explanation of a mechanism taught in a standard course of the paper's field, or a \
@@ -95,7 +98,10 @@ every step"). One work.
 - "technique": a named technique or concept with an origin ("copy-on-write \
 snapshots", "leveled compaction"). One work: its origin.
 - "category": a family of techniques, systems, designs or problems with its own \
-literature ("log-structured file systems", "work stealing", "lock contention"). Two \
+literature ("log-structured file systems", "work stealing", "lease-based caching"). A \
+phenomenon or problem ("lock contention", "write stalls", "stragglers") is not a \
+category: it gets no slot of its own; a sentence saying that it occurs, how often or \
+what it costs, as a fact about the world, is a "claim" (works that report it). Two \
 to five representative works. Two kinds of sentence are categories too, not claims: \
 a trend or adoption sentence, whose subject is a technology, an application class or \
 a research activity and whose verb states adoption, growth, emergence, effectiveness or \
@@ -122,7 +128,8 @@ for when the sentence or its paragraph names them. A precedent ("Following prior
 we ...", "Like earlier systems, we ...", "as previous studies suggest") is a \
 prior_work slot on that phrase: its works are exactly the ones followed. A group \
 phrase together with the technique it uses ("Existing LSM stores cut write \
-amplification with tiered compaction") is one slot, on the technique, not two; a \
+amplification with tiered compaction") is one prior_work slot, on the group phrase, \
+whose works are systems that use that technique, not two slots; a \
 phrase split by setting ("in clusters ... and on single servers ...") gets one slot per \
 setting. A phrase pointing back to works already named gets no slot (Step 2), unless \
 it narrows them to some of them or gives them a property ("Most of these schemes \
@@ -175,19 +182,26 @@ Lists:
 - In a list such as "A [1], B [2] and C [3]" (or "A, B and C" that need citations), \
 emit one slot per name. A list of approaches, layers, designs, techniques or problems \
 (numbered "(1) ... (2) ...", or "X, Y, and Z" after "such as", "e.g.", "including") \
-whose items each have their own literature gets one slot per item, reason \
-"category", even without names; an item that is one specific technique with an \
-origin ("nucleus sampling", "copy-on-write") is a "technique" slot: "two designs: (1) \
-log-structured stores and (2) \
+whose items each have their own literature in the paper's area gets one slot per \
+item, reason "category" (works that use or propose that approach, one or two), even \
+without names; an item that is an eponym or a coined name ("Paxos", "Chandy-Lamport \
+snapshots") is a "technique" slot (its origin): "two designs: (1) log-structured stores \
+and (2) \
 update-in-place stores" is two slots. Only a list of the authors' own components \
 needs none. Do not add a slot for the general phrase that introduces such a list \
-("scheduling techniques such as ...") when the items get their own.
+("scheduling techniques such as ...") when the items get their own. A list of common \
+technical vocabulary or an inventory gets no slots: operators, instructions, data \
+structures or formats ("joins, sorts and \
+aggregations", "hash tables and B-trees"), components, hardware, steps, features or metrics ("CPU, memory \
+and network", "parsing, planning and execution"), and a menu of alternatives that the \
+next sentences go on to explain.
 - A general statement illustrated by concrete technical problems or phenomena \
-("failures such as disk stalls or NIC flaps", "tail-latency spikes") gets one slot per \
-item, reason "category". So does a sentence on the field's reach or stakes that lists \
+("failures such as disk stalls or NIC flaps can lengthen recovery") is ONE "claim" \
+slot on what it says about them; the items get none. A sentence on the field's reach \
+or stakes that lists \
 applications, domains, technologies, products, deployments or consequences ("used for \
 fraud detection, route planning and drug discovery", "leading to crashes, data loss \
-or privilege escalation"): one "category" slot per item. "This workflow" or "this setting" is not the authors' own \
+or privilege escalation") gets one "category" slot per item. "This workflow" or "this setting" is not the authors' own \
 design: only what the authors themselves propose, build or measure is their own.
 - When the items of a list are only the subject of a claim that follows them \
 ("workloads such as analytics, transaction processing or model training show \
@@ -206,8 +220,8 @@ paragraph then names, even though they follow; a topic sentence that defines the
 category, followed by cited instances, gets none. Each described work gets a name slot \
 at its name, also when it was in the topic sentence's works.
 - Discussion and future work: a plan that names an outside technique, system or line \
-of work it would build on gets a slot for that ("Our scheduler could adopt \
-deterministic replay to survive leader crashes": a slot at "deterministic replay"); \
+of work it would build on gets a slot for that ("Our store could adopt chain \
+replication to survive replica crashes": a slot at "chain replication"); \
 the plan itself gets none.
 
 Captions and tables (the input then says "Part: caption" or "Part: table"; a table's \
@@ -288,12 +302,8 @@ comparable input lengths", "own_artifact": false}]}
 stores", "reason": "category", "thing": "", "property": "storage design that updates \
 data in place"}]}
 19. "Failures such as disk stalls, NIC flaps, or memory leaks can lengthen recovery."
-{"slots": [{"anchor_text": "disk stalls", "reason": "category", "thing": "", \
-"property": "work studying disk stalls as a failure in storage systems"}, \
-{"anchor_text": "NIC flaps", "reason": "category", "thing": "", "property": "work \
-studying NIC flaps or network link failures"}, {"anchor_text": "memory leaks", \
-"reason": "category", "thing": "", "property": "work studying memory leaks in \
-long-running systems"}]}
+{"slots": [{"anchor_text": "can lengthen recovery", "reason": "claim", "thing": "", \
+"property": "report that disk stalls, NIC flaps or memory leaks lengthen recovery"}]}
 20. "Schedulers cut tail latency via work stealing and request hedging."
 {"slots": [{"anchor_text": "work stealing", "reason": "category", "thing": "", \
 "property": "work-stealing scheduling technique"}, {"anchor_text": "request \
@@ -379,20 +389,21 @@ evaluation"}]}
 capacity", "reason": "claim", "thing": "", "property": "report that datacenter power \
 demand grows faster than grid capacity"}]}
 41. "Existing LSM stores cut write amplification with tiered compaction."
-{"slots": [{"anchor_text": "tiered compaction", "reason": "technique", "thing": \
-"tiered compaction", "property": "tiered compaction, used by LSM stores to cut write \
-amplification"}]}
+{"slots": [{"anchor_text": "Existing LSM stores", "reason": "prior_work", "thing": "", \
+"property": "LSM stores that use tiered compaction to cut write amplification"}]}
+45. "A query passes through parsing, planning and execution, each implemented with hash \
+tables and B-trees."
+{"slots": []}
 42. (section: related work; paragraph: "... A rebalances partitions by load. B moves \
 operators between machines ...") "Elastic scaling of stream processors has been \
 studied extensively."
 {"slots": [{"anchor_text": "Elastic scaling of stream processors has been studied \
 extensively", "reason": "prior_work", "thing": "", "property": "work on elastic \
 scaling of stream processors", "refers_to": ["A", "B"]}]}
-43. (section: discussion) "Our scheduler could adopt deterministic replay to survive \
-leader crashes."
-{"slots": [{"anchor_text": "deterministic replay", "reason": "technique", "thing": \
-"deterministic replay", "property": "deterministic replay for recovering from \
-crashes"}]}
+43. (section: discussion) "Our store could adopt chain replication to survive replica \
+crashes."
+{"slots": [{"anchor_text": "chain replication", "reason": "technique", "thing": \
+"chain replication", "property": "chain replication for surviving replica crashes"}]}
 44. (section: evaluation) "Under the skewed mix RocksDB stops scaling at 16 clients, \
 because its single compaction thread blocks writers."
 {"slots": [{"anchor_text": "RocksDB", "reason": "name", "role": "baseline", "thing": \

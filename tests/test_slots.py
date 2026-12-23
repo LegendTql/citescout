@@ -420,9 +420,14 @@ def test_prompt_splits_enumerated_classes_and_examples_of_problems():
 
     # a numbered or comma list of approaches/layers: one slot per item
     assert "We consider two designs: (1) log-structured stores" in SLOTS_SYSTEM
-    # a general statement whose examples are concrete problems still needs citations
+    assert "one slot per" in SLOTS_SYSTEM
+    # a general statement whose examples are concrete problems is one claim; a list of
+    # common vocabulary or an inventory gets nothing
     assert "Failures such as disk stalls, NIC flaps, or memory leaks" in SLOTS_SYSTEM
-    assert "one slot per item" in SLOTS_SYSTEM
+    assert 'is ONE "claim"' in SLOTS_SYSTEM
+    assert "A list of common \\\ntechnical vocabulary" in SLOTS_SYSTEM or (
+        "technical vocabulary or an inventory gets no slots" in SLOTS_SYSTEM
+    )
 
 
 async def test_several_open_slots_are_list_items_searched_on_their_own():
