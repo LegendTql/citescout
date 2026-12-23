@@ -1,0 +1,114 @@
+[
+ {
+  "id": 227512,
+  "title": "An HPC-Inspired Blueprint for a Technology-Agnostic Quantum Middle Layer",
+  "venue": "SC",
+  "year": 2025,
+  "arxiv": "2510.07079"
+ },
+ {
+  "id": 43238,
+  "title": "Rethinking Machine Learning Collective Communication as a Multi-Commodity Flow Problem",
+  "venue": "SIGCOMM",
+  "year": 2024,
+  "arxiv": "2305.13479"
+ },
+ {
+  "id": 227711,
+  "title": "Comprehensive Performance Modeling and System Design Insights for Foundation Models",
+  "venue": "SC",
+  "year": 2024,
+  "arxiv": "2410.00273"
+ },
+ {
+  "id": 1001966,
+  "title": "Graphy'our Data: Towards End-to-End Modeling, Exploring and Generating Report from Raw Data",
+  "venue": "SIGMOD",
+  "year": 2025,
+  "arxiv": "2502.16868"
+ },
+ {
+  "id": 1951676,
+  "title": "RapidStore: An Efficient Dynamic Graph Storage System for Concurrent Queries",
+  "venue": "VLDB",
+  "year": 2025,
+  "arxiv": "2507.00839"
+ },
+ {
+  "id": 2546341,
+  "title": "When View- and Conflict-Robustness Coincide for Multiversion Concurrency Control",
+  "venue": "SIGMOD",
+  "year": 2024,
+  "arxiv": "2403.17665"
+ },
+ {
+  "id": 1572415,
+  "title": "DBMS-LLM Integration Strategies in Industrial and Business Applications: Current Status and Future Challenges",
+  "venue": "VLDB",
+  "year": 2025,
+  "arxiv": "2507.19254"
+ },
+ {
+  "id": 357441,
+  "title": "Towards Efficient Flash Caches with Emerging NVMe Flexible Data Placement SSDs",
+  "venue": "EuroSys",
+  "year": 2025,
+  "arxiv": "2503.11665"
+ },
+ {
+  "id": 359463,
+  "title": "HybridTier: an Adaptive and Lightweight CXL-Memory Tiering System",
+  "venue": "ASPLOS",
+  "year": 2025,
+  "arxiv": "2312.04789"
+ },
+ {
+  "id": 398140,
+  "title": "ServerlessLLM: Low-Latency Serverless Inference for Large Language Models",
+  "venue": "OSDI",
+  "year": 2024,
+  "arxiv": "2401.14351"
+ },
+ {
+  "id": 397775,
+  "title": "Fairness in Serving Large Language Models",
+  "venue": "OSDI",
+  "year": 2024,
+  "arxiv": "2401.00588"
+ },
+ {
+  "id": 3311138,
+  "title": "AdaParse: An Adaptive Parallel PDF Parsing and Resource Scaling Engine",
+  "venue": "MLSys",
+  "year": 2025,
+  "arxiv": "2505.01435"
+ },
+ {
+  "id": 359681,
+  "title": "ExeGPT: Constraint-Aware Resource Scheduling for LLM Inference",
+  "venue": "ASPLOS",
+  "year": 2024,
+  "arxiv": "2404.07947"
+ },
+ {
+  "id": 3311210,
+  "title": "Self-Data Distillation for Recovering Quality in Pruned Large Language Models",
+  "venue": "MLSys",
+  "year": 2025,
+  "arxiv": "2410.09982"
+ },
+ {
+  "id": 235701,
+  "title": "ORQ: Complex Analytics on Private Data with Strong Security Guarantees",
+  "venue": "SOSP",
+  "year": 2025,
+  "arxiv": "2509.10793"
+ },
+ {
+  "id": 172485,
+  "title": "Minder: Faulty Machine Detection for Large-scale Distributed Model Training",
+  "venue": "NSDI",
+  "year": 2025,
+  "arxiv": "2411.01791"
+ }
+]

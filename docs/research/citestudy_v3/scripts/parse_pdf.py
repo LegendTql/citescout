@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 papers = json.loads(Path(sys.argv[1]).read_text())
 out_dir = Path(sys.argv[2])
 out_dir.mkdir(parents=True, exist_ok=True)
-ROOT = Path("/home/lyc/github/citescout")
+ROOT = Path(__file__).resolve().parents[4]  # the repository
 
 HEAD = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,2})\.?\s+([A-Z][A-Za-z0-9 ,:&/()'’\-]{2,70})$")
 NUM_ONLY = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,2})\.?$")

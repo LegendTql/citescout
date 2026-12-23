@@ -108,6 +108,7 @@ from. All were carried out.
 | 2026-12-14 | [`2026-12-14-competitive-landscape.md`](research/2026-12-14-competitive-landscape.md) |
 | 2026-12-23 | [`2026-12-23-citation-placement-study.md`](research/2026-12-23-citation-placement-study.md) (which sentences carry citations, per section, and how many works; 82 papers, 3,132 labelled sentences; raw material in `research/citestudy_v3/`) |
 | 2026-12-23 | [`2026-12-23-citation-study-wave2.md`](research/2026-12-23-citation-study-wave2.md) (second wave: design, evaluation and related work, and which works authors choose; 50 new papers, 3,208 labels; raw material in `research/citestudy_v4/`) |
+| 2026-12-23 | [`2026-12-23-citation-study-wave3.md`](research/2026-12-23-citation-study-wave3.md) (third wave: which named techniques, terms and lists authors cite, and with what kind of work; 25 papers, 1,247 labels; raw material in `research/citestudy_v5/`) |
 
 ## 4. Rules that tests hold in place
 

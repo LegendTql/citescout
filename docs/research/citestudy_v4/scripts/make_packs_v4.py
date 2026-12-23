@@ -34,7 +34,7 @@ PREFIX = {
     "related": {"related": "R"},
 }[mode]
 WHOLE = set(PREFIX) | ({"related"} if mode in ("intro", "select") else {"introduction"})
-db = sqlite3.connect("file:/home/lyc/github/citescout/data/index/papers.sqlite?mode=ro", uri=True)
+db = sqlite3.connect("file:data/index/papers.sqlite?mode=ro", uri=True)
 
 
 def norm(t):

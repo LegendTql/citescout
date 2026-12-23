@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # fetch arXiv HTML renderings, one request every 16 s (robots.txt: Crawl-delay 15; /html allowed)
-cd /home/lyc/github/citescout/data/citestudy_v4
+cd "$(git rev-parse --show-toplevel)/data/citestudy_v4"
 python3 -c "import json; [print(p['arxiv']) for p in json.load(open('papers.json')) if not p['title'].startswith('Poster')]" > ids.txt
 while read -r id; do
   [ -s "html/$id.html" ] && continue
