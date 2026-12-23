@@ -453,6 +453,24 @@ def test_the_works_the_paper_names_elsewhere_come_first_at_a_body_of_work():
     ]
 
 
+def test_search_results_fill_a_body_of_work_only_when_the_paper_names_none():
+    # the owner's rule: a "prior works" phrase stands for the works the paper names
+    # elsewhere on that topic; search results only when there are none
+    s = slot("class", "examples")
+    s.reason, s.property = "prior_work", ""
+    cands = [_cited(f"found{n}", 2020 + n, 100) for n in range(4)]
+    cands.insert(2, _cited("named_system", 2025, 20))
+    keys, why = auto_pick(res(cands=cands, slot=s), pool=frozenset({"named_system"}))
+    assert (keys, why) == (["named_system"], "likely")
+    # with none of the paper's own works among the supporting papers: the best fits
+    keys, _ = auto_pick(res(cands=cands, slot=s), pool=frozenset({"elsewhere"}))
+    assert keys == ["found0", "found1", "named_system", "found2", "found3"]
+    # a category is not a body of earlier work: its other members stay
+    s.reason, s.anchor_text = "category", "entropy coding"
+    keys, _ = auto_pick(res(cands=cands, slot=s), pool=frozenset({"named_system"}))
+    assert keys[0] == "named_system" and len(keys) > 1
+
+
 def test_the_pool_is_the_works_written_for_named_things():
     named = res(cands=[_cited("sys_a", 2024, 10)], slot=slot("name", "single"))
     named.auto_keys, named.auto_reason = ["sys_a"], "certain"

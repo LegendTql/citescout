@@ -322,6 +322,14 @@ def auto_pick(
             and quote_fits(c, res.slot)
         ]
         ordered = _ordered_picks(res, picks, pool)
+        if res.slot.reason == "prior_work" and any(
+            candidate_key(c) in pool for c in ordered
+        ):
+            # the owner's rule: a "prior works" phrase or a precedent stands for the
+            # works the paper names elsewhere on that topic; search results only
+            # when there are none (they filled the room up to 5 next to them, and
+            # were most of a replay's wrong citations at such phrases)
+            ordered = [c for c in ordered if candidate_key(c) in pool]
         keys = list(dict.fromkeys(candidate_key(c) for c in ordered))
         keys = keys[: min(MAX_LIKELY, max(1, res.slot.need_max))]
         return (keys, "likely") if keys else ([], "")
