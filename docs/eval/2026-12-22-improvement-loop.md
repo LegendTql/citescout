@@ -252,8 +252,9 @@ End every turn with the latest ledger row, the total spent so far and the curren
 | 3c | 2026-12-22 | 3b, and the pool at named spots without a reference: a name, term or study by its authors that found no reference is offered the pool's works whose title or abstract holds the name as a whole word (for authors, an author with that surname), and the origin judge chooses as for any named thing (`pool.origin_from_pool`) | 1 | $0.09 (TensorDex $0.03 + $0.01, 25 asked; LLM-42 $0.03 + $0.02, 24 asked) | 47/148 (+1 on 3b), 40 (-1), wrong 4 (-1), too much 7, right 114 | 13/73 (+1), 61 (+1), wrong 9 (=), too much 3, right 84 | not kept as it is: extras +1 on LLM-42. Gained, all labelled right: "Mistral" at its first mention in the evaluation (it was written at a later one, an extra), and "He et al." at the authors' sentence and again where the sentence takes their kernels. The extra: "attention" gets the Transformer paper (title "Attention Is All You Need") one sentence after it was written for "Transformer-based LLMs": the repeat rule counts a name or term once per section, not a work. Kept in the worktree for a rule that writes one work once per section for mere mentions | - |
 | R1 | 2026-12-23 | Revision 1 from the placement study (3c27e3c; hypothesis below) | 3 | $2.72 (TensorDex $1.05 + $0.01, 798 asked; LLM-42 $1.65 + $0.01, 1,057 asked) | 44/148 (+1 on ref3), 35 (-7: 13 in captions and tables, 22 in text), wrong 6 (-1), too much 3, right 113 | 16/73 (+4), 91 (+31: 15 in captions and tables, 76 in text), wrong 35 (+26), too much 1, right 98 | not kept as it is: on LLM-42 extras in text and wrong citations rose. 31 of the 35 wrong are category examples at list items naming one technique or operator (top-k, top-p, temperature in one footnote: 14 works; attention, normalization, AllReduce: 12): later papers that work on the topic, 17 of them little-cited (revision 1 no longer cut those). The TensorDex introduction got fewer of the authors' sentences (4 of 127, ref3 6): its open spots ended uncertain, and 5 TensorDex spots and 1 LLM-42 spot timed out twice and were never searched. Revision 2 addresses these | - |
 | R2 | 2026-12-23 | Revision 2 from the second study wave (5226e68; hypothesis below) | 3 | $2.74 (TensorDex $1.28 + $0.01, 861 asked; LLM-42 $1.44 + $0.01, 955 asked) | 42/148 (-1 on ref3, -2 on R1), 48 (12 in captions and tables, 36 in text: -6 on ref3, +14 on R1), wrong 7 (= ref3), too much 5, right 108 | 17/73 (+5 on ref3), 57 (14 in captions and tables, 43 in text: -17 on ref3), wrong 8 (-1 on ref3, -27 on R1), too much 4, right 84 | kept, revisions 1 and 2 together, with one caveat: TensorDex has 1 pair fewer than ref3. Of the 5 pairs it lost against R1, 1 is the predicted cost of 2 works per list item (a lossy-compression codec at its background list), 1 moved to the name's first mention in the evaluation (ZipNN), 3 are spots whose judge or analysis answered differently (LoRA, Cloudflare R2, SPFresh); it gained 4 elsewhere. Its 14 new extras in text are mostly two verdict or list-introduction sentences on "existing approaches" that got a body of earlier work (5 and 7 works), which the authors leave bare: revision 3. LLM-42's wrong citations at list items are gone (35 -> 8) | 5226e68 |
+| R3 | 2026-12-23 | Revision 3 from the third study wave (c0aa4a1; hypothesis below) | 3 | $2.28 (TensorDex $0.95 + $0.01, 742 asked; LLM-42 $1.31 + $0.01, 908 asked) | 44/148 (+2), 35 (17 in captions and tables, 18 in text: -16), wrong 9 (+2), too much 5, right 90 | 18/73 (+1), 66 (16 in captions and tables, 50 in text: +7), wrong 10 (+2), too much 1, right 87 | not kept as it is: wrong rose on both papers and LLM-42's extras in text rose, against the hypothesis. What worked: TensorDex's two "existing approaches" sentences and its generic lists got nothing (extras in text 34 -> 18, the 2 wrong at a list of index kinds and at a verdict gone). What failed, from revision 3's own rules: an abbreviation of one technique in a list of baselines ("LSH") was read as an approach and got 3 later variants (3 wrong); a list introduction in the evaluation got 5 works (1 wrong); a contrast "whereas most X do Y" in the design got 5 (1 wrong), a premise stating how a well-known mechanism behaves got 3, and a general statement about sampling became a claim whose works do not state it (2 wrong). Revision 3b follows | c0aa4a1 |
 
-Spent on this goal so far: about $10.95 of $30 ($5.49 before revision 1). The rows above, from 1b on, add up to
+Spent on this goal so far: about $13.23 of $30 ($5.49 before revision 1). The rows above, from 1b on, add up to
 $4.59 (round 0 was before the goal); the rest went to replays that were stopped or
 served only to find the replay noise: $0.03 and $0.34 (replays stopped while the query
 vectors were not yet recorded), about $0.15 (single-section replays), $0.15 (3a before
@@ -467,3 +468,28 @@ Expected, against revision 2 (TensorDex 42/148, 36 extras in text, wrong 7; LLM-
 - LLM-42: extras in text 43 -> 35-42; pairs 15-18; wrong at most 8.
 Kept if, on both papers, the pairs lost are noise or predicted (named), extras in text
 and wrong citations do not rise, and at least one falls.
+
+### Revision 3b: hypothesis (written before the replay)
+
+Revision 3's replay (row R3) showed which of its rules failed. 3b keeps what worked and
+corrects these, inside the owner's rules:
+- an eponym, a coined name or the abbreviation of one technique is a technique slot (its
+  origin), also in a list of baselines, never a category of its later variants;
+- the unnamed group a sentence about the paper's own design sets itself against with
+  "whereas", "while", "rather than" or "instead of" gets none (the owner's rule on the
+  object of "compared to" and "unlike", extended to these words);
+- a statement of how a well-known mechanism works or behaves gets none, also as the
+  premise of the paper's own sentence (the owner's rule on textbook explanations);
+- revision 3's group-phrase rule applies to others' practice, not to a group the paper
+  compares itself with; an example of a list introduction in the evaluation.
+
+Tier 3: about $1.1 per paper, at most $1.50 each.
+
+Expected, against revision 3 (TensorDex 44/148, 18 extras in text, wrong 9; LLM-42 18/73,
+50 in text, wrong 10):
+- TensorDex: wrong 9 -> at most 6 (LSH's 3 variants and the list introduction's work go);
+  extras in text 18 -> 12-16; pairs 43-45;
+- LLM-42: wrong 10 -> at most 8; extras in text 50 -> 40-46 (the contrast, the premise
+  and the sampling claim, 10 together); pairs 17-19.
+Kept if, on both papers, wrong citations and extras in text are no higher than revision
+2's (TensorDex 7 and 34, LLM-42 8 and 43) and the pairs lost are noise or predicted.

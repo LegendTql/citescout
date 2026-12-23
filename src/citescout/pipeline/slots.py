@@ -67,7 +67,10 @@ instruments ..."): the citations go on those sentences;
 approaches", "such systems", "existing approaches" after they were discussed), and an \
 unnamed object of "compared to", "unlike", "in contrast to" or "outperforms" in the \
 paper's own claim or result ("Compared to existing schedulers, \\sysname halves tail \
-latency"); a named one is a "name" slot as usual;
+latency"), and likewise the unnamed group a sentence about the paper's own design sets \
+itself against with "whereas", "while", "rather than" or "instead of" ("our cache \
+evicts by cost, whereas most caches evict by recency"); a named one is a "name" slot \
+as usual;
 - household names: general-purpose programming languages, operating systems and their \
 versions, ubiquitous protocols, buses and file formats, cloud providers mentioned in \
 passing, everyday command-line tools, and the testbed's CPUs, GPUs, NICs, instances and \
@@ -129,7 +132,8 @@ we ...", "Like earlier systems, we ...", "as previous studies suggest") is a \
 prior_work slot on that phrase: its works are exactly the ones followed. A group \
 phrase together with the technique it uses ("Existing LSM stores cut write \
 amplification with tiered compaction") is one prior_work slot, on the group phrase, \
-whose works are systems that use that technique, not two slots; a \
+whose works are systems that use that technique, not two slots (in a sentence about \
+others' practice; a group the paper compares itself with gets none, see Step 2); a \
 phrase split by setting ("in clusters ... and on single servers ...") gets one slot per \
 setting. A phrase pointing back to works already named gets no slot (Step 2), unless \
 it narrows them to some of them or gives them a property ("Most of these schemes \
@@ -184,8 +188,10 @@ emit one slot per name. A list of approaches, layers, designs, techniques or pro
 (numbered "(1) ... (2) ...", or "X, Y, and Z" after "such as", "e.g.", "including") \
 whose items each have their own literature in the paper's area gets one slot per \
 item, reason "category" (works that use or propose that approach, one or two), even \
-without names; an item that is an eponym or a coined name ("Paxos", "Chandy-Lamport \
-snapshots") is a "technique" slot (its origin): "two designs: (1) log-structured stores \
+without names; an item that is an eponym, a coined name or the abbreviation of one \
+technique ("Paxos", "Chandy-Lamport snapshots", "MVCC") is a "technique" slot (its \
+origin), also in a list of baselines or alternatives, never a category whose works are \
+its later variants: "two designs: (1) log-structured stores \
 and (2) \
 update-in-place stores" is two slots. Only a list of the authors' own components \
 needs none. Do not add a slot for the general phrase that introduces such a list \
@@ -197,7 +203,10 @@ and network", "parsing, planning and execution"), and a menu of alternatives tha
 next sentences go on to explain.
 - A general statement illustrated by concrete technical problems or phenomena \
 ("failures such as disk stalls or NIC flaps can lengthen recovery") is ONE "claim" \
-slot on what it says about them; the items get none. A sentence on the field's reach \
+slot on what it says about them; the items get none. A statement of how a well-known \
+mechanism works or behaves gets none, also as the premise of the paper's own sentence \
+("Because TCP halves its window on a loss, our sender ...", "Results differ between \
+runs because thread scheduling varies"). A sentence on the field's reach \
 or stakes that lists \
 applications, domains, technologies, products, deployments or consequences ("used for \
 fraud detection, route planning and drug discovery", "leading to crashes, data loss \
@@ -393,6 +402,9 @@ demand grows faster than grid capacity"}]}
 "property": "LSM stores that use tiered compaction to cut write amplification"}]}
 45. "A query passes through parsing, planning and execution, each implemented with hash \
 tables and B-trees."
+{"slots": []}
+46. (section: evaluation) "Placement baselines. We compare against three alternative \
+placement policies driven by the same cost model:"
 {"slots": []}
 42. (section: related work; paragraph: "... A rebalances partitions by load. B moves \
 operators between machines ...") "Elastic scaling of stream processors has been \

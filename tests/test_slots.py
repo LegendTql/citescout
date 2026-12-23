@@ -510,3 +510,19 @@ def test_a_wide_spot_asks_for_up_to_seven_works():
     assert s.need_max == 7
     claim = s.model_copy(update={"form": "support"})
     assert claim.need_max == 3  # only examples get more
+
+
+def test_prompt_keeps_techniques_contrasts_and_known_mechanisms_apart():
+    from citescout.pipeline.slots import SLOTS_SYSTEM
+
+    flat = " ".join(SLOTS_SYSTEM.replace("\\\n", " ").split())
+    # an abbreviation of one technique is a technique, also among baselines
+    assert "the abbreviation of one technique" in flat
+    assert "never a category whose works are its later variants" in flat
+    # the group the paper's own design is set against gets nothing
+    assert '"whereas", "while", "rather than" or "instead of"' in flat
+    # how a well-known mechanism behaves gets nothing, also as a premise
+    assert (
+        "A statement of how a well-known mechanism works or behaves gets none" in flat
+    )
+    assert "We compare against three alternative placement policies" in flat
