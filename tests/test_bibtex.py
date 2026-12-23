@@ -587,3 +587,61 @@ def test_versions_of_one_work():
     assert same(bare, stoc.model_copy(update={"year": 2004}))  # a plural "s" aside
     assert not same(bare, stoc)  # three years apart
     assert not same(jacm.model_copy(update={"authors": []}), focs)
+
+
+# A title or a name with a character pdflatex cannot print stopped the user's build
+# ("Unicode character ∆ (U+2206) not set up for use with LaTeX").
+TRICKY = "SineNet∆: α-Fair ≤ 2× faster, x⁴ and H₂O, «quoted», Đorđe, 中文"
+
+
+def test_characters_pdflatex_cannot_print_are_written_as_latex():
+    from citescout.pipeline.bibtex import page_bibtex, tex_unicode
+
+    out = tex_unicode(TRICKY)
+    assert out.startswith(
+        "SineNet{\\ensuremath{\\Delta}}: {\\ensuremath{\\alpha}}-Fair"
+    )
+    assert "{\\ensuremath{\\leq}} 2× faster" in out  # × is printable: kept
+    assert "x{\\ensuremath{^{4}}} and H{\\ensuremath{_{2}}}O" in out
+    assert "``quoted''" in out and "Dorde" in out and "Zhong Wen" in out
+    # what pdflatex prints is kept as it is, and ASCII text is untouched
+    assert tex_unicode("José Núñez, Łukasz – “x” → y") == "José Núñez, Łukasz – “x” → y"
+    assert tex_unicode("100\\% \\& x") == "100\\% \\& x"
+    entry = bibtex_from_index(
+        Paper(title=TRICKY, authors=["Ωmega Wąs"], year=2025, venue="OSDI"), "k", "OSDI"
+    )
+    assert "∆" not in entry and "Ω" not in entry and "ą" not in entry
+    assert "{\\ensuremath{\\Omega}}mega Was" in entry
+    assert "{\\ensuremath{\\Delta}}" in page_bibtex(TRICKY, "https://example.org", "k")
+
+
+def test_converted_characters_compile_with_pdflatex(tmp_path):
+    import shutil
+    import subprocess
+
+    import pytest
+
+    from citescout.pipeline.bibtex import tex_unicode
+
+    if not shutil.which("pdflatex"):
+        pytest.skip("pdflatex is not installed")
+    (tmp_path / "t.tex").write_text(
+        "\\documentclass{article}\\begin{document}\n"
+        + tex_unicode(TRICKY + " Ąą Ŋŋ ſ ϑ ϕ ς ∑∏√∂∀∃⟨⟩ℓ")
+        + "\n\\end{document}\n",
+        encoding="utf-8",
+    )
+    run = subprocess.run(
+        [
+            "pdflatex",
+            "-interaction=nonstopmode",
+            "-halt-on-error",
+            "-no-shell-escape",
+            "t.tex",
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        timeout=120,
+        check=False,
+    )
+    assert run.returncode == 0, run.stdout.decode(errors="replace")[-800:]

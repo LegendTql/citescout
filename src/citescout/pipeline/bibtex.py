@@ -15,6 +15,7 @@ import logging
 import math
 import re
 import string
+import unicodedata
 from urllib.parse import urlsplit
 
 from unidecode import unidecode
@@ -57,9 +58,133 @@ _STOPWORDS = frozenset(
 )
 _SPECIALS = re.compile(r"([&%$#_{}])")
 
+# Non-ASCII characters that pdflatex prints as they are with its defaults (utf8 input,
+# OT1 font encoding), measured with pdfTeX 1.40.29 (TeX Live 2026): Latin-1 and Latin
+# Extended-A letters and signs, except the ones listed here, and these punctuation marks
+# and arrows. Any other character stops the build ("Unicode character ... not set up
+# for use with LaTeX"), so it is written as LaTeX or, failing that, transliterated.
+_PDFLATEX_UNSET = frozenset("«»ÐÞðþĄąĐđĘęĦħĮįĸĿŀŉŊŋŦŧŲųſ")
+_PDFLATEX_MARKS = frozenset("‐‑‒–—―‖‘’“”†‡•…‰‱※‽⁄⁎⁒←↑→↓")
+_GREEK_UPPER = frozenset(
+    [
+        "Gamma",
+        "Delta",
+        "Theta",
+        "Lambda",
+        "Xi",
+        "Pi",
+        "Sigma",
+        "Upsilon",
+        "Phi",
+        "Psi",
+        "Omega",
+    ]
+)
+_GREEK_VARIANTS = {
+    "FINAL SIGMA": "varsigma",
+    "LUNATE EPSILON SYMBOL": "epsilon",
+    "THETA SYMBOL": "vartheta",
+    "PHI SYMBOL": "phi",
+    "PI SYMBOL": "varpi",
+    "RHO SYMBOL": "varrho",
+    "KAPPA SYMBOL": "varkappa",
+}
+_MATH_SIGNS = {
+    "∆": "\\Delta",
+    "∇": "\\nabla",
+    "≤": "\\leq",
+    "≥": "\\geq",
+    "≠": "\\neq",
+    "≈": "\\approx",
+    "≡": "\\equiv",
+    "∼": "\\sim",
+    "≪": "\\ll",
+    "≫": "\\gg",
+    "∝": "\\propto",
+    "∞": "\\infty",
+    "∈": "\\in",
+    "∉": "\\notin",
+    "∑": "\\sum",
+    "∏": "\\prod",
+    "√": "\\surd",
+    "∂": "\\partial",
+    "∀": "\\forall",
+    "∃": "\\exists",
+    "∧": "\\wedge",
+    "∨": "\\vee",
+    "⊕": "\\oplus",
+    "⊗": "\\otimes",
+    "⋅": "\\cdot",
+    "∘": "\\circ",
+    "⊂": "\\subset",
+    "⊆": "\\subseteq",
+    "∪": "\\cup",
+    "∩": "\\cap",
+    "∅": "\\emptyset",
+    "⟨": "\\langle",
+    "⟩": "\\rangle",
+    "ℓ": "\\ell",
+    "↔": "\\leftrightarrow",
+    "⇒": "\\Rightarrow",
+    "⇔": "\\Leftrightarrow",
+    "−": "-",
+    "∗": "*",
+    "′": "\\prime",
+}
+# quotes the default font lacks ("<" and ">" print as inverted marks there)
+_QUOTES = {"«": "``", "»": "''", "‹": "`", "›": "'", "„": "``", "‚": "`"}
+
+
+def _math(cmd: str) -> str:
+    return "{\\ensuremath{" + cmd + "}}"
+
+
+def _tex_char(ch: str) -> str:
+    """One non-ASCII character as pdflatex can print it: as it is when pdflatex knows
+    it, a Greek letter or math sign as math, a super- or subscript digit raised or
+    lowered, anything else transliterated (a character with no transliteration is
+    left out)."""
+    o = ord(ch)
+    if (0xA0 <= o < 0x180 and ch not in _PDFLATEX_UNSET) or ch in _PDFLATEX_MARKS:
+        return ch
+    if ch in _QUOTES:
+        return _QUOTES[ch]
+    if ch in _MATH_SIGNS:
+        sign = _MATH_SIGNS[ch]
+        return _math(sign) if sign.startswith("\\") else sign
+    name = unicodedata.name(unicodedata.normalize("NFD", ch)[0], "")
+    if name.startswith("GREEK "):
+        for variant, cmd in _GREEK_VARIANTS.items():
+            if name.endswith(variant):
+                return _math("\\" + cmd)
+        letter = name.split()[-1].capitalize()
+        if "SMALL LETTER" in name and letter not in ("Omicron",):
+            return _math("\\" + letter.lower())
+        if "CAPITAL LETTER" in name and letter in _GREEK_UPPER:
+            return _math("\\" + letter)
+    for side, mark in (("SUPERSCRIPT ", "^"), ("SUBSCRIPT ", "_")):
+        if name.startswith(side) and unicodedata.digit(ch, None) is not None:
+            return _math(f"{mark}{{{unicodedata.digit(ch)}}}")
+    if unicodedata.category(ch)[0] in "CZ":  # format marks, other spaces
+        return " " if unicodedata.category(ch) == "Zs" else ""
+    return _escape_ascii(unidecode(ch))
+
+
+def _escape_ascii(text: str) -> str:
+    return _SPECIALS.sub(r"\\\1", text)
+
+
+def tex_unicode(text: str) -> str:
+    """`text` with every character pdflatex cannot print written as LaTeX (an
+    already LaTeX-escaped `text` stays escaped: only non-ASCII characters change)."""
+    if text.isascii():
+        return text
+    out = "".join(ch if ch.isascii() else _tex_char(ch) for ch in text)
+    return re.sub(r"(?<=\S)  +(?=\S)", " ", out)  # "Zhong " + "Wen " + " title"
+
 
 def _escape(text: str) -> str:
-    return _SPECIALS.sub(r"\\\1", text)
+    return tex_unicode(_SPECIALS.sub(r"\\\1", text))
 
 
 def make_cite_key(paper: Paper, taken: set[str]) -> str:
@@ -532,7 +657,7 @@ def tex_text(text: str, limit: int = TEXT_MAX) -> str:
     """`text` for a BibTeX field: whitespace (newlines) collapsed, cut to `limit`
     characters, every LaTeX special escaped."""
     flat = " ".join(text.split())[:limit]
-    return "".join(_TEX_SPECIALS.get(ch, ch) for ch in flat)
+    return tex_unicode("".join(_TEX_SPECIALS.get(ch, ch) for ch in flat))
 
 
 def valid_page_url(url: object) -> bool:
